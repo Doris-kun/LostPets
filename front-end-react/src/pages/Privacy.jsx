@@ -358,7 +358,7 @@ export default function Privacy() {
         <p className="text-gray-600 leading-relaxed mt-2 max-w-md mx-auto">{c.contactP}</p>
         <Link
           to="/contact"
-          className="inline-block mt-5 bg-primary text-on-primary rounded-xl px-5 py-2.5 text-sm font-bold hover:bg-primary-dark transition-colors"
+          className="inline-block mt-5 bg-action border border-action-border text-on-action rounded-xl px-5 py-2.5 text-sm font-bold hover:bg-action-dark transition-colors"
         >
           {c.contactBtn}
         </Link>

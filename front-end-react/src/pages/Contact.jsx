@@ -88,7 +88,7 @@ export default function Contact() {
           <button
             type="button"
             onClick={openChat}
-            className="mt-5 w-full bg-primary text-on-primary border-2 border-transparent rounded-xl py-2.5 text-sm font-bold hover:bg-primary-dark transition-colors"
+            className="mt-5 w-full bg-action text-on-action border-2 border-action-border rounded-xl py-2.5 text-sm font-bold hover:bg-action-dark transition-colors"
           >
             {c.chatBtn}
           </button>

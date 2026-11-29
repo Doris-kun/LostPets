@@ -103,7 +103,7 @@ export default function MyPets() {
         </div>
         <Link
           to="/new"
-          className="inline-flex items-center gap-1.5 bg-primary text-on-primary px-4 py-2 rounded-full text-sm font-semibold hover:bg-primary-dark transition-all shadow-sm"
+          className="inline-flex items-center gap-1.5 bg-action border border-action-border text-on-action px-4 py-2 rounded-full text-sm font-semibold hover:bg-action-dark transition-all shadow-sm"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />

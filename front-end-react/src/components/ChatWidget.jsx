@@ -212,7 +212,7 @@ export default function ChatWidget() {
               type="submit"
               disabled={loading || !draft.trim()}
               aria-label={t('chat.send')}
-              className="bg-primary text-on-primary p-2.5 rounded-xl hover:bg-primary-dark disabled:opacity-40 transition-all shrink-0"
+              className="bg-action border border-action-border text-on-action p-2.5 rounded-xl hover:bg-action-dark disabled:opacity-40 transition-all shrink-0"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M3.4 2.6a1 1 0 0 0-1.3 1.2l1.7 5.2H11a1 1 0 1 1 0 2H3.8l-1.7 5.2a1 1 0 0 0 1.3 1.2l14-7a1 1 0 0 0 0-1.8l-14-7z" />

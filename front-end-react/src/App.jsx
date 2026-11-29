@@ -197,8 +197,12 @@ export default function App() {
     <div id="app" className={'bg-page' + (trangDonKhach ? '' : ' min-h-screen')}>
       {/*
         `lp-nen-toi` ghim thanh menu vào bảng màu tối khi nó đang nằm trên ảnh.
-        Nhờ vậy mọi `text-gray-500`, `bg-card`, `bg-primary` bên trong tự đổi
-        sang bản tối — không phải viết lại màu cho từng nút một.
+        Nhờ vậy mọi `text-gray-500`, `bg-card`, `border-gray-100` bên trong tự
+        đổi sang bản tối — không phải viết lại màu cho từng thứ một.
+
+        Riêng nút "Đăng tin" không đổi gì, và đó là chủ ý: nó dùng `action`,
+        mà `action` cố tình giống nhau ở cả hai bảng vì cam đã nổi sẵn trên cả
+        nền trắng lẫn nền tối.
       */}
       <nav
         className={
@@ -439,7 +443,7 @@ export default function App() {
 
             <Link
               to="/new"
-              className="ml-1 inline-flex items-center gap-1.5 bg-primary text-on-primary px-4 py-2 rounded-full text-sm font-semibold hover:bg-primary-dark transition-all shadow-sm hover:shadow-primary/30 hover:shadow-md"
+              className="ml-1 inline-flex items-center gap-1.5 bg-action border border-action-border text-on-action px-4 py-2 rounded-full text-sm font-semibold hover:bg-action-dark transition-all shadow-sm hover:shadow-action/30 hover:shadow-md"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />

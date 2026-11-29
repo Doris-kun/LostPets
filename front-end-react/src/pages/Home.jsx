@@ -541,7 +541,7 @@ export default function Home() {
           <p className="text-gray-500 text-sm mt-1">{t('home.emptySub')}</p>
           <Link
             to="/new"
-            className="mt-5 inline-flex items-center gap-2 bg-primary text-on-primary px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-primary-dark transition-colors"
+            className="mt-5 inline-flex items-center gap-2 bg-action border border-action-border text-on-action px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-action-dark transition-colors"
           >
             {t('home.postNow')}
           </Link>

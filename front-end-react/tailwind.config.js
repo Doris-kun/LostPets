@@ -96,6 +96,33 @@ const bangSang = {
   'primary-border': '#BFDCE7',
   'on-primary': '#FFFFFF', // 7.32:1 trên nền primary
 
+  /*
+   * Màu của NÚT CHÍNH — cam, lấy đúng nửa cam trong logo.
+   *
+   * Tách khỏi `primary` chứ không nhập làm một: cam là màu của HÀNH ĐỘNG
+   * (đăng tin, gửi, lưu), còn navy vẫn là màu nền nếp của web — đường dẫn,
+   * viền, chấm trên bản đồ, nhãn "đã đoàn tụ". Nhập lại thì nhãn "đã đoàn tụ"
+   * cũng hoá cam, mà cam đang là nhãn "bị mất": hai trạng thái ngược nhau
+   * dùng chung một màu.
+   *
+   * Vì sao phải có `action-border` mà `primary` thì không:
+   *
+   *   Một nút đặc phải qua hai cửa kéo ngược nhau — chữ trên nút cần 4.5:1
+   *   (nút càng SÁNG càng dễ), còn đường bao của nút so với nền trang cần 3:1
+   *   (nút càng TỐI càng dễ). Navy tối sẵn nên qua cả hai mà không cần viền.
+   *   Cam của logo thì chữ mực đậm được 6.03:1 nhưng đặt trên nền trắng chỉ
+   *   còn 2.46:1 — trượt. Mà ép cam tối lại cho đủ 3:1 thì phải xuống tới
+   *   #CC7A18, lúc đó chữ chỉ còn 4.51:1 (sát nguồng) và cũng không còn là
+   *   cam của logo nữa.
+   *
+   *   Nên tách làm hai việc: nền nút lo độ đọc của chữ, một đường viền đậm lo
+   *   đường bao. Giữ được đúng màu cam của logo mà cả hai cửa đều rộng.
+   */
+  action: brand.orange, // chữ on-action: 6.03:1
+  'action-dark': '#D4821F', // trỏ vào: đậm hơn, chữ còn 4.96:1
+  'action-border': '#A45E0F', // 5.02:1 trên nền trắng
+  'on-action': '#16293A',
+
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
   // Giống nhau ở cả hai chế độ, vì nền hai nhãn đó không đổi theo chế độ.
   'on-brand': '#16293A',
@@ -224,6 +251,22 @@ const bangToi = {
   'primary-soft': '#15303F', // nền nhạt pha xanh -> thành nền ĐẬM pha xanh
   'primary-border': '#2E5A72',
   'on-primary': '#0B1620',
+
+  /*
+   * Nút chính giữ NGUYÊN màu cam ở cả hai chế độ.
+   *
+   * Khác `primary` — navy phải sáng lên ở chế độ tối vì navy đậm chìm vào nền
+   * tối. Cam thì không: nó đã nổi sẵn trên cả nền trắng lẫn nền tối (7.16:1
+   * trên nền trang tối). Đổi màu nó theo chế độ chỉ làm nút chính mỗi chế độ
+   * một kiểu, trong khi nó là thứ người dùng nhớ mặt nhất.
+   *
+   * Riêng trạng thái trỏ vào thì SÁNG lên chứ không tối đi, theo đúng quy ước
+   * của bảng tối — tối đi trên nền tối là nút như lùi ra sau.
+   */
+  action: brand.orange,
+  'action-dark': '#F2A44A', // trỏ vào: 7.21:1
+  'action-border': '#A45E0F', // 3.52:1 trên nền trang, 3.15:1 trên nền thẻ
+  'on-action': '#16293A',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
@@ -354,6 +397,14 @@ export default {
           border: M['primary-border'],
         },
         'on-primary': M['on-primary'],
+
+        action: {
+          DEFAULT: M.action,
+          dark: M['action-dark'],
+          border: M['action-border'],
+        },
+        'on-action': M['on-action'],
+
         'on-brand': M['on-brand'],
 
         lost: {

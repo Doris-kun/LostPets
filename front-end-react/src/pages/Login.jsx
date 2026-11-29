@@ -114,7 +114,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-primary text-on-primary py-3 rounded-2xl font-bold text-sm hover:bg-primary-dark disabled:opacity-50 transition-all shadow-sm"
+          className="w-full bg-action border border-action-border text-on-action py-3 rounded-2xl font-bold text-sm hover:bg-action-dark disabled:opacity-50 transition-all shadow-sm"
         >
           {loading ? t('auth.loggingIn') : t('auth.loginBtn')}
         </button>

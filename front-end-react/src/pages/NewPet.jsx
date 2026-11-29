@@ -441,7 +441,7 @@ export default function NewPet() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-primary text-on-primary py-3.5 rounded-2xl font-bold text-sm hover:bg-primary-dark disabled:opacity-50 transition-all shadow-sm hover:shadow-primary/30 hover:shadow-lg"
+          className="w-full bg-action border border-action-border text-on-action py-3.5 rounded-2xl font-bold text-sm hover:bg-action-dark disabled:opacity-50 transition-all shadow-sm hover:shadow-action/30 hover:shadow-lg"
         >
           {loading ? t('form.submitting') : t('form.submit')}
         </button>

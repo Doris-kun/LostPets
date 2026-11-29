@@ -149,7 +149,7 @@ export default function Landing() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/new"
-                className="inline-flex items-center gap-2.5 rounded-full bg-primary py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-dark sm:text-base"
+                className="inline-flex items-center gap-2.5 rounded-full bg-action border border-action-border py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-action transition-colors hover:bg-action-dark sm:text-base"
               >
                 {t('home.heroCta')}
                 <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

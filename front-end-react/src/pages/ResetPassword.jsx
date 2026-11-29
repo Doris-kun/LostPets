@@ -113,7 +113,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary text-on-primary rounded-xl py-2.5 text-sm font-bold hover:bg-primary-dark disabled:opacity-50 transition-colors"
+            className="w-full bg-action border border-action-border text-on-action rounded-xl py-2.5 text-sm font-bold hover:bg-action-dark disabled:opacity-50 transition-colors"
           >
             {loading ? t('reset.saving') : t('reset.submit')}
           </button>

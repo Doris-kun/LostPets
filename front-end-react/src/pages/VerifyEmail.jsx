@@ -94,7 +94,7 @@ export default function VerifyEmail() {
             <p className="text-gray-700 leading-relaxed">{t('verify.done')}</p>
             <Link
               to="/"
-              className="inline-block mt-5 bg-primary text-on-primary rounded-xl px-5 py-2.5 text-sm font-bold hover:bg-primary-dark transition-colors"
+              className="inline-block mt-5 bg-action border border-action-border text-on-action rounded-xl px-5 py-2.5 text-sm font-bold hover:bg-action-dark transition-colors"
             >
               {t('verify.goHome')}
             </Link>
