@@ -147,6 +147,44 @@ export default function App() {
     };
   }, [menuOpen]);
 
+  /*
+   * Thanh menu trong suốt khi đang đứng ở đầu trang đón khách.
+   *
+   * Trang đó có ảnh nền phủ kín màn hình và thanh menu nổi lên trên ảnh, chứ
+   * không có một thanh màu cắt ngang. Nhưng cuộn hết ảnh là tới chân trang nền
+   * sáng — để trong suốt tiếp thì chữ sáng nằm trên nền sáng, nên tới đó phải
+   * trả thanh menu về bình thường.
+   *
+   * Chỉ gắn người nghe khi đang ở "/", và gỡ ngay khi rời trang: mọi trang
+   * khác đều không dùng tới, gắn suốt đời component là bắt cả web chạy qua đây
+   * mỗi lần cuộn.
+   */
+  const [dauTrang, setDauTrang] = useState(true);
+  const navTrenAnh = location.pathname === '/' && dauTrang;
+
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      /*
+       * Đặt lại thành "đang ở đầu trang" chứ không phải `false`.
+       *
+       * Cờ này chỉ có nghĩa khi đang ở "/", nên ở trang khác để giá trị nào
+       * cũng không đổi giao diện. Nhưng nó là giá trị mà lượt vẽ ĐẦU TIÊN của
+       * lần quay lại "/" sẽ dùng, trước khi effect kịp chạy — để `false` thì
+       * thanh menu loé lên một nhịp màu đặc rồi mới trong suốt.
+       */
+      setDauTrang(true);
+      return undefined;
+    }
+
+    const doKhoangCuon = () => setDauTrang(window.scrollY < 24);
+    // Đọc một lần ngay lúc vào: mở thẳng một đường dẫn rồi tải lại trang thì
+    // trình duyệt khôi phục đúng chỗ cuộn cũ, không hề phát ra sự kiện nào.
+    doKhoangCuon();
+
+    window.addEventListener('scroll', doKhoangCuon, { passive: true });
+    return () => window.removeEventListener('scroll', doKhoangCuon);
+  }, [location.pathname]);
+
   const dangXuat = () => {
     setMenuOpen(false);
     auth.logout();
@@ -168,7 +206,19 @@ export default function App() {
 
   return (
     <div id="app" className="min-h-screen bg-page">
-      <nav className="sticky top-0 z-50 bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm">
+      {/*
+        `lp-nen-toi` ghim thanh menu vào bảng màu tối khi nó đang nằm trên ảnh.
+        Nhờ vậy mọi `text-gray-500`, `bg-card`, `bg-primary` bên trong tự đổi
+        sang bản tối — không phải viết lại màu cho từng nút một.
+      */}
+      <nav
+        className={
+          'sticky top-0 z-50 transition-colors ' +
+          (navTrenAnh
+            ? 'lp-nen-toi bg-transparent border-b border-transparent'
+            : 'bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm')
+        }
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             {/*

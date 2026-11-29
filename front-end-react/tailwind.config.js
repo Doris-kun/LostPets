@@ -415,7 +415,20 @@ export default {
       );
       addBase({
         ':root': doi(bangSang),
-        '[data-theme="dark"]': doi(bangToi),
+        /*
+         * Hai nơi dùng chung một bảng tối.
+         *
+         * `[data-theme="dark"]` là chế độ tối của cả web.
+         *
+         * `.lp-nen-toi` là một mảng LUÔN tối, dù web đang ở chế độ nào. Chỗ
+         * duy nhất cần nó là ảnh nền trang đón khách: ảnh chụp phố lúc chập
+         * tối thì nền luôn tối, nên ở chế độ sáng mà lấy chữ của bảng sáng là
+         * ra chữ đen trên nền đen.
+         *
+         * Khai chung một chỗ chứ không chép bảng ra lần nữa: thêm hay sửa một
+         * màu thì cả hai nơi cùng đổi, không nơi nào bị bỏ quên.
+         */
+        '[data-theme="dark"], .lp-nen-toi': doi(bangToi),
       });
     }),
   ],

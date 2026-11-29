@@ -20,10 +20,6 @@ const translations = {
     'home.heroSub': 'Đăng tin miễn phí, không cần tài khoản. Tin của bạn đến ngay với người ở gần khu vực — và với cả những ai vừa nhặt được một bé đi lạc.',
     'home.heroCta': 'Đăng tin ngay',
     'home.heroBrowse': 'Xem tin đã đăng',
-    'home.heroFound': 'Tìm thấy bé cưng',
-    'home.heroLost': 'Bạn nhỏ lạc lối',
-    'home.heroReunited': 'bé đã về nhà',
-    'home.heroNearby': 'Tìm gần bạn',
     // Slogan lấy đúng của app di động (mobile/src/word.ts) — hai client cùng
     // một câu, không ai tự nghĩ ra câu riêng.
     'brand.slogan': 'Đăng một tin, mở một lối về',
@@ -337,10 +333,6 @@ const translations = {
     'home.heroSub': 'Posting is free, no account needed. Your post reaches people near the area right away — and anyone who has just found a stray.',
     'home.heroCta': 'Post now',
     'home.heroBrowse': 'Browse posts',
-    'home.heroFound': 'Found a pet',
-    'home.heroLost': 'Lost a friend',
-    'home.heroReunited': 'pets back home',
-    'home.heroNearby': 'Search near you',
     'brand.slogan': 'One post, one way home',
     'nav.found': 'Found Pets',
     'nav.post': 'New Post',

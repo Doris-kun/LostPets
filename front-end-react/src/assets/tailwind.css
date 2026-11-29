@@ -161,3 +161,20 @@
   stroke: rgb(var(--m-primary));
   fill: rgb(var(--m-primary));
 }
+
+/*
+ * Chiều cao đúng một màn hình, cho ảnh nền trang đón khách.
+ *
+ * Phải là `svh` chứ không phải `vh`: trên điện thoại, `100vh` tính cả phần bị
+ * thanh địa chỉ của trình duyệt che mất, nên đáy ảnh — chỗ đặt nút — bị đẩy
+ * xuống khuất. `svh` lấy màn hình lúc thanh địa chỉ đang hiện, tức trường hợp
+ * chật nhất, nên nút luôn nằm trong tầm nhìn.
+ *
+ * Khai `vh` trước rồi `svh` sau là cách dự phòng của chính CSS: trình duyệt
+ * đời cũ không hiểu `svh` thì bỏ qua dòng thứ hai và giữ `vh`. Không viết
+ * được bằng một lớp Tailwind vì Tailwind chỉ sinh ra một dòng.
+ */
+.lp-cao-man-hinh {
+  min-height: 100vh;
+  min-height: 100svh;
+}
