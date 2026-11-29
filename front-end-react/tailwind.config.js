@@ -134,6 +134,18 @@ const bangSang = {
   'action-border': '#A45E0F', // 5.02:1 trên nền trắng
   'on-action': '#16293A',
 
+  /*
+   * Dải nền chạy ngang đầu trang danh sách, khối lọc đè lên mép dưới của nó.
+   *
+   * Giống `action`, cặp này CỐ Ý giống nhau ở cả hai bảng. Không lấy
+   * `primary` được: ở bảng tối `primary` là màu SÁNG (#4EA0CC), mà một dải
+   * xanh nhạt chạy ngang đầu trang ở chế độ tối thì chói mắt — ngược hẳn ý
+   * đồ. Một dải navy thì ở nền sáng lẫn nền tối đều đọc ra là "một mảng màu
+   * có chủ ý".
+   */
+  band: brand.navy, // chữ trắng trên nó: 7.32:1
+  'on-band': '#FFFFFF',
+
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
   // Giống nhau ở cả hai chế độ, vì nền hai nhãn đó không đổi theo chế độ.
   'on-brand': '#16293A',
@@ -286,6 +298,10 @@ const bangToi = {
   'action-dark': '#F2A44A', // trỏ vào: 7.21:1
   'action-border': '#A45E0F', // 3.52:1 trên nền trang, 3.15:1 trên nền thẻ
   'on-action': '#16293A',
+
+  // Giống hệt bảng sáng, xem lý do ở bảng sáng.
+  band: brand.navy,
+  'on-band': '#FFFFFF',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
@@ -451,6 +467,9 @@ export default {
           border: M['action-border'],
         },
         'on-action': M['on-action'],
+
+        band: M.band,
+        'on-band': M['on-band'],
 
         'on-brand': M['on-brand'],
 

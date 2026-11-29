@@ -322,14 +322,38 @@ export default function Home() {
   const rest = pets.slice(1);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <>
+      {/*
+        Dải nền chạy hết bề ngang, khối lọc đè lên mép dưới của nó.
 
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">{pageTitle}</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {loading ? t('home.loading') : `${total} ${t('home.results')}`}
-        </p>
+        Phải tách thành HAI tầng chứ không nhét vào một khung như trước: dải
+        màu cần tràn hết bề ngang màn hình, mà khung `max-w-6xl` thì chặn lại
+        ở 1152px — nhét vào trong là ra một mảng màu lửng lơ giữa trang, hai
+        bên hở ra nền trang.
+
+        `pb` lớn rồi khung dưới kéo ngược lên bằng `-mt`: đó là cách cho khối
+        lọc nằm vắt qua mép dưới của dải. Chênh lệch giữa hai số chính là
+        phần dải còn nhìn thấy phía trên khối lọc.
+      */}
+      <div className="bg-band">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
+          <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
+          {/*
+            `/80` chứ không phải `text-gray-500`: chữ xám đó sinh ra để nằm
+            trên nền sáng, đặt lên navy thì chìm. Trắng làm mờ 80% cho 5.33:1.
+          */}
+          <p className="text-sm text-on-band/80 mt-1.5">
+            {loading ? t('home.loading') : `${total} ${t('home.results')}`}
+          </p>
+        </div>
       </div>
+
+      {/*
+        `relative` để khối này chắc chắn vẽ đè lên dải màu. Không có nó thì
+        vẫn đúng theo thứ tự vẽ của CSS, nhưng đây là thứ dễ vỡ khi sau này
+        có ai chèn thêm một lớp định vị vào giữa.
+      */}
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pb-8 -mt-24 sm:-mt-28">
 
       <div className="bg-card rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 mb-10 space-y-3">
         {/*
@@ -752,6 +776,7 @@ export default function Home() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
