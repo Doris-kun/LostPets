@@ -49,15 +49,11 @@ export default function Landing() {
      * bên trong vẫn viết `text-gray-900` như mọi trang khác, không phải bịa
      * ra mã màu riêng.
      *
-     * Không còn `-mt-16`: ở trang này thanh menu là `absolute` nên không
-     * chiếm chỗ trong dòng chảy, ảnh tự bắt đầu từ sát mép trên.
-     *
-     * Khoảng đệm `p-3` ở ngoài rồi `rounded-3xl` ở trong: ảnh thành một tấm
-     * thẻ bo góc thụt vào khỏi mép trang, không còn tràn sát bốn cạnh. Nền
-     * trang lộ ra thành một đường viền mảnh quanh thẻ.
+     * `-mt-16` kéo ảnh lên nằm dưới thanh menu cao 4rem. Thanh menu `sticky`
+     * vẫn chiếm chỗ trong dòng chảy, nên kéo khối kế tiếp lên đúng chiều cao
+     * đó là ảnh chạm mép trên màn hình mà thanh menu vẫn nổi bên trên.
      */
-    <section className="lp-nen-toi lp-cao-man-hinh flex flex-col p-3 sm:p-4">
-      <div className="relative flex flex-1 flex-col overflow-hidden rounded-3xl bg-scrim">
+    <section className="lp-nen-toi lp-cao-man-hinh relative -mt-16 flex flex-col overflow-hidden bg-scrim">
       {/*
         Dùng thẻ <img> chứ không phải background-image, để còn khai `srcSet`:
         máy màn nhỏ tải bản 768px (51 KB) thay vì bản 1376px (117 KB).
@@ -127,11 +123,11 @@ export default function Landing() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-scrim/85 via-scrim/70 via-45% to-scrim/0" />
 
       {/*
-        `pt-24` chừa chỗ cho thanh menu: nó là `absolute` nên không đẩy gì
-        xuống, chữ mà không chừa là chui thẳng vào dưới viên thuốc menu.
-        Con số bằng khoảng đệm trên của menu cộng chiều cao viên thuốc.
+        `pt-16` bù lại đúng phần `-mt-16` ở trên: không có nó thì khối chữ căn
+        giữa theo cả chiều cao màn hình, tức bị thanh menu đè lệch lên một
+        đoạn. Có nó thì chữ căn giữa đúng khoảng trống giữa menu và chân trang.
       */}
-      <div className="relative flex flex-1 items-center pt-24 sm:pt-28">
+      <div className="relative flex flex-1 items-center pt-16">
         <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
           <div className="max-w-xl">
             {/*
@@ -157,20 +153,8 @@ export default function Landing() {
               `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
               một hai chữ.
             */}
-            {/*
-              Vế sau của tiêu đề tô màu cam.
-
-              Chuỗi dịch tách làm hai khoá chứ không cắt chuỗi bằng mã: tiếng
-              Anh "Bring them / home" cắt ở chỗ khác tiếng Việt "Tìm lại /
-              yêu thương", mà thêm một ngôn ngữ nữa thì lại khác nữa. Cắt
-              bằng mã là ép mọi ngôn ngữ phải chia câu giống tiếng Việt.
-
-              Cam trên nền ảnh đã phủ: 4.13:1. Dưới mức 4.5:1 của chữ thường,
-              nhưng đây là chữ cỡ lớn (từ 36px và in đậm) nên ngưỡng WCAG là
-              3:1 — đạt. Chỗ này mà dùng cho chữ nhỏ thì trượt.
-            */}
             <h1 className="text-balance break-words text-4xl font-bold leading-snug tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-              {t('home.heroTitle')} <span className="text-action">{t('home.heroTitleAccent')}</span>
+              {t('home.heroTitle')}
             </h1>
 
             <p className="mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 sm:text-lg">
@@ -231,7 +215,6 @@ export default function Landing() {
             </Link>
           </div>
         </div>
-      </div>
       </div>
     </section>
   );

@@ -16,8 +16,7 @@ const translations = {
      * thì bản dịch nào cũng phải nhớ viết hoa theo, mà trình đọc màn hình gặp
      * chuỗi toàn chữ hoa thì có bộ đọc từng chữ cái một.
      */
-    'home.heroTitle': 'Tìm lại',
-    'home.heroTitleAccent': 'yêu thương',
+    'home.heroTitle': 'Tìm lại yêu thương',
     'home.heroSub': 'Đăng tin miễn phí, không cần tài khoản. Tin của bạn đến ngay với người ở gần khu vực — và với cả những ai vừa nhặt được một bé đi lạc.',
     'home.heroCta': 'Đăng tin ngay',
     'home.heroBrowse': 'Xem tin đã đăng',
@@ -330,8 +329,7 @@ const translations = {
     'nav.lost': 'Lost Pets',
     'theme.toggle': 'Toggle light / dark mode',
 
-    'home.heroTitle': 'Bring them',
-    'home.heroTitleAccent': 'home',
+    'home.heroTitle': 'Bring them home',
     'home.heroSub': 'Posting is free, no account needed. Your post reaches people near the area right away — and anyone who has just found a stray.',
     'home.heroCta': 'Post now',
     'home.heroBrowse': 'Browse posts',
