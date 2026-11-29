@@ -19,6 +19,17 @@ export default {
   // mọi thứ đi phân tích như JS nếu không khai gì.
   moduleNameMapper: {
     '\\.(css|less|scss|sass)$': '<rootDir>/tests/stub-css.js',
+    /*
+     * Lối tắt `@/` trỏ vào src.
+     *
+     * Khai ở đây cho ĐỦ BA CHỖ. Trước đó nó chỉ có trong vite.config.js và
+     * jsconfig.json: trình soạn thảo gợi ý được, bản dựng chạy được, nhưng
+     * Jest thì không biết `@` là gì. Chưa tệp nào dùng lối tắt này nên chưa ai
+     * dính, mà lúc dính thì kiểu lỗi rất dễ đi nhầm hướng — `npm run build`
+     * xanh còn `npx jest` đỏ, nhìn như hỏng bộ test chứ không phải thiếu khai
+     * đường dẫn.
+     */
+    '^@/(.*)$': '<rootDir>/src/$1',
   },
   transform: {
     '^.+\\.(js|jsx)$': 'babel-jest',
