@@ -331,25 +331,29 @@ export default function Home() {
         ở 1152px — nhét vào trong là ra một mảng màu lửng lơ giữa trang, hai
         bên hở ra nền trang.
 
-        Dải RỖNG, chỉ là màu. Tiêu đề và dòng đếm tin nằm phía DƯỚI khối tìm
-        kiếm chứ không nằm trong dải.
-
-        Chiều cao dải trừ đi lề âm của khung dưới chính là phần dải còn nhìn
-        thấy phía trên khối lọc: 224−144=80px ở màn hẹp, 288−176=112px ở màn
-        rộng. Phần dải còn lại nằm khuất sau khối lọc — nhờ vậy mảng màu vẫn
-        chiếm gần một phần ba màn hình mà không để lộ ra một khoảng trống lớn.
-
-        `aria-hidden` vì nó không mang thông tin gì, chỉ là màu. Trình đọc màn
-        hình bỏ qua là đúng.
+        `pb` lớn rồi khung dưới kéo ngược lên bằng `-mt`: đó là cách cho khối
+        lọc nằm vắt qua mép dưới của dải. Chênh lệch giữa hai số chính là
+        phần dải còn nhìn thấy phía trên khối lọc.
       */}
-      <div className="bg-band h-56 sm:h-72" aria-hidden="true" />
+      <div className="bg-band">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
+          <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
+          {/*
+            `/80` chứ không phải `text-gray-500`: chữ xám đó sinh ra để nằm
+            trên nền sáng, đặt lên navy thì chìm. Trắng làm mờ 80% cho 5.33:1.
+          */}
+          <p className="text-sm text-on-band/80 mt-1.5">
+            {loading ? t('home.loading') : `${total} ${t('home.results')}`}
+          </p>
+        </div>
+      </div>
 
       {/*
         `relative` để khối này chắc chắn vẽ đè lên dải màu. Không có nó thì
         vẫn đúng theo thứ tự vẽ của CSS, nhưng đây là thứ dễ vỡ khi sau này
         có ai chèn thêm một lớp định vị vào giữa.
       */}
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pb-8 -mt-36 sm:-mt-44">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pb-8 -mt-24 sm:-mt-28">
 
       <div className="bg-card rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 mb-10 space-y-3">
         {/*
@@ -507,23 +511,6 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </div>
-
-      {/*
-        Tiêu đề và số tin nằm DƯỚI khối tìm kiếm.
-
-        Trên trang này, ô tìm kiếm mới là việc người ta tới để làm — tiêu đề
-        chỉ nói lại cái bộ lọc đang bật. Đặt tiêu đề lên trước là bắt người
-        dùng lướt qua một dòng chữ họ đã biết rồi mới tới chỗ cần bấm.
-
-        Ở đây chữ nằm trên nền trang nên dùng lại `text-gray-900` và
-        `text-gray-500` như mọi trang khác, không phải màu dành cho nền navy.
-      */}
-      <div className="mb-6">
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">{pageTitle}</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {loading ? t('home.loading') : `${total} ${t('home.results')}`}
-        </p>
       </div>
 
       {/* Bản đồ: dùng chung bộ lọc với danh sách */}
