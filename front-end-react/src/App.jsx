@@ -204,16 +204,15 @@ export default function App() {
         mà `action` cố tình giống nhau ở cả hai bảng vì cam đã nổi sẵn trên cả
         nền trắng lẫn nền tối.
 
-        `font-body` cũng chỉ bật ở trang đón khách. Thanh menu nằm ngay trên
-        ảnh nền, cùng một khung hình với tiêu đề — để font hệ thống ở đây mà
-        font riêng ở ngay dưới là hai kiểu chữ đứng cạnh nhau, nhìn như quên
-        sửa. Các trang khác thì thanh menu đứng một mình nên không vướng.
+        Font thì không phải lo ở đây: Be Vietnam Pro là `fontFamily.sans`
+        trong cấu hình, mà Tailwind đặt họ font đó thẳng lên thẻ <html>, nên
+        cả web thừa hưởng.
       */}
       <nav
         className={
           'sticky top-0 z-50 ' +
           (trangDonKhach
-            ? 'lp-nen-toi font-body bg-transparent'
+            ? 'lp-nen-toi bg-transparent'
             : 'bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm')
         }
       >
@@ -337,12 +336,31 @@ export default function App() {
 
             {/* Tài khoản: gom vào một nút avatar, thanh menu đỡ chật */}
             {!isLoggedIn ? (
-              <Link
-                to="/login"
-                className="px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                {t('auth.loginBtn')}
-              </Link>
+              /*
+               * Hai đường dẫn chứ không một.
+               *
+               * Trước đây chỉ có "Đăng nhập", nên người chưa có tài khoản
+               * phải bấm vào đó rồi mới tìm thấy đường sang trang đăng ký —
+               * một bước thừa đặt đúng chỗ người ta dễ bỏ đi nhất.
+               *
+               * "Đăng ký" để nhạt hơn "Đăng nhập": web này đăng tin KHÔNG
+               * cần tài khoản, nên tài khoản là thứ nên có chứ không phải
+               * cửa bắt buộc. Làm nó nổi bật là nói ngược với chính mình.
+               */
+              <>
+                <Link
+                  to="/login"
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  {t('auth.loginBtn')}
+                </Link>
+                <Link
+                  to="/register"
+                  className="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  {t('auth.registerBtn')}
+                </Link>
+              </>
             ) : (
               <div className="relative ml-1" ref={accountRef}>
                 <button

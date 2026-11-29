@@ -4,6 +4,22 @@
 
 @layer base {
   /*
+   * Tiêu đề dùng font serif, mọi chữ còn lại dùng font sans.
+   *
+   * Viết thành một luật nền chứ không gắn lớp `font-display` vào từng thẻ:
+   * web có 15 thẻ h1 và 6 thẻ h2 nằm rải khắp các trang. Gắn tay là 21 chỗ
+   * phải nhớ, mà trang viết sau thì không ai nhắc — một luật ở đây thì thẻ
+   * nào sinh ra sau cũng tự đúng.
+   *
+   * Chỉ h1 và h2. h3 trở xuống trong web này là nhãn nhỏ, không phải tiêu
+   * đề — serif cỡ nhỏ đọc mệt hơn mà cũng chẳng oai hơn.
+   */
+  h1,
+  h2 {
+    font-family: theme('fontFamily.display');
+  }
+
+  /*
    * Nền của <body>, không chỉ của #app.
    *
    * #app có `bg-page` rồi, nhưng nó chỉ cao bằng nội dung. Chỗ trình duyệt vẽ

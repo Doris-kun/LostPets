@@ -16,22 +16,23 @@
     -->
     <title>LostPets — Tìm thú cưng thất lạc</title>
     <!--
-      Hai font cho trang đón khách: Fraunces (tiêu đề) và Be Vietnam Pro (chữ
-      thường). Các trang còn lại vẫn dùng font hệ thống.
-
-      Thẻ <link> nằm ở đây nên MỌI trang đều tải tệp CSS này (khoảng 2 KB),
-      nhưng tệp font thì không: trình duyệt chỉ tải một font khi có chữ thật
-      cần tới nó. Vào thẳng /pets là không tải byte font nào.
+      Hai font cho CẢ WEB: Fraunces cho tiêu đề (h1, h2), Be Vietnam Pro cho
+      mọi chữ còn lại.
 
       Vì sao hai font này mà không phải font trong ảnh mẫu: mẫu dùng Grenette
       và Styrene, cả hai đều phải mua. Fraunces gần Grenette ở chỗ cùng là
       serif ấm, hơi lệch chuẩn; Be Vietnam Pro thì do người Việt làm nên dấu
       thanh đặt đúng chỗ — thứ mà phần lớn font phương Tây làm cẩu thả.
 
-      Chỉ xin hai nét 400 và 700, không xin 500/600. Thanh menu có chỗ dùng
-      font-medium (500) và font-semibold (600), nhưng CSS tự chọn nét gần
-      nhất đang có — 500 lấy 400, 600 lấy 700 — chứ không bôi đậm giả. Xin
-      thêm một nét là thêm 47 KB cho một khác biệt gần như không nhìn ra.
+      BỐN NÉT cho Be Vietnam Pro, không phải hai. Đổi font cho cả web thì
+      khác hẳn đổi cho một trang: toàn web dùng font-medium 15 chỗ,
+      font-semibold 82 chỗ, font-bold 72 chỗ. Thiếu một nét thì CSS lấy nét
+      gần nhất đang có, và 82 chỗ semibold mà nhảy sang bold là thấy ngay.
+
+      Fraunces chỉ xin nét 700, không xin cả dải. Fraunces là font biến
+      thiên nên xin dải 400..700 chỉ tốn một tệp — nhưng tệp đó 79,9 KB,
+      trong khi mọi h1/h2 trong web đều là font-bold, nên một nét 700 (41,2
+      KB) là đủ. Trả gần gấp đôi cho những nét không chỗ nào dùng thì phí.
 
       preconnect tới fonts.gstatic.com vì tệp font nằm ở miền khác với tệp
       CSS: không có nó thì trình duyệt phải bắt tay mạng lần nữa SAU khi đọc
@@ -45,7 +46,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Fraunces:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:wght@700&display=swap"
     />
     <!--
       Đặt chế độ sáng/tối TRƯỚC khi React khởi động.

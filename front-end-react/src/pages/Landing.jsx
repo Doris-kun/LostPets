@@ -53,7 +53,7 @@ export default function Landing() {
      * vẫn chiếm chỗ trong dòng chảy, nên kéo khối kế tiếp lên đúng chiều cao
      * đó là ảnh chạm mép trên màn hình mà thanh menu vẫn nổi bên trên.
      */
-    <section className="lp-nen-toi lp-cao-man-hinh relative -mt-16 flex flex-col overflow-hidden bg-scrim font-body">
+    <section className="lp-nen-toi lp-cao-man-hinh relative -mt-16 flex flex-col overflow-hidden bg-scrim">
       {/*
         Dùng thẻ <img> chứ không phải background-image, để còn khai `srcSet`:
         máy màn nhỏ tải bản 768px (51 KB) thay vì bản 1376px (117 KB).
@@ -135,12 +135,14 @@ export default function Landing() {
               phần lớn máy không có sẵn nét 800 nên trình duyệt tự bôi đậm lấy,
               chữ to mà bôi đậm giả thì rìa nhoè.
 
-              KHÔNG `uppercase`, dù trước đây có.
+              Font serif lấy từ luật nền `h1, h2` trong assets/tailwind.css,
+              không gắn lớp ở đây.
 
-              Nét riêng của một font serif nằm gần hết ở chữ thường — chân
-              chữ, chỗ nét thanh nối sang nét đậm, cái đuôi chữ "g". In hoa
-              toàn bộ là xoá sạch mấy thứ đó, còn lại một hàng chữ hoa mà font
-              nào cũng na ná nhau. Ảnh mẫu cũng để chữ thường.
+              KHÔNG `uppercase`, dù trước đây có. Nét riêng của một font serif
+              nằm gần hết ở chữ thường — chân chữ, chỗ nét thanh nối sang nét
+              đậm, cái đuôi chữ "g". In hoa toàn bộ là xoá sạch mấy thứ đó,
+              còn lại một hàng chữ hoa mà font nào cũng na ná nhau. Ảnh mẫu
+              cũng để chữ thường.
 
               `leading-snug` (1.375) chứ không `leading-tight` (1.25): tiếng
               Việt mang dấu ở CẢ hai phía con chữ. "Tìm lại yêu thương" có dấu
@@ -151,7 +153,7 @@ export default function Landing() {
               `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
               một hai chữ.
             */}
-            <h1 className="text-balance break-words font-display text-4xl font-bold leading-snug tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
+            <h1 className="text-balance break-words text-4xl font-bold leading-snug tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
               {t('home.heroTitle')}
             </h1>
 

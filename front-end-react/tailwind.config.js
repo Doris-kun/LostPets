@@ -373,11 +373,15 @@ export default {
   theme: {
     extend: {
       /*
-       * Hai font chỉ dùng ở trang đón khách.
+       * Hai font cho cả web.
        *
-       * Để trong `extend` chứ không ghi đè `fontFamily.sans`: ghi đè `sans`
-       * là cả web đổi font, mà `font-sans` còn là mặc định của mọi thứ chưa
-       * khai gì. Khai riêng hai tên thì chỗ nào muốn mới lấy.
+       * `sans` bị GHI ĐÈ chứ không thêm tên mới: Tailwind đặt
+       * `font-family: theme(fontFamily.sans)` lên thẻ <html>, nên ghi đè ở
+       * đây là mọi chữ chưa khai gì đều đổi theo — không phải đi gắn một lớp
+       * vào từng trang, và trang viết sau cũng tự đúng.
+       *
+       * `display` thì khai thêm, và được gắn vào h1/h2 bằng một luật nền
+       * trong assets/tailwind.css.
        *
        * Chuỗi dự phòng không phải cho đẹp: `display=swap` nghĩa là lượt vẽ
        * ĐẦU TIÊN luôn dùng font dự phòng, nên nó là thứ người dùng thật sự
@@ -386,7 +390,7 @@ export default {
        */
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'Times New Roman', 'serif'],
-        body: [
+        sans: [
           '"Be Vietnam Pro"',
           'system-ui',
           '-apple-system',
