@@ -11,7 +11,7 @@ import { useI18n } from '../i18n';
  * mỗi lần vào.
  *
  * Cả trang là MỘT khung ảnh phủ kín màn hình, không có gì bên dưới. Ảnh chụp
- * phố Việt Nam lúc chập tối, chó và mèo đều đeo vòng cổ — đeo vòng cổ nghĩa là
+ * phố Việt Nam ban ngày, chó và mèo đều đeo vòng cổ — đeo vòng cổ nghĩa là
  * thú nuôi đi lạc, không phải chó mèo hoang, mà đó đúng là việc của web này.
  *
  * Hai con vật nằm gọn ở một phần ba bên phải, nên nửa trái còn trống cho chữ
@@ -44,9 +44,10 @@ export default function Landing() {
   return (
     /*
      * `lp-nen-toi` ghim cả khối này vào bảng màu tối, kể cả khi web đang ở chế
-     * độ sáng. Nền ở đây là ảnh chụp ban đêm nên nó tối sẵn, chữ phải sáng cả
-     * hai chế độ. Nhờ lớp này mà bên trong vẫn viết `text-gray-900` như mọi
-     * trang khác, không phải bịa ra mã màu riêng.
+     * độ sáng. Ảnh nền là ảnh chụp ban ngày, nhưng chỗ đặt chữ thì luôn tối
+     * vì có lớp phủ đè lên, nên chữ phải sáng ở cả hai chế độ. Nhờ lớp này mà
+     * bên trong vẫn viết `text-gray-900` như mọi trang khác, không phải bịa
+     * ra mã màu riêng.
      *
      * `-mt-16` kéo ảnh lên nằm dưới thanh menu cao 4rem. Thanh menu `sticky`
      * vẫn chiếm chỗ trong dòng chảy, nên kéo khối kế tiếp lên đúng chiều cao
@@ -84,9 +85,14 @@ export default function Landing() {
         chữ (chứ không lấy trung bình, vì chữ chìm là chìm ở chỗ sáng nhất).
 
         Từ 1280px trở lên: khối chữ nằm gọn trong 5%–50% bề ngang, nên phủ
-        gradient ngang là đủ. Chữ tiêu đề đạt 8.64:1, chữ mô tả 5.67:1 — trên
+        gradient ngang là đủ. Chữ tiêu đề đạt 8.77:1, chữ mô tả 5.76:1 — trên
         mức 4.5:1 mà proposal đặt ra. Con chó con mèo gần như không bị tối đi
-        (độ sáng 0.4511 so với 0.4866 của ảnh gốc).
+        (độ sáng 0.7061 so với 0.9036 của ảnh gốc).
+
+        Mấy con số này là mức phủ NHẸ NHẤT còn đạt, không phải chọn cho tròn:
+        nhẹ hơn một nấc (from/85 via/60) là chữ mô tả tụt xuống 4.05:1. Ảnh
+        bìa chọn vì nó sáng, nên phủ dư một nấc là tự tay làm tối lại đúng cái
+        mình vừa chọn.
 
         Các mức mờ phải nằm trong thang có sẵn của Tailwind (…/70, /75, /80,
         /90, /95). Viết /92 thì Tailwind KHÔNG sinh ra lớp nào cả, và vì thiếu
@@ -111,8 +117,8 @@ export default function Landing() {
         ngang đã trong suốt hẳn — không ăn theo lớp phủ của khối chữ được.
 
         Đo dải đáy ảnh (18% dưới cùng, toàn bề ngang): phủ 70% thì chữ
-        `gray-600` đạt 4.94:1. Các mốc dưới đây cho chỗ đặt chữ ít nhất 75%,
-        tức từ 6.00:1 trở lên.
+        `gray-600` đạt 5.18:1. Các mốc dưới đây cho chỗ đặt chữ ít nhất 75%,
+        tức từ 6.24:1 trở lên.
       */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-scrim/85 via-scrim/70 via-45% to-scrim/0" />
 
