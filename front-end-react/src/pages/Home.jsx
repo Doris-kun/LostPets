@@ -335,14 +335,51 @@ export default function Home() {
         lọc nằm vắt qua mép dưới của dải. Chênh lệch giữa hai số chính là
         phần dải còn nhìn thấy phía trên khối lọc.
       */}
-      <div className="bg-band">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
+      <div className="relative overflow-hidden bg-band">
+        {/*
+          Ảnh minh hoạ, và `bg-band` phía trên vẫn giữ nguyên làm nền lót:
+          lúc ảnh chưa tải về thì dải vẫn ra màu navy chứ không trắng hoác.
+
+          `object-right` chứ không để giữa: chó, mèo và đàn đom đóm nằm ở nửa
+          phải của ảnh. Màn càng hẹp thì `object-cover` càng cắt mạnh hai bên,
+          neo về phải thì mấy thứ đáng xem mới còn lại.
+        */}
+        <img
+          src="/band.jpg"
+          srcSet="/band-small.jpg 768w, /band.jpg 1584w"
+          sizes="100vw"
+          width={1584}
+          height={672}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-right"
+        />
+
+        {/*
+          Lớp phủ navy, đậm bên trái rồi nhạt dần sang phải.
+
+          Bắt buộc phải có, và đây là con số: chỗ đặt tiêu đề có một ngọn đèn
+          trong ảnh sáng gần như trắng (độ sáng 0.9745). Chữ trắng đặt thẳng
+          lên đó chỉ được 1.02:1 — coi như vô hình. Phủ phẳng không cứu được:
+          phủ đều 45% vẫn chỉ 3.42:1.
+
+          Mấy mốc dưới đây là mức NHẸ NHẤT còn đạt, tức để lộ ảnh nhiều nhất
+          có thể: tiêu đề 5.28:1, dòng đếm tin 4.63:1. Nhẹ hơn một nấc
+          (95/80 mốc 55% mà chữ đếm tin để mờ 80%) là tụt xuống 4.08:1.
+
+          Phủ bằng chính màu `band` chứ không phải màu đen: phủ đen thì ra một
+          mảng đen đè lên ảnh, phủ navy thì nó hoà vào dải.
+
+          Con chó con mèo vẫn rõ: độ sáng 0.7082 so với 0.9424 của ảnh gốc.
+        */}
+        <div className="absolute inset-0 bg-gradient-to-r from-band/95 via-band/80 via-55% to-band/0" />
+
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
           <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
           {/*
-            `/80` chứ không phải `text-gray-500`: chữ xám đó sinh ra để nằm
-            trên nền sáng, đặt lên navy thì chìm. Trắng làm mờ 80% cho 5.33:1.
+            `/90` chứ không phải `text-gray-500`: chữ xám đó sinh ra để nằm
+            trên nền sáng, đặt lên navy thì chìm.
           */}
-          <p className="text-sm text-on-band/80 mt-1.5">
+          <p className="text-sm text-on-band/90 mt-1.5">
             {loading ? t('home.loading') : `${total} ${t('home.results')}`}
           </p>
         </div>
