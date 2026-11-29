@@ -3,8 +3,8 @@ import { showToast } from './toast';
 
 const translations = {
   vi: {
-    'nav.browse': 'Tất Cả Tin',
-    'nav.lost': 'Thú Cưng Bị Mất',
+    'nav.browse': 'Tất cả tin',
+    'nav.lost': 'Thú cưng bị mất',
     // Dùng cho cả aria-label lẫn title của nút, nên phải đọc lên nghe được việc
     // nó làm, không phải tên chế độ đang bật.
     'theme.toggle': 'Đổi chế độ sáng / tối',
@@ -23,7 +23,7 @@ const translations = {
     // Slogan lấy đúng của app di động (mobile/src/word.ts) — hai client cùng
     // một câu, không ai tự nghĩ ra câu riêng.
     'brand.slogan': 'Đăng một tin, mở một lối về',
-    'nav.found': 'Tìm Thấy Thú Cưng',
+    'nav.found': 'Tìm thấy thú cưng',
     'nav.post': 'Đăng tin',
     'nav.privacy': 'Chính sách bảo mật',
     'nav.contact': 'Liên hệ',
@@ -57,9 +57,9 @@ const translations = {
     'filter.days.30': '30 ngày',
     'sort.newest': 'Mới nhất',
     'sort.oldest': 'Cũ nhất',
-    'home.all': 'Tất Cả Thú Cưng',
-    'home.lost': 'Thú Cưng Bị Mất',
-    'home.found': 'Tìm Thấy Thú Cưng',
+    'home.all': 'Tất cả thú cưng',
+    'home.lost': 'Thú cưng bị mất',
+    'home.found': 'Tìm thấy thú cưng',
     'home.results': 'tin đang hiển thị',
     'home.loading': 'Đang tải...',
     'home.featured': 'Tin mới nhất',
@@ -306,7 +306,7 @@ const translations = {
     'ai.busy': 'AI đang quá tải, thử lại sau ít phút. Bạn vẫn điền tay được.',
     'form.submit': 'Đăng tin',
     'form.submitting': 'Đang đăng...',
-    'form.save': 'Lưu Thay Đổi',
+    'form.save': 'Lưu thay đổi',
     'form.saving': 'Đang lưu...',
     'form.error': 'Đăng thất bại. Vui lòng thử lại.',
     'form.tooLarge': 'Ảnh quá lớn, tối đa 5MB. Hãy chọn ảnh nhẹ hơn.',

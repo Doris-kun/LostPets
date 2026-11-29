@@ -84,3 +84,16 @@ dọn là hai bản đồ chồng lên nhau.
 **Jest cố ý không dựng component.** 49 test chỉ phủ các module thuần. Test
 xanh nghĩa là "dựng được và phần logic đúng", không nói gì về giao diện — phần
 đó phải mở trình duyệt ra xem.
+
+## Nguồn ảnh
+
+`public/hero.jpg` và `public/hero-small.jpg` — ảnh bìa trang đón khách — **do
+AI sinh ra**, không phải ảnh chụp thật và không lấy từ kho ảnh nào.
+
+Ghi lại ở đây vì đây là đồ án: người chấm có quyền hỏi bản quyền từng tấm ảnh,
+mà một tấm ảnh không rõ gốc thì không trả lời được. Ảnh do AI sinh không vướng
+bản quyền của ai, nhưng chỉ khi nói rõ nó là ảnh AI — để lập lờ thì người xem
+mặc định đó là ảnh chụp thật.
+
+Hai tệp là cùng một ảnh ở hai cỡ: bản 1376×768 cho màn rộng, bản 768×428 cho
+màn nhỏ, khai qua `srcSet` trong `pages/Landing.jsx`.
