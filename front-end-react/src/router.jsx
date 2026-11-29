@@ -33,6 +33,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'));
 const VerifyEmail = lazy(() => import('./pages/VerifyEmail.jsx'));
 const MyPets = lazy(() => import('./pages/MyPets.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
 const Privacy = lazy(() => import('./pages/Privacy.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
@@ -168,6 +169,16 @@ const router = createBrowserRouter(
           element: (
             <CanQuyen>
               <MyPets />
+            </CanQuyen>
+          ),
+        },
+        // Thêm sau đợt chuyển sang React, nên không có trong bảng 14 tuyến
+        // của docs/chuyen-sang-react.md. Bản Vue không có trang này.
+        {
+          path: 'profile',
+          element: (
+            <CanQuyen>
+              <Profile />
             </CanQuyen>
           ),
         },

@@ -5,21 +5,8 @@ import ResolveNudge from './components/ResolveNudge.jsx';
 import Toast from './components/Toast.jsx';
 import { useI18n } from './i18n';
 import { showToast } from './toast';
-import auth, { useAuth } from './auth';
+import auth, { useAuth, chuDau } from './auth';
 import api from './api';
-
-/*
- * Chữ cái đầu của tên, tối đa hai chữ: "Phạm Thái Nam" -> "PN".
- *
- * Để ngoài component vì nó không đụng tới state nào — hàm thuần, nhận vào
- * một chuỗi và trả ra một chuỗi.
- */
-function chuDau(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-}
 
 /*
  * Chế độ sáng / tối.
@@ -167,7 +154,7 @@ export default function App() {
     setMenuOpen(false);
     auth.logout();
     showToast(t('auth.loggedOut'));
-    if (location.pathname.startsWith('/me') || location.pathname.startsWith('/admin')) {
+    if (['/me', '/profile', '/admin'].some((p) => location.pathname.startsWith(p))) {
       navigate('/');
     }
   };
@@ -376,6 +363,26 @@ export default function App() {
                       <p className="text-sm font-bold text-gray-900 truncate">{user && user.name}</p>
                       <p className="text-xs text-gray-500 truncate">{user && user.email}</p>
                     </div>
+
+                    <Link
+                      to="/profile"
+                      className={
+                        'flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ' +
+                        (location.pathname === '/profile'
+                          ? 'text-accent bg-accent-soft font-semibold'
+                          : 'text-gray-600 hover:bg-gray-50')
+                      }
+                    >
+                      <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.8"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
+                      </svg>
+                      {t('profile.link')}
+                    </Link>
 
                     <Link
                       to="/me"
