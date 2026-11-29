@@ -142,9 +142,12 @@ const bangSang = {
    * xanh nhạt chạy ngang đầu trang ở chế độ tối thì chói mắt — ngược hẳn ý
    * đồ. Một dải navy thì ở nền sáng lẫn nền tối đều đọc ra là "một mảng màu
    * có chủ ý".
+   *
+   * Không có `on-band` đi kèm, khác với `on-primary` hay `on-action`: dải
+   * này RỖNG, không chữ nào nằm trên nó. Thêm một màu chữ không ai dùng là
+   * thêm một mục phải nhớ mỗi lần sửa bảng màu.
    */
-  band: brand.navy, // chữ trắng trên nó: 7.32:1
-  'on-band': '#FFFFFF',
+  band: brand.navy,
 
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
   // Giống nhau ở cả hai chế độ, vì nền hai nhãn đó không đổi theo chế độ.
@@ -301,7 +304,6 @@ const bangToi = {
 
   // Giống hệt bảng sáng, xem lý do ở bảng sáng.
   band: brand.navy,
-  'on-band': '#FFFFFF',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
@@ -469,7 +471,6 @@ export default {
         'on-action': M['on-action'],
 
         band: M.band,
-        'on-band': M['on-band'],
 
         'on-brand': M['on-brand'],
 
