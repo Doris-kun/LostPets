@@ -340,9 +340,10 @@ export default function Home() {
           Ảnh minh hoạ, và `bg-band` phía trên vẫn giữ nguyên làm nền lót:
           lúc ảnh chưa tải về thì dải vẫn ra màu navy chứ không trắng hoác.
 
-          `object-right` chứ không để giữa: chó, mèo và đàn đom đóm nằm ở nửa
-          phải của ảnh. Màn càng hẹp thì `object-cover` càng cắt mạnh hai bên,
-          neo về phải thì mấy thứ đáng xem mới còn lại.
+          `object-left` chứ không để giữa hay neo phải: hoạ tiết sáng nằm ở
+          nửa PHẢI của ảnh, nửa trái gần như đen. Màn càng hẹp thì
+          `object-cover` càng cắt mạnh hai bên — neo về trái thì phần còn lại
+          là mảng tối, tức là chỗ chữ đứng được.
         */}
         <img
           src="/band.jpg"
@@ -351,27 +352,29 @@ export default function Home() {
           width={1584}
           height={672}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover object-right"
+          className="absolute inset-0 h-full w-full object-cover object-left"
         />
 
         {/*
-          Lớp phủ navy, đậm bên trái rồi nhạt dần sang phải.
+          Lớp phủ CHỈ có ở màn hẹp. Màn rộng không phủ gì cả.
 
-          Bắt buộc phải có, và đây là con số: chỗ đặt tiêu đề có một ngọn đèn
-          trong ảnh sáng gần như trắng (độ sáng 0.9745). Chữ trắng đặt thẳng
-          lên đó chỉ được 1.02:1 — coi như vô hình. Phủ phẳng không cứu được:
-          phủ đều 45% vẫn chỉ 3.42:1.
+          Ảnh này nửa trái gần như đen — chỗ sáng nhất trong vùng đặt chữ chỉ
+          0.0094 — nên chữ trắng đặt thẳng lên được 17.68:1, khỏi phủ. Ảnh cũ
+          phải phủ gần kín nửa trái vì có ngọn đèn sáng 0.9745 nằm đúng chỗ
+          đó.
 
-          Mấy mốc dưới đây là mức NHẸ NHẤT còn đạt, tức để lộ ảnh nhiều nhất
-          có thể: tiêu đề 5.28:1, dòng đếm tin 4.63:1. Nhẹ hơn một nấc
-          (95/80 mốc 55% mà chữ đếm tin để mờ 80%) là tụt xuống 4.08:1.
+          Nhưng màn hẹp thì khác hẳn, không phải vì ảnh mà vì phép cắt: dưới
+          khoảng 665px, `object-cover` cắt bớt hai bên và chữ trải gần hết bề
+          ngang, nên hoạ tiết sáng lọt vào vùng chữ. Không phủ thì chữ trắng
+          chỉ còn 1.60:1. Phủ phẳng 80% kéo lên 5.33:1, dòng đếm tin 4.68:1.
 
           Phủ bằng chính màu `band` chứ không phải màu đen: phủ đen thì ra một
           mảng đen đè lên ảnh, phủ navy thì nó hoà vào dải.
 
-          Con chó con mèo vẫn rõ: độ sáng 0.7082 so với 0.9424 của ảnh gốc.
+          Ngưỡng `md` (768px) chứ không phải `sm`: phép cắt ngang chỉ hết khi
+          bề ngang vượt 665px, mà `sm` là 640px — vẫn còn cắt.
         */}
-        <div className="absolute inset-0 bg-gradient-to-r from-band/95 via-band/80 via-55% to-band/0" />
+        <div className="absolute inset-0 bg-band/80 md:hidden" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
           <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
