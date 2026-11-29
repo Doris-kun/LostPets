@@ -21,6 +21,7 @@ import { useI18n } from '../i18n';
 export default function Landing() {
   const { t } = useI18n();
   const location = useLocation();
+  const year = new Date().getFullYear();
 
   /*
    * Đường dẫn cũ còn mang bộ lọc thì chuyển thẳng sang trang danh sách.
@@ -51,7 +52,7 @@ export default function Landing() {
      * vẫn chiếm chỗ trong dòng chảy, nên kéo khối kế tiếp lên đúng chiều cao
      * đó là ảnh chạm mép trên màn hình mà thanh menu vẫn nổi bên trên.
      */
-    <section className="lp-nen-toi lp-cao-man-hinh relative -mt-16 flex items-center overflow-hidden bg-scrim">
+    <section className="lp-nen-toi lp-cao-man-hinh relative -mt-16 flex flex-col overflow-hidden bg-scrim">
       {/*
         Dùng thẻ <img> chứ không phải background-image, để còn khai `srcSet`:
         máy màn nhỏ tải bản 768px (51 KB) thay vì bản 1376px (117 KB).
@@ -100,56 +101,102 @@ export default function Landing() {
         đây, nhưng viết rõ màu thì sau này đổi `scrim` sang tông khác đen cũng
         không sinh ra vệt xám ở giữa dải.
       */}
-      <div className="absolute inset-0 bg-scrim/70 xl:hidden" />
-      <div className="absolute inset-0 hidden bg-gradient-to-r from-scrim/90 via-scrim/70 via-65% to-scrim/0 xl:block" />
+      <div className="pointer-events-none absolute inset-0 bg-scrim/70 xl:hidden" />
+      <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-scrim/90 via-scrim/70 via-65% to-scrim/0 xl:block" />
 
-      <div className="relative mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
-        <div className="max-w-xl">
-          {/*
-            `font-bold` (700) chứ không nặng hơn: font ở đây là font hệ thống,
-            phần lớn máy không có sẵn nét 800 nên trình duyệt tự bôi đậm lấy,
-            chữ to mà bôi đậm giả thì rìa nhoè.
+      {/*
+        Dải tối riêng cho đáy ảnh, vì chân trang nằm đè lên đó.
 
-            `leading-tight` chứ không chặt hơn: tiếng Việt có dấu thanh đặt
-            trên chữ hoa, dòng quá chặt là cắt mất dấu.
+        Chân trang trải HẾT bề ngang, nên mép phải của nó rơi vào chỗ dải màu
+        ngang đã trong suốt hẳn — không ăn theo lớp phủ của khối chữ được.
 
-            `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
-            một hai chữ.
-          */}
-          <h1 className="text-balance break-words text-4xl font-bold uppercase leading-tight tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-            {t('home.heroTitle')}
-          </h1>
+        Đo dải đáy ảnh (18% dưới cùng, toàn bề ngang): phủ 70% thì chữ
+        `gray-600` đạt 4.94:1. Các mốc dưới đây cho chỗ đặt chữ ít nhất 75%,
+        tức từ 6.00:1 trở lên.
+      */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-scrim/85 via-scrim/70 via-45% to-scrim/0" />
 
-          <p className="mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 sm:text-lg">
-            {t('home.heroSub')}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to="/new"
-              className="inline-flex items-center gap-2.5 rounded-full bg-primary py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-dark sm:text-base"
-            >
-              {t('home.heroCta')}
-              <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
-              </svg>
-            </Link>
-
+      {/*
+        `pt-16` bù lại đúng phần `-mt-16` ở trên: không có nó thì khối chữ căn
+        giữa theo cả chiều cao màn hình, tức bị thanh menu đè lệch lên một
+        đoạn. Có nó thì chữ căn giữa đúng khoảng trống giữa menu và chân trang.
+      */}
+      <div className="relative flex flex-1 items-center pt-16">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+          <div className="max-w-xl">
             {/*
-              Lối đi thứ hai, cho người vào đây để TÌM chứ không phải để đăng.
-              Thiếu nó thì trang này chỉ có đúng một cửa ra, mà cửa đó lại dẫn
-              sang biểu mẫu — người đang đi tìm con vật của mình phải tự mò
-              trên thanh menu.
+              `font-bold` (700) chứ không nặng hơn: font ở đây là font hệ thống,
+              phần lớn máy không có sẵn nét 800 nên trình duyệt tự bôi đậm lấy,
+              chữ to mà bôi đậm giả thì rìa nhoè.
 
-              Viền lấy `gray-900` (gần trắng) chứ không `gray-400`: trên nền
-              ảnh thì viền xám chỉ đạt 2.56:1, dưới mức 3:1 mà WCAG đòi cho
-              đường bao của một thứ bấm được. Gần trắng thì lên 8.77:1.
+              `leading-snug` (1.375) chứ không `leading-tight` (1.25): chữ hoa
+              tiếng Việt mang dấu ở CẢ hai phía. "TÌM LẠI YÊU THƯƠNG" có dấu
+              nặng tụt xuống dưới chữ Ạ ở dòng trên, mà dòng dưới lại mở đầu
+              bằng chữ Ơ có râu nhô lên — ở 1.25 hai dấu chạm nhau, nhìn ra
+              thành "TÌM LAI". Nới dòng là hết.
+
+              `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
+              một hai chữ.
             */}
-            <Link
-              to="/pets"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-gray-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-gray-900 transition-colors hover:bg-gray-900 hover:text-page sm:text-base"
-            >
-              {t('home.heroBrowse')}
+            <h1 className="text-balance break-words text-4xl font-bold uppercase leading-snug tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
+              {t('home.heroTitle')}
+            </h1>
+
+            <p className="mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 sm:text-lg">
+              {t('home.heroSub')}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                to="/new"
+                className="inline-flex items-center gap-2.5 rounded-full bg-primary py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-dark sm:text-base"
+              >
+                {t('home.heroCta')}
+                <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
+                </svg>
+              </Link>
+
+              {/*
+                Lối đi thứ hai, cho người vào đây để TÌM chứ không phải để đăng.
+                Thiếu nó thì trang này chỉ có đúng một cửa ra, mà cửa đó lại dẫn
+                sang biểu mẫu — người đang đi tìm con vật của mình phải tự mò
+                trên thanh menu.
+
+                Viền lấy `gray-900` (gần trắng) chứ không `gray-400`: trên nền
+                ảnh thì viền xám chỉ đạt 2.56:1, dưới mức 3:1 mà WCAG đòi cho
+                đường bao của một thứ bấm được. Gần trắng thì lên 8.77:1.
+              */}
+              <Link
+                to="/pets"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-gray-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-gray-900 transition-colors hover:bg-gray-900 hover:text-page sm:text-base"
+              >
+                {t('home.heroBrowse')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/*
+        Chân trang đặt thẳng lên đáy ảnh, không lấy chân trang chung của khung.
+
+        Lấy chân trang chung thì trang dài hơn một màn hình, mà phần lòi ra chỉ
+        là một dải trắng kéo lê dưới tấm ảnh — cuộn xuống chẳng gặp gì.
+
+        Hai đường dẫn này không bỏ được: chính sách bảo mật phải tìm thấy từ
+        mọi trang thì Meta mới cho chuyển ứng dụng sang Live, mà đây lại là
+        trang đầu tiên người ta nhìn thấy.
+      */}
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6">
+        <div className="flex flex-col-reverse items-center justify-between gap-3 sm:flex-row">
+          <p className="text-xs text-gray-600">© {year} LostPets</p>
+          <div className="flex items-center gap-5">
+            <Link to="/contact" className="text-xs text-gray-600 transition-colors hover:text-gray-900">
+              {t('nav.contact')}
+            </Link>
+            <Link to="/privacy" className="text-xs text-gray-600 transition-colors hover:text-gray-900">
+              {t('nav.privacy')}
             </Link>
           </div>
         </div>

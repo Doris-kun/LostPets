@@ -148,42 +148,20 @@ export default function App() {
   }, [menuOpen]);
 
   /*
-   * Thanh menu trong suốt khi đang đứng ở đầu trang đón khách.
+   * Trang đón khách là một tấm ảnh phủ kín đúng một màn hình, không cuộn.
    *
-   * Trang đó có ảnh nền phủ kín màn hình và thanh menu nổi lên trên ảnh, chứ
-   * không có một thanh màu cắt ngang. Nhưng cuộn hết ảnh là tới chân trang nền
-   * sáng — để trong suốt tiếp thì chữ sáng nằm trên nền sáng, nên tới đó phải
-   * trả thanh menu về bình thường.
+   * Nó đổi ba thứ ở khung chung: thanh menu nổi trên ảnh thay vì có nền riêng,
+   * logo phải lấy bản cho nền tối, và chân trang chung phải tắt đi vì trang
+   * kia đã tự đặt hai đường dẫn ấy lên ảnh rồi.
    *
-   * Chỉ gắn người nghe khi đang ở "/", và gỡ ngay khi rời trang: mọi trang
-   * khác đều không dùng tới, gắn suốt đời component là bắt cả web chạy qua đây
-   * mỗi lần cuộn.
+   * Trước đó chỗ này nghe sự kiện cuộn để trả thanh menu về nền đặc khi cuộn
+   * qua khỏi ảnh. Bỏ hẳn: không còn gì để cuộn tới nữa, mà cái nền đặc ấy
+   * chính là chỗ logo hỏng — thanh menu `bg-card/90` đè lên ảnh tối ra màu
+   * xám, trong khi logo có đĩa trắng đặc bên trong vòng ngọc, nên đĩa trắng
+   * lộ ra thành một mảng không ăn nhập. Trên các trang khác không thấy, vì ở
+   * đó thanh menu nằm trên nền trắng nên đĩa trắng chìm vào nền.
    */
-  const [dauTrang, setDauTrang] = useState(true);
-  const navTrenAnh = location.pathname === '/' && dauTrang;
-
-  useEffect(() => {
-    if (location.pathname !== '/') {
-      /*
-       * Đặt lại thành "đang ở đầu trang" chứ không phải `false`.
-       *
-       * Cờ này chỉ có nghĩa khi đang ở "/", nên ở trang khác để giá trị nào
-       * cũng không đổi giao diện. Nhưng nó là giá trị mà lượt vẽ ĐẦU TIÊN của
-       * lần quay lại "/" sẽ dùng, trước khi effect kịp chạy — để `false` thì
-       * thanh menu loé lên một nhịp màu đặc rồi mới trong suốt.
-       */
-      setDauTrang(true);
-      return undefined;
-    }
-
-    const doKhoangCuon = () => setDauTrang(window.scrollY < 24);
-    // Đọc một lần ngay lúc vào: mở thẳng một đường dẫn rồi tải lại trang thì
-    // trình duyệt khôi phục đúng chỗ cuộn cũ, không hề phát ra sự kiện nào.
-    doKhoangCuon();
-
-    window.addEventListener('scroll', doKhoangCuon, { passive: true });
-    return () => window.removeEventListener('scroll', doKhoangCuon);
-  }, [location.pathname]);
+  const trangDonKhach = location.pathname === '/';
 
   const dangXuat = () => {
     setMenuOpen(false);
@@ -205,7 +183,18 @@ export default function App() {
     (dang ? mauDang : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50');
 
   return (
-    <div id="app" className="min-h-screen bg-page">
+    /*
+     * Trang đón khách KHÔNG lấy `min-h-screen`.
+     *
+     * `min-h-screen` là 100vh, còn ảnh nền cao 100svh. Trên điện thoại hai số
+     * này khác nhau đúng bằng chiều cao thanh địa chỉ, nên để cả hai thì trang
+     * cao hơn ảnh một đoạn: cuộn xuống được một chút và lòi ra dải nền trắng
+     * dưới đáy ảnh. Bỏ đi thì chiều cao trang do chính tấm ảnh quyết định.
+     *
+     * Các trang khác vẫn cần nó, để trang ít nội dung không bị chân trang
+     * trôi lên lưng chừng màn hình.
+     */
+    <div id="app" className={'bg-page' + (trangDonKhach ? '' : ' min-h-screen')}>
       {/*
         `lp-nen-toi` ghim thanh menu vào bảng màu tối khi nó đang nằm trên ảnh.
         Nhờ vậy mọi `text-gray-500`, `bg-card`, `bg-primary` bên trong tự đổi
@@ -213,9 +202,9 @@ export default function App() {
       */}
       <nav
         className={
-          'sticky top-0 z-50 transition-colors ' +
-          (navTrenAnh
-            ? 'lp-nen-toi bg-transparent border-b border-transparent'
+          'sticky top-0 z-50 ' +
+          (trangDonKhach
+            ? 'lp-nen-toi bg-transparent'
             : 'bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm')
         }
       >
@@ -234,7 +223,11 @@ export default function App() {
               xanh ngọc của logo.
             */}
             <img
-              src={cheDo === 'dark' ? '/logo-dark.png' : '/logo.png'}
+              // Bản tối dùng cho CẢ chế độ tối lẫn trang đón khách: thứ quyết
+              // định là nền ngay sau logo đang sáng hay tối, không phải chế độ
+              // của cả web. Trang đón khách để chế độ sáng thì thanh menu vẫn
+              // nằm trên ảnh chụp ban đêm.
+              src={cheDo === 'dark' || trangDonKhach ? '/logo-dark.png' : '/logo.png'}
               alt="LostPets"
               className="w-9 h-9"
             />
@@ -488,7 +481,13 @@ export default function App() {
         Cố ý tối giản, nhưng phải có đủ hai vế thì mới ra chân trang. Một
         đường dẫn lẻ loi giữa khoảng trắng trông như lập trình viên quên xoá,
         chứ không ra chủ ý.
+
+        Trang đón khách KHÔNG lấy chân trang này, mà tự đặt hai đường dẫn ấy
+        lên đáy ảnh. Để nguyên thì trang bị dài hơn một màn hình, mà phần lòi
+        ra chỉ là một dải trắng kéo lê dưới tấm ảnh. Hai đường dẫn vẫn có mặt
+        đúng như Meta đòi, chỉ là nằm chỗ khác.
       */}
+      {!trangDonKhach && (
       <footer className="mt-16 border-t border-gray-100">
         <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-gray-500">© {year} LostPets</p>
@@ -502,6 +501,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      )}
 
       <Toast />
 
