@@ -203,12 +203,17 @@ export default function App() {
         Riêng nút "Đăng tin" không đổi gì, và đó là chủ ý: nó dùng `action`,
         mà `action` cố tình giống nhau ở cả hai bảng vì cam đã nổi sẵn trên cả
         nền trắng lẫn nền tối.
+
+        `font-body` cũng chỉ bật ở trang đón khách. Thanh menu nằm ngay trên
+        ảnh nền, cùng một khung hình với tiêu đề — để font hệ thống ở đây mà
+        font riêng ở ngay dưới là hai kiểu chữ đứng cạnh nhau, nhìn như quên
+        sửa. Các trang khác thì thanh menu đứng một mình nên không vướng.
       */}
       <nav
         className={
           'sticky top-0 z-50 ' +
           (trangDonKhach
-            ? 'lp-nen-toi bg-transparent'
+            ? 'lp-nen-toi font-body bg-transparent'
             : 'bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm')
         }
       >

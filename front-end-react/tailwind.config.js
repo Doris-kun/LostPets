@@ -372,6 +372,30 @@ export default {
   darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
+      /*
+       * Hai font chỉ dùng ở trang đón khách.
+       *
+       * Để trong `extend` chứ không ghi đè `fontFamily.sans`: ghi đè `sans`
+       * là cả web đổi font, mà `font-sans` còn là mặc định của mọi thứ chưa
+       * khai gì. Khai riêng hai tên thì chỗ nào muốn mới lấy.
+       *
+       * Chuỗi dự phòng không phải cho đẹp: `display=swap` nghĩa là lượt vẽ
+       * ĐẦU TIÊN luôn dùng font dự phòng, nên nó là thứ người dùng thật sự
+       * nhìn thấy trong vài trăm mili giây đầu. Georgia có sẵn trên Windows
+       * và macOS, và cũng là serif, nên lúc font về chữ không nhảy kiểu.
+       */
+      fontFamily: {
+        display: ['Fraunces', 'Georgia', 'Times New Roman', 'serif'],
+        body: [
+          '"Be Vietnam Pro"',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
+      },
+
       colors: {
         brand,
 
