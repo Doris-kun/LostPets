@@ -69,8 +69,19 @@ const brand = {
  *                       được, nên chuẩn đòi tối thiểu 3:1. 3.32:1.
  */
 const bangSang = {
-  page: '#FFFFFF', // nền trang
-  card: '#FFFFFF', // nền thẻ, nền menu, nền ô nhập
+  /*
+   * Nền trang KHÔNG còn trắng tinh, và thẻ thì vẫn trắng.
+   *
+   * Trước đây hai màu này giống hệt nhau, nên cái thẻ không phải là thẻ: nó
+   * chỉ là một ô viền mảnh vẽ trên nền cùng màu. Tách ra một nấc thì thẻ mới
+   * thật sự nổi lên khỏi trang, mà không cần thêm bóng đổ hay viền đậm.
+   *
+   * Tông hơi ấm (#F7F7F3 ngả vàng rất nhẹ) chứ không phải xám lạnh: lấy đúng
+   * từ ảnh mẫu người dùng đưa, và nó cũng đứng cạnh màu cam của nút chính
+   * thuận hơn là một nền xám xanh.
+   */
+  page: '#F7F7F3', // nền trang
+  card: '#FFFFFF', // nền thẻ, nền menu, nền ô nhập — nổi lên trên nền trang
 
   'gray-50': '#F7FAFB', // surface — nền phụ
   'gray-100': '#F1F5F7', // borderLight
@@ -219,8 +230,16 @@ const bangSang = {
  * vẫn là "chữ chính" ở cả hai chế độ, không phải sửa một lượt dùng nào.
  */
 const bangToi = {
-  page: '#0E1A23', // background
-  card: '#16242F', // surface
+  /*
+   * Nền tối sâu hơn và ngả xanh lam, lấy từ ảnh mẫu.
+   *
+   * `card` đổi theo luôn, và đó là bắt buộc chứ không phải làm thêm: nền cũ
+   * (#0E1A23) ngả lục, nền mới ngả lam. Giữ nguyên thẻ màu cũ thì thẻ xanh
+   * lục nằm trên trang xanh lam — hai tông lệch nhau đứng sát nhau, nhìn ra
+   * ngay như một chỗ quên sửa.
+   */
+  page: '#09111C', // background
+  card: '#14202C', // surface
   'gray-50': '#1C303D', // surfaceTint — lớp nổi nhất
   'gray-100': '#1B2B36', // borderLight
   'gray-200': '#243845', // border
