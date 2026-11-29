@@ -546,6 +546,24 @@ export default {
          * màu thì cả hai nơi cùng đổi, không nơi nào bị bỏ quên.
          */
         '[data-theme="dark"], .lp-nen-toi': doi(bangToi),
+
+        /*
+         * Chữ phụ sáng lên khi nằm TRÊN ẢNH.
+         *
+         * `gray-500` là màu chữ phụ, sinh ra để nằm trên một nền phẳng đã
+         * biết trước. Đặt lên ảnh thì không: đo thanh menu trang đón khách,
+         * chỗ sáng nhất trong dải menu cho chữ phụ **1.03:1** — gần như vô
+         * hình. Ngay cả khi phủ thêm một lớp mờ 50% cũng chỉ lên 2.98:1.
+         *
+         * Lớp này kéo `gray-500` lên đúng giá trị của `gray-600`, nên mọi
+         * `text-gray-500` bên trong tự sáng theo — không phải đi sửa tám chỗ
+         * khai lớp trong thanh menu, và chỗ nào viết sau cũng tự đúng.
+         *
+         * Lấy thẳng từ `bangToi` chứ không gõ lại mã màu: gõ lại là thêm một
+         * nguồn sự thật nữa, sửa bảng màu mà quên chỗ này thì nó lệch âm
+         * thầm.
+         */
+        '.lp-tren-anh': { '--m-gray-500': kenh(bangToi['gray-600']) },
       });
     }),
   ],

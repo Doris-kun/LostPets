@@ -194,7 +194,18 @@ export default function App() {
      * Các trang khác vẫn cần nó, để trang ít nội dung không bị chân trang
      * trôi lên lưng chừng màn hình.
      */
-    <div id="app" className={'bg-page' + (trangDonKhach ? '' : ' min-h-screen')}>
+    /*
+     * `relative` để thanh menu ở trang đón khách neo được vào đây.
+     *
+     * Ở trang đó thanh menu là `absolute`, tức không chiếm chỗ trong dòng
+     * chảy — nhờ vậy ảnh bìa bắt đầu từ sát mép trên mà không cần kéo ngược
+     * bằng lề âm. Nhưng `absolute` phải có một tổ tiên đã định vị để bám
+     * vào; không có thì nó bám vào cả trang và trôi lung tung khi cuộn.
+     */
+    <div
+      id="app"
+      className={'relative bg-page' + (trangDonKhach ? '' : ' min-h-screen')}
+    >
       {/*
         `lp-nen-toi` ghim thanh menu vào bảng màu tối khi nó đang nằm trên ảnh.
         Nhờ vậy mọi `text-gray-500`, `bg-card`, `border-gray-100` bên trong tự
@@ -210,13 +221,33 @@ export default function App() {
       */}
       <nav
         className={
-          'sticky top-0 z-50 ' +
+          'z-50 ' +
           (trangDonKhach
-            ? 'lp-nen-toi bg-transparent'
-            : 'bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm')
+            ? 'lp-nen-toi lp-tren-anh absolute inset-x-0 top-0 px-4 pt-5 sm:px-7 sm:pt-7'
+            : 'sticky top-0 bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm')
         }
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        {/*
+          Ở trang đón khách, hàng này là một "viên thuốc" nổi trên ảnh.
+
+          `bg-scrim/50` không phải chọn cho đẹp. Đo chữ thanh menu đặt thẳng
+          lên ảnh bìa: chỗ sáng nhất trong dải menu cho chữ chính 2.67:1 và
+          chữ phụ 1.03:1 — cả hai đều trượt. Lớp mờ 50% kéo chữ chính lên
+          7.73:1; chữ phụ thì nhờ `lp-tren-anh` ở thẻ cha đổi sang nấc sáng
+          hơn nên đạt 5.03:1.
+
+          `backdrop-blur-md` còn làm con số thật tốt hơn số đo: phép đo lấy
+          đúng một điểm sáng nhất, còn làm mờ thì điểm đó bị hoà với các điểm
+          tối xung quanh.
+        */}
+        <div
+          className={
+            'max-w-6xl mx-auto h-16 flex items-center justify-between ' +
+            (trangDonKhach
+              ? 'rounded-full border border-gray-200 bg-scrim/50 backdrop-blur-md px-4 sm:px-6'
+              : 'px-4 sm:px-6')
+          }
+        >
           <Link to="/" className="flex items-center gap-2.5">
             {/*
               Hai bản logo, đổi theo chế độ — giống hệt app di động.
