@@ -410,7 +410,7 @@ export default {
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'Times New Roman', 'serif'],
         sans: [
-          '"Be Vietnam Pro"',
+          '"Plus Jakarta Sans"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
