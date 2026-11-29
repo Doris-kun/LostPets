@@ -45,6 +45,47 @@ const mauNhan = (pet) =>
 const khoaNhan = (pet) =>
   pet.resolved ? 'badge.resolved' : pet.type === 'lost' ? 'badge.lost' : 'badge.found';
 
+/*
+ * Một ô ảnh trong lưới của khối chào.
+ *
+ * Để ngoài Home vì nó không đụng tới state nào của trang — nhận vào một tin
+ * rồi vẽ ra, hết.
+ *
+ * `cao` cho ô chiếm phần còn lại của cột. Hai cột so le nhau là nhờ mỗi cột
+ * có đúng một ô mang cờ này, và hai ô đó nằm ở hai hàng khác nhau.
+ */
+function OHero({ to, nhan, nen, vien, pet, loai, cao = false }) {
+  return (
+    <Link
+      to={to}
+      className={
+        'group flex flex-col overflow-hidden rounded-2xl border transition-colors ' +
+        `${vien} ${nen} ` +
+        (cao ? 'flex-1 min-h-[15rem]' : 'min-h-[10rem]')
+      }
+    >
+      <p className="px-5 pt-5 pb-3 text-base font-bold text-gray-900 break-words">{nhan}</p>
+      <div className="flex-1 overflow-hidden">
+        {/*
+          `label={false}`: ô ảnh trống trong khung nhỏ này mà kèm cả dòng chữ
+          "Chưa có ảnh" thì chữ chen với cái nhãn ngay phía trên.
+
+          width 600 vì khung rộng nhất cũng chỉ khoảng 300px CSS — tải gấp đôi
+          cho màn Retina là đủ nét, lấy ảnh gốc về đây là tải thừa.
+        */}
+        <PetPhoto
+          src={pet ? pet.image : ''}
+          alt=""
+          type={loai}
+          label={false}
+          width={600}
+          imgClass="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      </div>
+    </Link>
+  );
+}
+
 export default function Home() {
   const { t, lang } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,6 +130,51 @@ export default function Home() {
   const [mapWithoutCoords, setMapWithoutCoords] = useState(0);
   const [mapCapped, setMapCapped] = useState(false);
   const [mapLoading, setMapLoading] = useState(false);
+
+  /*
+   * Số liệu cho khối chào đầu trang.
+   *
+   * KHÔNG dùng chung với `pets` bên dưới, dù cùng gọi một endpoint. Danh sách
+   * bên dưới chạy theo bộ lọc người dùng đang chọn: lọc "Tìm thấy" là mất sạch
+   * tin "Bị mất", mà khối chào thì phải đứng yên — nó nói về cả web chứ không
+   * nói về kết quả lọc.
+   *
+   * Ba lượt gọi, mỗi lượt `limit: 1`, chạy song song. Nhìn thì tốn, thực ra
+   * mỗi lượt chỉ lấy một tin và một con số đếm.
+   */
+  const [heroFound, setHeroFound] = useState(null);
+  const [heroLost, setHeroLost] = useState(null);
+  const [heroResolved, setHeroResolved] = useState(null);
+
+  useEffect(() => {
+    let bo = false;
+
+    Promise.all([
+      api.getPets({ type: 'found', resolved: 'false', limit: 1 }),
+      api.getPets({ type: 'lost', resolved: 'false', limit: 1 }),
+      api.getPets({ resolved: 'true', limit: 1 }),
+    ])
+      .then(([found, lost, resolved]) => {
+        if (bo) return;
+        setHeroFound(found.data.pets[0] || null);
+        setHeroLost(lost.data.pets[0] || null);
+        setHeroResolved(resolved.data.total);
+      })
+      .catch(() => {
+        /*
+         * Nuốt lỗi, không hiện gì.
+         *
+         * Khối chào là phần trang trí dẫn vào web. Máy chủ trục trặc thì thứ
+         * người dùng cần là danh sách tin bên dưới, không phải một dòng báo
+         * lỗi đỏ ngay chỗ đập vào mắt đầu tiên. Các ô tự lùi về bản không có
+         * ảnh, không có số.
+         */
+      });
+
+    return () => {
+      bo = true;
+    };
+  }, []);
 
   /*
    * Hoãn 400ms cho ô khu vực, 500ms cho ô tìm kiếm.
@@ -300,24 +386,109 @@ export default function Home() {
         3.09:1. Trên bậc nhạt thì chữ chính đạt 13.9:1 ở chế độ sáng và 12.1:1
         ở chế độ tối.
       */}
-      <section className="mb-8 rounded-2xl border border-accent-border bg-gradient-to-br from-lost-soft to-found-soft px-6 py-10 sm:py-14">
+      {/*
+        Khối chào đầu trang: chữ bên trái, lưới bốn ô bên phải.
+
+        Bốn ô KHÔNG phải hình trang trí — mỗi ô là một lối đi và mỗi ô lấy dữ
+        liệu thật: hai ô ảnh dẫn vào đúng loại tin đó, ô số đếm tin đã đoàn tụ,
+        ô cuối mở chế độ bản đồ. Ảnh trang trí thì đẹp một lần rồi thôi, còn
+        bốn ô này càng nhiều tin càng có việc.
+
+        Màu lấy từ bảng của app chứ không bê màu mẫu: bốn tông nhạt có sẵn
+        (cam, hổ phách, ngọc, navy) đủ cho bốn ô, và web vẫn đứng cạnh app là
+        một bộ.
+      */}
+      <section className="mb-10 grid gap-8 lg:grid-cols-2 lg:gap-10 lg:items-center">
+        <div className="min-w-0">
+          {/*
+            `font-bold` (700) chứ không phải nặng hơn: font ở đây là font hệ
+            thống, phần lớn máy không có sẵn nét 800 nên trình duyệt tự bôi đậm
+            lấy, chữ to mà bôi đậm giả thì rìa nhoè.
+
+            `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
+            một hai chữ.
+          */}
+          <h1 className="text-balance uppercase text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 tracking-tight leading-tight break-words">
+            {t('home.heroTitle')}
+          </h1>
+          <p className="mt-5 text-base sm:text-lg text-gray-600 leading-relaxed max-w-prose break-words">
+            {t('home.heroSub')}
+          </p>
+          <Link
+            to="/new"
+            className="mt-7 inline-flex items-center gap-2.5 bg-primary text-on-primary pl-7 pr-6 py-3.5 rounded-full text-sm sm:text-base font-bold tracking-wide uppercase hover:bg-primary-dark transition-colors"
+          >
+            {t('home.heroCta')}
+            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
+            </svg>
+          </Link>
+        </div>
+
         {/*
-          CHỈ MỘT CÂU, không logo, không nút, không chữ phụ.
+          Hai cột cao thấp so le, không phải lưới 2×2 đều tăm tắp: ô cao đứng
+          cạnh ô thấp thì mắt đi theo đường gấp khúc và dừng lại lâu hơn.
 
-          Thêm bất cứ thứ gì vào đây là chia nhỏ chỗ mắt dừng lại, mà cả khối
-          này sinh ra chỉ để làm đúng một việc: nói ngay web này dùng để làm gì.
-
-          `font-bold` (700) chứ không phải `font-extrabold` (800): font ở đây
-          là font hệ thống, phần lớn máy không có sẵn nét 800 nên trình duyệt
-          tự bôi đậm lấy — chữ to mà bị bôi đậm giả thì rìa nhoè, đúng cái
-          ngược với "sắc nét".
-
-          `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
-          một hai chữ.
+          Ẩn hẳn ở màn hẹp. Xếp dọc bốn ô dưới phần chữ thì người dùng điện
+          thoại phải cuộn qua cả bốn mới tới ô tìm kiếm — mà tìm kiếm mới là
+          việc họ vào đây để làm.
         */}
-        <p className="text-center text-balance text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight break-words">
-          {t('brand.slogan')}
-        </p>
+        <div className="hidden sm:grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4">
+            <OHero
+              to="/?type=found"
+              nhan={t('home.heroFound')}
+              nen="bg-found-soft"
+              vien="border-found-border"
+              pet={heroFound}
+              loai="found"
+              cao
+            />
+            <OHero
+              to="/?type=lost"
+              nhan={t('home.heroLost')}
+              nen="bg-lost-soft"
+              vien="border-lost-border"
+              pet={heroLost}
+              loai="lost"
+            />
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="rounded-2xl border border-secret-border bg-secret-soft px-5 py-6">
+              <p className="text-3xl lg:text-4xl font-bold text-gray-900 tracking-tight tabular-nums">
+                {heroResolved === null ? '—' : `${heroResolved}+`}
+              </p>
+              <p className="text-sm text-gray-600 mt-1.5 break-words">{t('home.heroReunited')}</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setView('map')}
+              className="flex-1 min-h-[11rem] rounded-2xl border border-primary-border bg-primary-soft px-5 py-5 text-left hover:border-primary transition-colors"
+            >
+              <p className="text-base font-bold text-gray-900 break-words">{t('home.heroNearby')}</p>
+              {/*
+                Hình bản đồ vẽ tay bằng SVG, không phải ảnh chụp bản đồ thật:
+                một ô bản đồ thật ở đây là thêm một lượt tải mạng chỉ để làm
+                nền cho một cái nút.
+              */}
+              <svg className="mt-3 w-full h-24" viewBox="0 0 160 96" fill="none" aria-hidden="true">
+                <g stroke="currentColor" className="text-primary/30" strokeWidth="6" strokeLinecap="round">
+                  <path d="M0 26h160M0 68h160M38 0v96M112 0v96" />
+                </g>
+                <circle cx="80" cy="47" r="15" className="fill-primary" />
+                <g className="fill-primary-soft">
+                  <ellipse cx="76" cy="43" rx="2.3" ry="3" />
+                  <ellipse cx="84" cy="43" rx="2.3" ry="3" />
+                  <ellipse cx="70.5" cy="47.5" rx="2.2" ry="2.9" />
+                  <ellipse cx="89.5" cy="47.5" rx="2.2" ry="2.9" />
+                  <path d="M80 49.5c-3.2 0-5.8 2.3-5.8 4.9 0 2.4 1.9 4.2 4.6 4.2h2.4c2.7 0 4.6-1.8 4.6-4.2 0-2.6-2.6-4.9-5.8-4.9z" />
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
       </section>
 
       <div className="mb-6">

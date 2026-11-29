@@ -7,6 +7,21 @@ const translations = {
     // Dùng cho cả aria-label lẫn title của nút, nên phải đọc lên nghe được việc
     // nó làm, không phải tên chế độ đang bật.
     'theme.toggle': 'Đổi chế độ sáng / tối',
+
+    /*
+     * Khối chào đầu trang chủ.
+     *
+     * Tiêu đề viết thường ở đây, chữ hoa là do CSS. Để chữ hoa sẵn trong chuỗi
+     * thì bản dịch nào cũng phải nhớ viết hoa theo, mà trình đọc màn hình gặp
+     * chuỗi toàn chữ hoa thì có bộ đọc từng chữ cái một.
+     */
+    'home.heroTitle': 'Tìm lại yêu thương',
+    'home.heroSub': 'Đăng tin miễn phí, không cần tài khoản. Tin của bạn đến ngay với người ở gần khu vực — và với cả những ai vừa nhặt được một bé đi lạc.',
+    'home.heroCta': 'Đăng tin ngay',
+    'home.heroFound': 'Tìm thấy bé cưng',
+    'home.heroLost': 'Bạn nhỏ lạc lối',
+    'home.heroReunited': 'bé đã về nhà',
+    'home.heroNearby': 'Tìm gần bạn',
     // Slogan lấy đúng của app di động (mobile/src/word.ts) — hai client cùng
     // một câu, không ai tự nghĩ ra câu riêng.
     'brand.slogan': 'Đăng một tin, mở một lối về',
@@ -314,6 +329,14 @@ const translations = {
   en: {
     'nav.lost': 'Lost Pets',
     'theme.toggle': 'Toggle light / dark mode',
+
+    'home.heroTitle': 'Bring them home',
+    'home.heroSub': 'Posting is free, no account needed. Your post reaches people near the area right away — and anyone who has just found a stray.',
+    'home.heroCta': 'Post now',
+    'home.heroFound': 'Found a pet',
+    'home.heroLost': 'Lost a friend',
+    'home.heroReunited': 'pets back home',
+    'home.heroNearby': 'Search near you',
     'brand.slogan': 'One post, one way home',
     'nav.found': 'Found Pets',
     'nav.post': 'New Post',
