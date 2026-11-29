@@ -22,6 +22,7 @@ import auth from './auth';
  * tải tệp hỏng. Để nó nằm trong một tệp rời thì lúc mạng hỏng, chính trang
  * báo lỗi cũng không tải được.
  */
+const Landing = lazy(() => import('./pages/Landing.jsx'));
 const Home = lazy(() => import('./pages/Home.jsx'));
 const PetDetail = lazy(() => import('./pages/PetDetail.jsx'));
 const NewPet = lazy(() => import('./pages/NewPet.jsx'));
@@ -140,7 +141,11 @@ const router = createBrowserRouter(
       element: <App />,
       errorElement: <LoiTuyenDuong />,
       children: [
-        { index: true, element: <Home /> },
+        // "/" la trang don khach, danh sach tin o "/pets". Hai trang tra loi
+        // hai cau hoi khac nhau: nguoi vao lan dau hoi cho nay la cho gi,
+        // nguoi quay lai hoi co tin nao moi khong.
+        { index: true, element: <Landing /> },
+        { path: 'pets', element: <Home /> },
         { path: 'pet/:id', element: <PetDetail /> },
         { path: 'new', element: <NewPet /> },
         { path: 'pet/:id/edit', element: <EditPet /> },

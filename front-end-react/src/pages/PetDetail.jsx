@@ -143,7 +143,7 @@ export default function PetDetail() {
     try {
       await api.deletePet(pet._id);
       showToast(t('delete.success'));
-      navigate('/');
+      navigate('/pets');
     } catch (err) {
       setDeleting(false);
       showToast(claimMessage(err), 'error');
@@ -181,7 +181,7 @@ export default function PetDetail() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-600 transition-colors">
+      <Link to="/pets" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-600 transition-colors">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
         </svg>

@@ -172,7 +172,7 @@ export default function NewPet() {
        * Đã đăng nhập thì càng không nhắc: tin gắn thẳng vào tài khoản.
        */
       showToast(t(auth.isLoggedIn() ? 'claim.postedUser' : 'claim.postedGuest'));
-      navigate('/');
+      navigate('/pets');
     } catch (err) {
       const status = err.response && err.response.status;
       const message = err.response && err.response.data && err.response.data.message;
@@ -192,7 +192,7 @@ export default function NewPet() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
       <div className="mb-8">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-600 transition-colors">
+        <Link to="/pets" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-600 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
           </svg>

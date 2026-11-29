@@ -157,8 +157,10 @@ export default function App() {
   };
 
   // Hai nút lọc trên thanh điều hướng sáng lên khi đang ở đúng bộ lọc đó.
+  // So với '/pets' chứ không phải '/': '/' giờ là trang đón khách, danh sách
+  // tin đã dọn sang '/pets'.
   const dangLoc = (type) =>
-    location.pathname === '/' && new URLSearchParams(location.search).get('type') === type;
+    location.pathname === '/pets' && new URLSearchParams(location.search).get('type') === type;
 
   const lopNutLoc = (dang, mauDang) =>
     'hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors ' +
@@ -190,11 +192,28 @@ export default function App() {
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <Link to="/?type=lost" className={lopNutLoc(dangLoc('lost'), 'bg-lost-soft text-lost-text')}>
+            {/*
+              Lối vào danh sách, không kèm bộ lọc nào.
+
+              Hai nút cạnh nó đều đã gắn sẵn `?type=`, nên trước khi tách trang
+              thì xem TẤT CẢ tin là việc không có nút nào làm được — phải bấm
+              logo về trang chủ. Giờ logo dẫn sang trang đón khách, nên thiếu
+              nút này là mất hẳn đường vào danh sách đầy đủ.
+            */}
+            <Link
+              to="/pets"
+              className={lopNutLoc(
+                location.pathname === '/pets' && !new URLSearchParams(location.search).get('type'),
+                'bg-gray-100 text-gray-900',
+              )}
+            >
+              {t('nav.browse')}
+            </Link>
+            <Link to="/pets?type=lost" className={lopNutLoc(dangLoc('lost'), 'bg-lost-soft text-lost-text')}>
               {t('nav.lost')}
             </Link>
             <Link
-              to="/?type=found"
+              to="/pets?type=found"
               className={lopNutLoc(dangLoc('found'), 'bg-found-soft text-found-text')}
             >
               {t('nav.found')}
