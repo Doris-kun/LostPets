@@ -34,9 +34,15 @@ http.interceptors.response.use(
   }
 );
 
-// Sửa và xoá cần mã xác nhận của tin đó. Không có mã thì server trả 403.
-const claimHeader = (id) => {
-  const code = claim.get(id);
+/*
+ * Sửa và xoá cần mã xác nhận của tin đó. Không có mã thì server trả 403.
+ *
+ * `ma` là mã người dùng vừa GÕ TAY, dùng cho người sửa tin từ máy khác —
+ * máy đó chưa có gì trong localStorage. Chỉ lưu lại sau khi server đã nhận,
+ * nên mã sai không bao giờ nằm lại trong máy.
+ */
+const claimHeader = (id, ma) => {
+  const code = ma || claim.get(id);
   return code ? { headers: { 'x-claim-code': code } } : {};
 };
 
@@ -49,8 +55,8 @@ export default {
   // chủ tin thì nhận thêm trường đặc điểm bí mật.
   getPet:    (id)     => http.get(`/pets/${id}`, claimHeader(id)),
   createPet: (data)   => http.post('/pets', data),
-  updatePet: (id, data) => http.put(`/pets/${id}`, data, claimHeader(id)),
-  deletePet: (id)     => http.delete(`/pets/${id}`, claimHeader(id)),
+  updatePet: (id, data, ma) => http.put(`/pets/${id}`, data, claimHeader(id, ma)),
+  deletePet: (id, ma) => http.delete(`/pets/${id}`, claimHeader(id, ma)),
   reportPet: (id, data) => http.post(`/pets/${id}/report`, data),
   analyzeImage: (data) => http.post('/ai/analyze-image', data),
   // Đối chiếu nhiều ảnh nên lâu hơn hẳn các request khác, cho hạn rộng ra.
