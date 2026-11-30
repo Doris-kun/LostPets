@@ -509,12 +509,13 @@ export default function App() {
         đường dẫn lẻ loi giữa khoảng trắng trông như lập trình viên quên xoá,
         chứ không ra chủ ý.
 
-        Trang đón khách KHÔNG lấy chân trang này, mà tự đặt hai đường dẫn ấy
-        lên đáy ảnh. Để nguyên thì trang bị dài hơn một màn hình, mà phần lòi
-        ra chỉ là một dải trắng kéo lê dưới tấm ảnh. Hai đường dẫn vẫn có mặt
-        đúng như Meta đòi, chỉ là nằm chỗ khác.
+        Trang đón khách TỪNG không lấy chân trang này mà tự đặt hai đường dẫn
+        ấy lên đáy ảnh bìa, vì hồi đó cả trang chỉ dài đúng một màn hình —
+        thêm chân trang vào thì phần lòi ra chỉ là một dải trắng kéo lê dưới
+        tấm ảnh. Từ khi trang đó có mấy khung kể chuyện bên dưới thì nó cuộn
+        thật, nên chân trang về đúng chỗ của nó và hai đường dẫn đè trên ảnh
+        bìa bỏ đi được.
       */}
-      {!trangDonKhach && (
       <footer className="mt-16 border-t border-gray-100">
         <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-gray-500">© {year} LostPets</p>
@@ -528,7 +529,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-      )}
 
       <Toast />
 

@@ -156,6 +156,22 @@ const bangSang = {
   band: '#D5D46A',
   'on-band': '#16293A', // 7.81:1 trên chỗ đặt chữ của ảnh
 
+  /*
+   * Nền ba khung kể chuyện ở trang đón khách.
+   *
+   * LẤY ĐÚNG TỪ ẢNH, đo bốn góc của cả hai khung chó sủa, cả tám chỗ đều ra
+   * #0C1012. Ảnh xuất ra dạng webp KHÔNG có kênh trong suốt, nền tối nằm sẵn
+   * trong ảnh — nên nền của khung phải đúng mã này, lệch một chút là lộ ra
+   * một hình chữ nhật đậm hơn nền quanh chỗ đặt ảnh.
+   *
+   * Giống `band`, cặp này CỐ Ý giống nhau ở cả hai chế độ: màu nền do tranh
+   * quyết định, mà tranh thì không đổi theo chế độ sáng tối. Hệ quả là ba
+   * khung đó luôn tối — và phải thế, vì thanh menu trên trang đón khách là
+   * chữ sáng trên nền trong suốt, gặp khung sáng là chữ biến mất.
+   */
+  story: '#0C1012',
+
+
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
   // Giống nhau ở cả hai chế độ, vì nền hai nhãn đó không đổi theo chế độ.
   'on-brand': '#16293A',
@@ -312,6 +328,7 @@ const bangToi = {
   // Giống hệt bảng sáng, xem lý do ở bảng sáng.
   band: '#D5D46A',
   'on-band': '#16293A',
+  story: '#0C1012',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
@@ -480,6 +497,8 @@ export default {
 
         band: M.band,
         'on-band': M['on-band'],
+
+        story: M.story,
 
         'on-brand': M['on-brand'],
 

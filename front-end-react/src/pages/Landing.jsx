@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n';
 
@@ -24,6 +25,44 @@ export default function Landing() {
   const year = new Date().getFullYear();
 
   /*
+   * Hiện dần khi cuộn tới, và chỉ cho ảnh động chạy lúc khung đang trên màn
+   * hình.
+   *
+   * `lp-hien` gắn một lần rồi thôi: hiện ra xong mà cuộn ngược lên làm nó
+   * mờ đi lần nữa thì thành trò nhấp nháy. `lp-chay` thì bật tắt theo, vì
+   * một vòng lặp vô hạn nằm ngoài tầm nhìn vẫn bắt trình duyệt vẽ lại đều
+   * đặn — mà trang này sắp có ba khung như vậy.
+   *
+   * Đặt trước lệnh chuyển hướng bên dưới, như mọi hook khác: thoát sớm trước
+   * hook thì lượt vẽ này gọi ít hook hơn lượt trước và React vỡ ngay tại đó.
+   */
+  const khungChuyen = useRef(null);
+
+  useEffect(() => {
+    const khung = khungChuyen.current;
+    if (!khung) return undefined;
+
+    // Trình duyệt quá cũ không có IntersectionObserver: hiện luôn, chạy luôn.
+    if (!('IntersectionObserver' in window)) {
+      khung.classList.add('lp-hien', 'lp-chay');
+      return undefined;
+    }
+
+    const theoDoi = new IntersectionObserver(
+      (muc) => {
+        muc.forEach((m) => {
+          if (m.isIntersecting) m.target.classList.add('lp-hien', 'lp-chay');
+          else m.target.classList.remove('lp-chay');
+        });
+      },
+      { threshold: 0.25 },
+    );
+
+    theoDoi.observe(khung);
+    return () => theoDoi.disconnect();
+  }, []);
+
+  /*
    * Đường dẫn cũ còn mang bộ lọc thì chuyển thẳng sang trang danh sách.
    *
    * Trước khi tách trang, danh sách nằm ở "/" nên mọi liên kết đã chia sẻ đều
@@ -41,181 +80,294 @@ export default function Landing() {
     return <Navigate to={`/pets${location.search}`} replace />;
   }
 
+  /*
+   * `lp-nen-toi` ghim cả khối này vào bảng màu tối, kể cả khi web đang ở chế
+   * độ sáng. Ảnh nền là ảnh chụp ban ngày, nhưng chỗ đặt chữ thì luôn tối
+   * vì có lớp phủ đè lên, nên chữ phải sáng ở cả hai chế độ. Nhờ lớp này mà
+   * bên trong vẫn viết `text-gray-900` như mọi trang khác, không phải bịa
+   * ra mã màu riêng.
+   *
+   * `-mt-16` kéo ảnh lên nằm dưới thanh menu cao 4rem. Thanh menu `sticky`
+   * vẫn chiếm chỗ trong dòng chảy, nên kéo khối kế tiếp lên đúng chiều cao
+   * đó là ảnh chạm mép trên màn hình mà thanh menu vẫn nổi bên trên.
+   */
   return (
-    /*
-     * `lp-nen-toi` ghim cả khối này vào bảng màu tối, kể cả khi web đang ở chế
-     * độ sáng. Ảnh nền là ảnh chụp ban ngày, nhưng chỗ đặt chữ thì luôn tối
-     * vì có lớp phủ đè lên, nên chữ phải sáng ở cả hai chế độ. Nhờ lớp này mà
-     * bên trong vẫn viết `text-gray-900` như mọi trang khác, không phải bịa
-     * ra mã màu riêng.
-     *
-     * `-mt-16` kéo ảnh lên nằm dưới thanh menu cao 4rem. Thanh menu `sticky`
-     * vẫn chiếm chỗ trong dòng chảy, nên kéo khối kế tiếp lên đúng chiều cao
-     * đó là ảnh chạm mép trên màn hình mà thanh menu vẫn nổi bên trên.
-     */
-    <section className="lp-nen-toi lp-cao-man-hinh relative -mt-16 flex flex-col overflow-hidden bg-scrim">
-      {/*
-        Dùng thẻ <img> chứ không phải background-image, để còn khai `srcSet`:
-        máy màn nhỏ tải bản 768px (51 KB) thay vì bản 1376px (117 KB).
+    <>
+      <section className="lp-nen-toi lp-cao-man-hinh relative -mt-16 flex flex-col overflow-hidden bg-scrim">
+        {/*
+          Dùng thẻ <img> chứ không phải background-image, để còn khai `srcSet`:
+          máy màn nhỏ tải bản 768px (51 KB) thay vì bản 1376px (117 KB).
 
-        `fetchPriority="high"` vì đây là thứ to nhất và nằm ngay chỗ đập vào
-        mắt đầu tiên; để trình duyệt tự xếp hàng thì ảnh về sau mấy tệp JS.
+          `fetchPriority="high"` vì đây là thứ to nhất và nằm ngay chỗ đập vào
+          mắt đầu tiên; để trình duyệt tự xếp hàng thì ảnh về sau mấy tệp JS.
 
-        `alt=""` vì ảnh thuần trang trí — mọi thông tin đã nằm ở chữ bên cạnh.
-        Đặt alt mô tả cảnh phố ở đây chỉ làm trình đọc màn hình đọc thừa.
+          `alt=""` vì ảnh thuần trang trí — mọi thông tin đã nằm ở chữ bên cạnh.
+          Đặt alt mô tả cảnh phố ở đây chỉ làm trình đọc màn hình đọc thừa.
 
-        Màn hình dọc cắt mất hai bên, nên `object-[78%_center]` đẩy khung nhìn
-        sang phải để còn giữ được con chó con mèo; màn rộng thì không cần.
-      */}
-      <img
-        src="/hero.jpg"
-        srcSet="/hero-small.jpg 768w, /hero.jpg 1376w"
-        sizes="100vw"
-        width={1376}
-        height={768}
-        alt=""
-        fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover object-[78%_center] xl:object-center"
-      />
+          Màn hình dọc cắt mất hai bên, nên `object-[78%_center]` đẩy khung nhìn
+          sang phải để còn giữ được con chó con mèo; màn rộng thì không cần.
+        */}
+        <img
+          src="/hero.jpg"
+          srcSet="/hero-small.jpg 768w, /hero.jpg 1376w"
+          sizes="100vw"
+          width={1376}
+          height={768}
+          alt=""
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover object-[78%_center] xl:object-center"
+        />
 
-      {/*
-        Hai lớp phủ, đổi theo bề ngang màn hình. Không phải chuộng hình thức —
-        chúng là hai bài toán khác nhau, và mọi con số dưới đây đều ĐO trên
-        từng điểm ảnh của chính tấm ảnh này, lấy điểm SÁNG NHẤT trong vùng đặt
-        chữ (chứ không lấy trung bình, vì chữ chìm là chìm ở chỗ sáng nhất).
+        {/*
+          Hai lớp phủ, đổi theo bề ngang màn hình. Không phải chuộng hình thức —
+          chúng là hai bài toán khác nhau, và mọi con số dưới đây đều ĐO trên
+          từng điểm ảnh của chính tấm ảnh này, lấy điểm SÁNG NHẤT trong vùng đặt
+          chữ (chứ không lấy trung bình, vì chữ chìm là chìm ở chỗ sáng nhất).
 
-        Từ 1280px trở lên: khối chữ nằm gọn trong 5%–50% bề ngang, nên phủ
-        gradient ngang là đủ. Chữ tiêu đề đạt 8.77:1, chữ mô tả 5.76:1 — trên
-        mức 4.5:1 mà proposal đặt ra. Con chó con mèo gần như không bị tối đi
-        (độ sáng 0.7061 so với 0.9036 của ảnh gốc).
+          Từ 1280px trở lên: khối chữ nằm gọn trong 5%–50% bề ngang, nên phủ
+          gradient ngang là đủ. Chữ tiêu đề đạt 8.77:1, chữ mô tả 5.76:1 — trên
+          mức 4.5:1 mà proposal đặt ra. Con chó con mèo gần như không bị tối đi
+          (độ sáng 0.7061 so với 0.9036 của ảnh gốc).
 
-        Mấy con số này là mức phủ NHẸ NHẤT còn đạt, không phải chọn cho tròn:
-        nhẹ hơn một nấc (from/85 via/60) là chữ mô tả tụt xuống 4.05:1. Ảnh
-        bìa chọn vì nó sáng, nên phủ dư một nấc là tự tay làm tối lại đúng cái
-        mình vừa chọn.
+          Mấy con số này là mức phủ NHẸ NHẤT còn đạt, không phải chọn cho tròn:
+          nhẹ hơn một nấc (from/85 via/60) là chữ mô tả tụt xuống 4.05:1. Ảnh
+          bìa chọn vì nó sáng, nên phủ dư một nấc là tự tay làm tối lại đúng cái
+          mình vừa chọn.
 
-        Các mức mờ phải nằm trong thang có sẵn của Tailwind (…/70, /75, /80,
-        /90, /95). Viết /92 thì Tailwind KHÔNG sinh ra lớp nào cả, và vì thiếu
-        mốc đầu nên cả dải màu hỏng theo — hỏng lặng lẽ, build vẫn xanh.
+          Các mức mờ phải nằm trong thang có sẵn của Tailwind (…/70, /75, /80,
+          /90, /95). Viết /92 thì Tailwind KHÔNG sinh ra lớp nào cả, và vì thiếu
+          mốc đầu nên cả dải màu hỏng theo — hỏng lặng lẽ, build vẫn xanh.
 
-        Dưới 1280px: khung chữ rộng gần bằng cả màn, mép phải của chữ chạm tới
-        77% bề ngang — chỗ đó gradient đã nhạt gần hết, chữ chìm vào dãy đèn
-        đường ở giữa ảnh. Nên dưới ngưỡng này phải phủ phẳng: 70% cho tiêu đề
-        7.34:1 và mô tả 4.82:1.
+          Dưới 1280px: khung chữ rộng gần bằng cả màn, mép phải của chữ chạm tới
+          77% bề ngang — chỗ đó gradient đã nhạt gần hết, chữ chìm vào dãy đèn
+          đường ở giữa ảnh. Nên dưới ngưỡng này phải phủ phẳng: 70% cho tiêu đề
+          7.34:1 và mô tả 4.82:1.
 
-        `to-scrim/0` chứ không phải `to-transparent`: hai thứ ra cùng kết quả ở
-        đây, nhưng viết rõ màu thì sau này đổi `scrim` sang tông khác đen cũng
-        không sinh ra vệt xám ở giữa dải.
-      */}
-      <div className="pointer-events-none absolute inset-0 bg-scrim/70 xl:hidden" />
-      <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-scrim/90 via-scrim/70 via-65% to-scrim/0 xl:block" />
+          `to-scrim/0` chứ không phải `to-transparent`: hai thứ ra cùng kết quả ở
+          đây, nhưng viết rõ màu thì sau này đổi `scrim` sang tông khác đen cũng
+          không sinh ra vệt xám ở giữa dải.
+        */}
+        <div className="pointer-events-none absolute inset-0 bg-scrim/70 xl:hidden" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-scrim/90 via-scrim/70 via-65% to-scrim/0 xl:block" />
 
-      {/*
-        Dải tối riêng cho đáy ảnh, vì chân trang nằm đè lên đó.
+        {/*
+          Dải tối riêng cho đáy ảnh, vì chân trang nằm đè lên đó.
 
-        Chân trang trải HẾT bề ngang, nên mép phải của nó rơi vào chỗ dải màu
-        ngang đã trong suốt hẳn — không ăn theo lớp phủ của khối chữ được.
+          Chân trang trải HẾT bề ngang, nên mép phải của nó rơi vào chỗ dải màu
+          ngang đã trong suốt hẳn — không ăn theo lớp phủ của khối chữ được.
 
-        Đo dải đáy ảnh (18% dưới cùng, toàn bề ngang): phủ 70% thì chữ
-        `gray-600` đạt 5.18:1. Các mốc dưới đây cho chỗ đặt chữ ít nhất 75%,
-        tức từ 6.24:1 trở lên.
-      */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-scrim/85 via-scrim/70 via-45% to-scrim/0" />
+          Đo dải đáy ảnh (18% dưới cùng, toàn bề ngang): phủ 70% thì chữ
+          `gray-600` đạt 5.18:1. Các mốc dưới đây cho chỗ đặt chữ ít nhất 75%,
+          tức từ 6.24:1 trở lên.
+        */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-scrim/85 via-scrim/70 via-45% to-scrim/0" />
 
-      {/*
-        `pt-16` bù lại đúng phần `-mt-16` ở trên: không có nó thì khối chữ căn
-        giữa theo cả chiều cao màn hình, tức bị thanh menu đè lệch lên một
-        đoạn. Có nó thì chữ căn giữa đúng khoảng trống giữa menu và chân trang.
-      */}
-      <div className="relative flex flex-1 items-center pt-16">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-          <div className="max-w-xl">
-            {/*
-              `font-bold` (700) chứ không nặng hơn: font ở đây là font hệ thống,
-              phần lớn máy không có sẵn nét 800 nên trình duyệt tự bôi đậm lấy,
-              chữ to mà bôi đậm giả thì rìa nhoè.
-
-              Font serif lấy từ luật nền `h1, h2` trong assets/tailwind.css,
-              không gắn lớp ở đây.
-
-              KHÔNG `uppercase`, dù trước đây có. Nét riêng của một font serif
-              nằm gần hết ở chữ thường — chân chữ, chỗ nét thanh nối sang nét
-              đậm, cái đuôi chữ "g". In hoa toàn bộ là xoá sạch mấy thứ đó,
-              còn lại một hàng chữ hoa mà font nào cũng na ná nhau. Ảnh mẫu
-              cũng để chữ thường.
-
-              `leading-snug` (1.375) chứ không `leading-tight` (1.25): tiếng
-              Việt mang dấu ở CẢ hai phía con chữ. "Tìm lại yêu thương" có dấu
-              nặng tụt xuống dưới chữ "ạ" ở dòng trên, mà dòng dưới lại có chữ
-              "ơ" với cái râu nhô lên — ở 1.25 hai dấu chạm nhau; hồi còn viết
-              hoa thì nhìn ra thành "TÌM LAI". Nới dòng là hết.
-
-              `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
-              một hai chữ.
-            */}
-            <h1 className="text-balance break-words text-4xl font-bold leading-snug tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-              {t('brand.slogan')}
-            </h1>
-
-            <p className="mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 sm:text-lg">
-              {t('home.heroSub')}
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to="/new"
-                className="inline-flex items-center gap-2.5 rounded-full bg-action border border-action-border py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-action transition-colors hover:bg-action-dark sm:text-base"
-              >
-                {t('home.heroCta')}
-                <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
-                </svg>
-              </Link>
-
+        {/*
+          `pt-16` bù lại đúng phần `-mt-16` ở trên: không có nó thì khối chữ căn
+          giữa theo cả chiều cao màn hình, tức bị thanh menu đè lệch lên một
+          đoạn. Có nó thì chữ căn giữa đúng khoảng trống giữa menu và chân trang.
+        */}
+        <div className="relative flex flex-1 items-center pt-16">
+          <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+            <div className="max-w-xl">
               {/*
-                Lối đi thứ hai, cho người vào đây để TÌM chứ không phải để đăng.
-                Thiếu nó thì trang này chỉ có đúng một cửa ra, mà cửa đó lại dẫn
-                sang biểu mẫu — người đang đi tìm con vật của mình phải tự mò
-                trên thanh menu.
+                `font-bold` (700) chứ không nặng hơn: font ở đây là font hệ thống,
+                phần lớn máy không có sẵn nét 800 nên trình duyệt tự bôi đậm lấy,
+                chữ to mà bôi đậm giả thì rìa nhoè.
 
-                Viền lấy `gray-900` (gần trắng) chứ không `gray-400`: trên nền
-                ảnh thì viền xám chỉ đạt 2.56:1, dưới mức 3:1 mà WCAG đòi cho
-                đường bao của một thứ bấm được. Gần trắng thì lên 8.77:1.
+                Font serif lấy từ luật nền `h1, h2` trong assets/tailwind.css,
+                không gắn lớp ở đây.
+
+                KHÔNG `uppercase`, dù trước đây có. Nét riêng của một font serif
+                nằm gần hết ở chữ thường — chân chữ, chỗ nét thanh nối sang nét
+                đậm, cái đuôi chữ "g". In hoa toàn bộ là xoá sạch mấy thứ đó,
+                còn lại một hàng chữ hoa mà font nào cũng na ná nhau. Ảnh mẫu
+                cũng để chữ thường.
+
+                `leading-snug` (1.375) chứ không `leading-tight` (1.25): tiếng
+                Việt mang dấu ở CẢ hai phía con chữ. "Tìm lại yêu thương" có dấu
+                nặng tụt xuống dưới chữ "ạ" ở dòng trên, mà dòng dưới lại có chữ
+                "ơ" với cái râu nhô lên — ở 1.25 hai dấu chạm nhau; hồi còn viết
+                hoa thì nhìn ra thành "TÌM LAI". Nới dòng là hết.
+
+                `text-balance` chia các dòng cho đều nhau thay vì để dòng cuối trơ
+                một hai chữ.
               */}
-              <Link
-                to="/pets"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-gray-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-gray-900 transition-colors hover:bg-gray-900 hover:text-page sm:text-base"
-              >
-                {t('home.heroBrowse')}
-              </Link>
+              <h1 className="text-balance break-words text-4xl font-bold leading-snug tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
+                {t('brand.slogan')}
+              </h1>
+
+              <p className="mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 sm:text-lg">
+                {t('home.heroSub')}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/new"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-action border border-action-border py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-action transition-colors hover:bg-action-dark sm:text-base"
+                >
+                  {t('home.heroCta')}
+                  <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
+                  </svg>
+                </Link>
+
+                {/*
+                  Lối đi thứ hai, cho người vào đây để TÌM chứ không phải để đăng.
+                  Thiếu nó thì trang này chỉ có đúng một cửa ra, mà cửa đó lại dẫn
+                  sang biểu mẫu — người đang đi tìm con vật của mình phải tự mò
+                  trên thanh menu.
+
+                  Viền lấy `gray-900` (gần trắng) chứ không `gray-400`: trên nền
+                  ảnh thì viền xám chỉ đạt 2.56:1, dưới mức 3:1 mà WCAG đòi cho
+                  đường bao của một thứ bấm được. Gần trắng thì lên 8.77:1.
+                */}
+                <Link
+                  to="/pets"
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-gray-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-gray-900 transition-colors hover:bg-gray-900 hover:text-page sm:text-base"
+                >
+                  {t('home.heroBrowse')}
+                </Link>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/*
-        Chân trang đặt thẳng lên đáy ảnh, không lấy chân trang chung của khung.
+        KHUNG KỂ CHUYỆN 1 — đăng tin nhanh.
 
-        Lấy chân trang chung thì trang dài hơn một màn hình, mà phần lòi ra chỉ
-        là một dải trắng kéo lê dưới tấm ảnh — cuộn xuống chẳng gặp gì.
+        Ba khung xen kẽ nhau: khung này ảnh bên phải, khung 2 ảnh bên trái,
+        khung 3 lại bên phải. Ba khung trả lời ba câu khác nhau — đăng thế
+        nào, rồi sao nữa, gặp được thì làm gì — chứ không phải ba lần khen
+        cùng một thứ.
 
-        Hai đường dẫn này không bỏ được: chính sách bảo mật phải tìm thấy từ
-        mọi trang thì Meta mới cho chuyển ứng dụng sang Live, mà đây lại là
-        trang đầu tiên người ta nhìn thấy.
+        `bg-story` là màu nền LẤY ĐÚNG TỪ ẢNH (#0C1012, đo bốn góc cả hai
+        khung). Ảnh webp không có kênh trong suốt nên nền tối nằm sẵn trong
+        ảnh; nền khung lệch một chút là lộ ra một hình chữ nhật đậm hơn quanh
+        chỗ đặt ảnh.
+
+        Vì vậy khung này TỐI Ở CẢ HAI CHẾ ĐỘ, và `lp-nen-toi` ghim bảng màu
+        tối cho cả khối để bên trong vẫn viết `text-gray-900` như mọi trang
+        khác. Đo đủ chín cặp màu trên nền #0C1012, không cặp nào dưới ngưỡng:
+        tiêu đề 16.45:1, mô tả 10.80:1, gạch đầu dòng 13.66:1, nhãn nhỏ
+        7.76:1, dấu tích 5.63:1, bóng thoại 6.03:1.
+
+        Thứ tự trong mã là CHỮ TRƯỚC ẢNH SAU, và đó cũng là thứ tự đọc trên
+        điện thoại. Trên màn rộng lưới hai cột tự đặt chữ bên trái, ảnh bên
+        phải — không cần đảo `order`, nên trình đọc màn hình và mắt người
+        nhìn thấy cùng một trình tự.
       */}
-      <div className="relative mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6">
-        <div className="flex flex-col-reverse items-center justify-between gap-3 sm:flex-row">
-          <p className="text-xs text-gray-600">© {year} LostPets</p>
-          <div className="flex items-center gap-5">
-            <Link to="/contact" className="text-xs text-gray-600 transition-colors hover:text-gray-900">
-              {t('nav.contact')}
-            </Link>
-            <Link to="/privacy" className="text-xs text-gray-600 transition-colors hover:text-gray-900">
-              {t('nav.privacy')}
+      <section ref={khungChuyen} className="lp-nen-toi lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <ellipse cx="12" cy="15.5" rx="5" ry="4.2" />
+                <circle cx="5.5" cy="10" r="2.1" />
+                <circle cx="9.3" cy="6" r="2.1" />
+                <circle cx="14.7" cy="6" r="2.1" />
+                <circle cx="18.5" cy="10" r="2.1" />
+              </svg>
+              {t('story.post.eyebrow')}
+            </p>
+
+            {/*
+              `leading-snug` chứ không `leading-tight`, cùng lý do với tiêu đề
+              ảnh bìa: tiếng Việt mang dấu ở cả hai phía con chữ, bóp dòng là
+              dấu dòng trên chạm dấu dòng dưới.
+            */}
+            <h2 className="lp-hien-dan mt-4 text-balance break-words text-3xl font-bold leading-snug tracking-tight text-gray-900 [transition-delay:80ms] sm:text-4xl lg:text-[2.75rem]">
+              {t('story.post.title')}
+            </h2>
+
+            <p className="lp-hien-dan mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 [transition-delay:160ms] sm:text-lg">
+              {t('story.post.desc')}
+            </p>
+
+            <ul className="mt-8 grid gap-4">
+              {['p1', 'p2', 'p3'].map((khoa, i) => (
+                <li
+                  key={khoa}
+                  className="lp-hien-dan flex items-start gap-3 text-base leading-relaxed text-gray-700"
+                  style={{ transitionDelay: `${240 + i * 80}ms` }}
+                >
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
+                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12.5l4.2 4.2L19 7" />
+                    </svg>
+                  </span>
+                  {t(`story.post.${khoa}`)}
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              to="/new"
+              className="lp-hien-dan mt-10 inline-flex items-center gap-2.5 rounded-full border border-action-border bg-action py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-action transition-colors [transition-delay:480ms] hover:bg-action-dark sm:text-base"
+            >
+              {t('home.heroCta')}
+              <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
+              </svg>
             </Link>
           </div>
+
+          {/*
+            Hai khung ảnh chồng khít lên nhau, khung "mõm mở" bật tắt theo
+            nhịp — xem khối CSS `.lp-chuyen` trong assets/tailwind.css.
+
+            `aspect-[688/768]` đúng tỉ lệ gốc của ảnh, để chỗ này không co
+            giãn lúc ảnh chưa về.
+
+            `loading="lazy"` cho cả hai: khung này nằm dưới một màn hình đầy,
+            tải sớm là giành băng thông với ảnh bìa — thứ người dùng đang
+            nhìn. Trình duyệt vẫn nạp trước khi khung lọt vào tầm mắt, mà
+            hiệu ứng thì chỉ chạy khi đã lọt vào.
+
+            `alt=""` cho CẢ HAI khung: tranh thuần trang trí, mọi điều cần
+            nói đã nằm ở cột chữ bên cạnh. Mô tả "chú chó lông vàng đang sủa"
+            chỉ làm trình đọc màn hình đọc thừa một câu không dẫn tới đâu.
+          */}
+          <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms]">
+            <div className="lp-cho lp-dong relative aspect-[688/768]">
+              <img
+                src="/pup-closed.webp"
+                width={688}
+                height={768}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full"
+              />
+              <img
+                src="/pup-bark.webp"
+                width={688}
+                height={768}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="lp-cho-sua lp-dong absolute inset-0 h-full w-full"
+              />
+            </div>
+
+            {/*
+              Bóng thoại phình ra từ GÓC DƯỚI PHẢI, tức từ phía cái mõm, và
+              góc đó cũng là góc duy nhất không bo tròn — thành ra một cái
+              đuôi chỉ về con chó mà không phải vẽ thêm hình nào.
+
+              Màn hẹp thì dời lên góc trên trái: chỗ cũ nằm ở 72% bề ngang
+              tính từ phải, trên khung ảnh 420px là lòi hẳn ra ngoài mép.
+            */}
+            <span
+              className="lp-bong lp-dong absolute left-[2%] top-[4%] whitespace-nowrap rounded-[22px_22px_4px_22px] bg-action px-5 py-2.5 text-lg font-extrabold text-on-action shadow-lg sm:bottom-[82%] sm:left-auto sm:right-[72%] sm:top-auto sm:text-xl"
+              aria-hidden="true"
+            >
+              {t('story.post.bark')}
+            </span>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

@@ -19,6 +19,15 @@ const translations = {
     'home.heroSub': 'Đăng tin miễn phí, không cần tài khoản. Tin của bạn đến ngay với người ở gần khu vực — và với cả những ai vừa nhặt được một bé đi lạc.',
     'home.heroCta': 'Đăng tin ngay',
     'home.heroBrowse': 'Xem tin đã đăng',
+
+    // Khung kể chuyện 1 — đăng tin nhanh
+    'story.post.eyebrow': 'Đăng tin nhanh',
+    'story.post.title': 'Một phút để kể về bé, thay vì một đêm chờ đợi',
+    'story.post.desc': 'Không cần viết dài hay nghĩ cách trình bày. Bạn điền vài thông tin chính, thêm ảnh rồi bấm đăng. Mọi tin đều theo cùng một mẫu, nên người lướt qua nhận ra bé ngay.',
+    'story.post.p1': 'Điền theo mẫu: loài, giống, màu lông, khu vực và ngày lạc hoặc nhặt được',
+    'story.post.p2': 'Tải ảnh lên, hệ thống tự thu đúng cỡ nên tin hiện nhanh cả khi mạng yếu',
+    'story.post.p3': 'Để lại số điện thoại hoặc email là xong — không cần tạo tài khoản',
+    'story.post.bark': 'Gâu gâu!',
     // Slogan lấy đúng của app di động (mobile/src/word.ts) — hai client cùng
     // một câu, không ai tự nghĩ ra câu riêng.
     'brand.slogan': 'Đăng một tin, mở một lối về',
@@ -339,6 +348,15 @@ const translations = {
     'home.heroSub': 'Posting is free, no account needed. Your post reaches people near the area right away — and anyone who has just found a stray.',
     'home.heroCta': 'Post now',
     'home.heroBrowse': 'Browse posts',
+
+    // Story panel 1 — posting is quick
+    'story.post.eyebrow': 'Quick to post',
+    'story.post.title': 'One minute to describe them, instead of a night of waiting',
+    'story.post.desc': 'No long write-up, no layout to figure out. Fill in a few key details, add a photo, press post. Every notice follows the same shape, so anyone skimming spots your pet right away.',
+    'story.post.p1': 'Follow the form: species, breed, colour, area, and the day they went missing or were found',
+    'story.post.p2': 'Upload a photo — it is resized for you, so the notice loads fast even on a weak connection',
+    'story.post.p3': 'Leave a phone number or email and you are done — no account needed',
+    'story.post.bark': 'Woof woof!',
     'brand.slogan': 'One post, one way home',
     'nav.found': 'Found Pets',
     'nav.post': 'New Post',

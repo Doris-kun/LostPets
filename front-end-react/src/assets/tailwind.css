@@ -194,3 +194,132 @@
   min-height: 100vh;
   min-height: 100svh;
 }
+
+/* ==========================================================================
+ * Khung kể chuyện ở trang đón khách — chú chó sủa
+ *
+ * Hai khung ảnh chồng khít lên nhau, khung "mõm mở" bật tắt theo nhịp để ra
+ * một vòng sủa. Đo hai tấm ảnh trước khi dựng: chúng lệch nhau 13% số điểm
+ * ảnh, và lệch đúng chỗ cần lệch — phần đầu và sóng âm (y 153–384 lệch 40%)
+ * còn thân, đuôi, bốn chân gần như y hệt (y 460 trở xuống lệch dưới 1%). Nhờ
+ * vậy đổi khung ra "đang sủa" chứ không ra "giật hình".
+ *
+ * Viết bằng CSS thường chứ không bằng lớp Tailwind: mấy khung hình dưới đây
+ * có mốc ở 1%, 11.5%, 18.5%… Tailwind không sinh ra được, mà viết thành lớp
+ * tuỳ biến trong config thì phải đọc ở hai tệp mới hiểu một hiệu ứng.
+ *
+ * KHÔNG dùng mask làm mờ mép ảnh. Nền ảnh và nền khung CÙNG một mã màu
+ * (#0C1012, khoá `story`, đo từ chính ảnh) nên không có mép nào để hoà; thêm
+ * mask chỉ làm hụt mất mấy vạch sóng âm ở rìa trái — chúng bắt đầu ở 11.8%
+ * bề ngang, mà mép mờ ăn vào tới 7%.
+ * ========================================================================== */
+
+.lp-chuyen {
+  /* Một vòng sủa: hai tiếng rồi nghỉ. Đổi số này là đổi nhịp của cả khung. */
+  --lp-nhip: 2.6s;
+}
+
+.lp-cho {
+  /* Nhún quanh chỗ bốn chân chạm đất, không phải quanh tâm ảnh. */
+  transform-origin: 50% 90%;
+  animation: lp-nhun var(--lp-nhip) ease-in-out infinite;
+}
+
+.lp-cho-sua {
+  opacity: 0;
+  animation: lp-sua var(--lp-nhip) linear infinite;
+}
+
+.lp-bong {
+  opacity: 0;
+  /* Phình ra từ góc dưới phải, tức từ phía cái mõm. */
+  transform-origin: 100% 100%;
+  animation: lp-bong var(--lp-nhip) ease-out infinite;
+}
+
+/* Tiếng 1: 0,03–0,30s. Tiếng 2: 0,51–0,79s. Còn lại là nghỉ. */
+@keyframes lp-sua {
+  0% { opacity: 0; }
+  1%, 11.5% { opacity: 1; }
+  12.5%, 18.5% { opacity: 0; }
+  19.5%, 30.5% { opacity: 1; }
+  31.5%, 100% { opacity: 0; }
+}
+
+@keyframes lp-nhun {
+  0%, 12.5%, 31.5%, 100% { transform: translateY(0) scale(1); }
+  3% { transform: translateY(-5px) scale(1.012); }
+  22% { transform: translateY(-6px) scale(1.015); }
+}
+
+@keyframes lp-bong {
+  0% { opacity: 0; transform: scale(0.4); }
+  4% { opacity: 1; transform: scale(1.08); }
+  9% { transform: scale(1); }
+  20% { transform: scale(1.12); }
+  26% { transform: scale(1); }
+  52% { opacity: 1; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(0.9); }
+}
+
+/*
+ * Chỉ chạy khi khung đang trên màn hình.
+ *
+ * Không phải chuyện tiết kiệm pin suông: một vòng lặp vô hạn nằm ngoài tầm
+ * nhìn vẫn bắt trình duyệt vẽ lại đều đặn, và trang này còn ba khung như vậy.
+ * Lớp `lp-chay` do IntersectionObserver trong Landing.jsx gắn vào.
+ */
+.lp-chuyen .lp-dong {
+  animation-play-state: paused;
+}
+.lp-chuyen.lp-chay .lp-dong {
+  animation-play-state: running;
+}
+
+/* Hiện dần khi cuộn tới. Độ trễ của từng dòng đặt ngay trong JSX. */
+.lp-hien-dan {
+  opacity: 0;
+  transform: translateY(24px);
+  /*
+   * Viet TACH TUNG thuoc tinh chu khong dung loi viet gop `transition`.
+   *
+   * Loi viet gop dat lai CA `transition-delay` ve 0s. Khoi CSS nay nam sau
+   * phan utilities cua Tailwind, lai cung muc do uu tien, nen no se xoa sach
+   * may lop `[transition-delay:...]` dung de cac dong hien ra so le nhau —
+   * xoa lang le, khong bao gi, chi la hieu ung bong dung dong loat.
+   */
+  transition-property: opacity, transform;
+  transition-duration: 0.7s;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lp-chuyen.lp-hien .lp-hien-dan {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * Người dùng đã tắt hiệu ứng trong hệ điều hành.
+ *
+ * Tắt hẳn mọi chuyển động, nhưng phải GIỮ LẠI thứ mà chuyển động đó mang
+ * theo: bóng thoại "Gâu gâu!" vốn chỉ hiện trong lúc chạy, tắt animation mà
+ * không đặt lại opacity là nó biến mất vĩnh viễn. Khung mõm mở thì ngược lại,
+ * ẩn hẳn — còn lại một con chó ngồi im, đúng ý người dùng vừa yêu cầu.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .lp-chuyen *,
+  .lp-chuyen *::before,
+  .lp-chuyen *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .lp-chuyen .lp-hien-dan {
+    opacity: 1;
+    transform: none;
+  }
+  .lp-chuyen .lp-bong {
+    opacity: 1;
+  }
+  .lp-chuyen .lp-cho-sua {
+    opacity: 0;
+  }
+}
