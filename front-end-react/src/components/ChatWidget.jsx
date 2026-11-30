@@ -91,7 +91,28 @@ export default function ChatWidget() {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
       {open && (
-        <div className="mb-3 w-[21rem] max-w-[calc(100vw-2.5rem)] bg-card rounded-2xl border border-gray-200 shadow-xl flex flex-col overflow-hidden">
+        /*
+          Chú thích JS, KHÔNG phải `{/* *\/}`: chỗ này nằm ngay trong
+          `{open && ( ... )}`, mà trong cặp ngoặc đó chỉ được chứa đúng một
+          biểu thức. Thêm một khối chú thích kiểu JSX nữa là thành hai thứ,
+          esbuild báo lỗi cú pháp ngay.
+
+          Khung chat phải có chiều cao XÁC ĐỊNH, không để nó tự nở theo nội
+          dung.
+
+          Trước đây khung không bị chặn chiều cao nào. Hộp bọc ngoài neo vào
+          `bottom-5`, nên càng nhiều tin nhắn thì khung càng mọc NGƯỢC LÊN
+          trên, trôi khỏi mép trên màn hình — phần tin nhắn cũ nằm ngoài vùng
+          nhìn thấy và không có cách nào kéo xuống.
+
+          `max-h` tính theo `svh` chứ không phải `vh`: trên điện thoại `vh`
+          tính cả phần bị thanh địa chỉ che, nên đáy khung — chỗ ô nhập — bị
+          đẩy xuống khuất.
+
+          7rem trừ đi là chỗ cho: mép dưới 1.25rem, khoảng cách tới nút tròn
+          0.75rem, nút tròn ~3.5rem, còn lại chừa thở ở mép trên.
+        */
+        <div className="mb-3 flex h-[32rem] max-h-[calc(100svh-7rem)] w-[21rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-card shadow-xl">
           {/*
             Dải cam→ngọc thì chữ phải là `on-brand`: chữ trắng chỉ được
             2.46:1 ở đầu dải. Chữ phụ cũng KHÔNG làm mờ — để `opacity-90` là
@@ -117,7 +138,20 @@ export default function ChatWidget() {
             </button>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5 h-80 bg-gray-50">
+          {/*
+            `min-h-0` là thứ làm cho chỗ này cuộn được, và nó dễ bị bỏ sót.
+
+            Mặc định một phần tử flex có `min-height: auto`, nghĩa là nó
+            KHÔNG chịu co lại nhỏ hơn nội dung bên trong. Thành ra dù đã khai
+            `overflow-y-auto`, danh sách vẫn nở ra vừa đủ chứa hết tin nhắn
+            nên chẳng có gì tràn, và chẳng có gì để cuộn. `min-h-0` gỡ cái
+            chặn đó ra.
+
+            Bỏ `h-80`: nó đứng cạnh `flex-1` là hai lệnh đá nhau — một bên
+            bảo cao đúng 20rem, một bên bảo chiếm hết chỗ còn thừa. Giờ chiều
+            cao do khung cha quyết định, phần này chỉ lấy chỗ còn lại.
+          */}
+          <div ref={scrollRef} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-gray-50 px-3 py-3">
             {messages.map((m, i) => (
               <div
                 // Tin nhắn chỉ thêm vào cuối, không bao giờ chèn giữa hay xoá,
