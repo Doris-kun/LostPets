@@ -154,7 +154,7 @@ export default function Landing() {
               một hai chữ.
             */}
             <h1 className="text-balance break-words text-4xl font-bold leading-snug tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-              {t('home.heroTitle')}
+              {t('brand.slogan')}
             </h1>
 
             <p className="mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 sm:text-lg">
