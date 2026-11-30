@@ -300,26 +300,49 @@
 /*
  * Người dùng đã tắt hiệu ứng trong hệ điều hành.
  *
- * Tắt hẳn mọi chuyển động, nhưng phải GIỮ LẠI thứ mà chuyển động đó mang
- * theo: bóng thoại "Gâu gâu!" vốn chỉ hiện trong lúc chạy, tắt animation mà
- * không đặt lại opacity là nó biến mất vĩnh viễn. Khung mõm mở thì ngược lại,
- * ẩn hẳn — còn lại một con chó ngồi im, đúng ý người dùng vừa yêu cầu.
+ * BỎ PHẦN DI CHUYỂN, GIỮ PHẦN ĐỔI KHUNG. Đây là chỗ dễ làm quá tay, và lần
+ * đầu viết khối này tôi đã làm quá tay thật: tắt sạch mọi animation thì còn
+ * lại một con chó ngồi im kèm bóng thoại "Gâu gâu!" treo vĩnh viễn — vừa mất
+ * đúng thứ mà cả khung sinh ra để làm, vừa vô lý vì mõm đang ngậm.
+ *
+ * Thứ mà `prefers-reduced-motion` sinh ra để chặn là CHUYỂN ĐỘNG lớn: vật
+ * trượt ngang màn hình, phóng to thu nhỏ, trôi theo cuộn chuột — mấy thứ gây
+ * chóng mặt cho người nhạy cảm với tiền đình. Đổi độ mờ giữa hai khung ảnh
+ * nằm yên một chỗ thì không thuộc nhóm đó.
+ *
+ * Nên ở chế độ này:
+ *   bỏ   nhún người, bóng thoại phình to, các dòng chữ trượt lên khi cuộn tới
+ *   giữ  mõm mở / mõm ngậm, và bóng thoại hiện rồi tắt — chỉ đổi độ mờ
+ *
+ * Lưu ý máy Windows: công tắc "Hiệu ứng hoạt ảnh" trong phần Trợ năng chính
+ * là thứ Chrome đọc ra thành `prefers-reduced-motion: reduce`. Tắt nó đi là
+ * cả hệ máy rơi vào nhánh này, nên nhánh này phải tự nó đã tử tế.
  */
 @media (prefers-reduced-motion: reduce) {
-  .lp-chuyen *,
-  .lp-chuyen *::before,
-  .lp-chuyen *::after {
-    animation: none !important;
-    transition: none !important;
+  /* Nhún người: bỏ hẳn, đây đúng là chuyển động. */
+  .lp-chuyen .lp-cho {
+    animation: none;
+    transform: none;
   }
+
+  /* Các dòng chữ: hiện sẵn ở vị trí cuối, không trượt. */
   .lp-chuyen .lp-hien-dan {
     opacity: 1;
     transform: none;
+    transition: none;
   }
+
+  /*
+   * Bóng thoại: đổi sang bộ khung hình CHỈ ĐỘNG TỚI ĐỘ MỜ. Bộ thường có
+   * `scale()` phình ra thu vào, đúng loại phải bỏ ở đây.
+   */
   .lp-chuyen .lp-bong {
-    opacity: 1;
+    animation-name: lp-bong-mo;
   }
-  .lp-chuyen .lp-cho-sua {
-    opacity: 0;
-  }
+}
+
+@keyframes lp-bong-mo {
+  0%, 3% { opacity: 0; }
+  4%, 52% { opacity: 1; }
+  60%, 100% { opacity: 0; }
 }

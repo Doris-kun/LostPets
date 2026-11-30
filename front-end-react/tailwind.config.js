@@ -159,17 +159,30 @@ const bangSang = {
   /*
    * Nền ba khung kể chuyện ở trang đón khách.
    *
-   * LẤY ĐÚNG TỪ ẢNH, đo bốn góc của cả hai khung chó sủa, cả tám chỗ đều ra
-   * #0C1012. Ảnh xuất ra dạng webp KHÔNG có kênh trong suốt, nền tối nằm sẵn
-   * trong ảnh — nên nền của khung phải đúng mã này, lệch một chút là lộ ra
-   * một hình chữ nhật đậm hơn nền quanh chỗ đặt ảnh.
+   * LẤY TỪ ẢNH, nhưng đo trên MÀN HÌNH chứ không đo trong tệp. Ảnh xuất ra
+   * dạng webp KHÔNG có kênh trong suốt, nền tối nằm sẵn trong ảnh — nên nền
+   * của khung phải đúng mã đó, lệch một chút là lộ ra một hình chữ nhật khác
+   * tông quanh chỗ đặt ảnh.
+   *
+   * ĐO HAI LẦN, RA HAI SỐ KHÁC NHAU, và đó là chỗ suýt sai:
+   *
+   *   ffmpeg đọc thẳng trong tệp   #0C1012
+   *   Chrome vẽ ra màn hình        #0D1212
+   *
+   * Lệch một nấc đỏ, hai nấc lục — do đường giải mã webp của mỗi bên một
+   * khác. Nhỏ tới mức không đáng kể với mọi phép đo tương phản, nhưng trên
+   * một mảng tối phẳng và rộng thì mắt bắt được ngay thành một cái khung.
+   *
+   * Lấy số của TRÌNH DUYỆT, vì thứ người dùng nhìn thấy là thứ trình duyệt
+   * vẽ. Đổi ảnh khác thì phải đo lại kiểu này: chụp màn hình trang thật rồi
+   * lấy mã màu ngay trong ảnh, đừng lấy mã trong tệp.
    *
    * Giống `band`, cặp này CỐ Ý giống nhau ở cả hai chế độ: màu nền do tranh
    * quyết định, mà tranh thì không đổi theo chế độ sáng tối. Hệ quả là ba
    * khung đó luôn tối — và phải thế, vì thanh menu trên trang đón khách là
    * chữ sáng trên nền trong suốt, gặp khung sáng là chữ biến mất.
    */
-  story: '#0C1012',
+  story: '#0D1212',
 
 
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
@@ -328,7 +341,7 @@ const bangToi = {
   // Giống hệt bảng sáng, xem lý do ở bảng sáng.
   band: '#D5D46A',
   'on-band': '#16293A',
-  story: '#0C1012',
+  story: '#0D1212',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
