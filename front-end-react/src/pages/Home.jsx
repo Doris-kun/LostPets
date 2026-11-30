@@ -340,10 +340,10 @@ export default function Home() {
           Ảnh minh hoạ, và `bg-band` phía trên vẫn giữ nguyên làm nền lót:
           lúc ảnh chưa tải về thì dải vẫn ra màu navy chứ không trắng hoác.
 
-          `object-left` chứ không để giữa hay neo phải: hoạ tiết sáng nằm ở
-          nửa PHẢI của ảnh, nửa trái gần như đen. Màn càng hẹp thì
-          `object-cover` càng cắt mạnh hai bên — neo về trái thì phần còn lại
-          là mảng tối, tức là chỗ chữ đứng được.
+          `object-left` chứ không để giữa hay neo phải: con mèo ở giữa ảnh,
+          con chó bên phải, còn nửa trái là dải màu trống dành cho chữ. Màn
+          càng hẹp thì `object-cover` càng cắt mạnh hai bên — neo về trái thì
+          phần giữ lại là chỗ trống đó.
         */}
         <img
           src="/band.jpg"
@@ -358,26 +358,26 @@ export default function Home() {
         {/*
           Lớp phủ CHỈ có ở màn hẹp. Màn rộng không phủ gì cả.
 
-          Vùng đặt chữ trên ảnh này tối hẳn — chỗ sáng nhất chỉ 0.0080 — nên
-          chữ trắng đặt thẳng lên được 18.11:1, khỏi phủ. Con mèo ghép vào cố
-          ý dừng trước mép trái của tiêu đề, không thò vào.
+          Nửa trái của ảnh là dải màu trống, không có gì — hai con vật dời
+          hẳn vào giữa và sang phải. Nên chữ đậm đặt thẳng lên được 7.81:1,
+          khỏi phủ.
 
           Nhưng màn hẹp thì khác hẳn, không phải vì ảnh mà vì phép cắt: dưới
           khoảng 665px, `object-cover` cắt bớt hai bên và chữ trải gần hết bề
-          ngang, nên con mèo lọt vào vùng chữ. Không phủ thì chữ trắng chỉ còn
-          1.09:1 — mặt con mèo trắng.
+          ngang, nên con mèo lọt vào vùng chữ. Kính râm của nó màu đen, chữ
+          đậm đặt lên chỉ còn 1.34:1.
 
-          Phủ 85% chứ không phải 80%: ở 80% thì chữ tiêu đề đạt (4.64:1) mà
-          dòng đếm tin trượt (4.11:1), vì nó làm mờ 90% nên nhạt hơn. 85% cho
-          5.19:1 và 4.55:1.
+          Phủ 80% kéo lên 6.19:1. Mức thấp nhất còn đạt là 70% (4.86:1); lấy
+          80% cho dư một nấc vì đây là chỗ phụ thuộc vào phép cắt của trình
+          duyệt, mà phép cắt thì mỗi cỡ màn một khác.
 
-          Phủ bằng chính màu `band` chứ không phải màu đen: phủ đen thì ra một
-          mảng đen đè lên ảnh, phủ navy thì nó hoà vào dải.
+          Phủ bằng chính màu `band` — màu lấy từ đúng chỗ đặt chữ trên ảnh —
+          nên lớp phủ hoà vào ảnh chứ không thành một mảng đè lên.
 
           Ngưỡng `md` (768px) chứ không phải `sm`: phép cắt ngang chỉ hết khi
           bề ngang vượt 665px, mà `sm` là 640px — vẫn còn cắt.
         */}
-        <div className="absolute inset-0 bg-band/85 md:hidden" />
+        <div className="absolute inset-0 bg-band/80 md:hidden" />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
           <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>

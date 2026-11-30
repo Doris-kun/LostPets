@@ -143,8 +143,18 @@ const bangSang = {
    * đồ. Một dải navy thì ở nền sáng lẫn nền tối đều đọc ra là "một mảng màu
    * có chủ ý".
    */
-  band: brand.navy, // chữ trắng trên nó: 7.32:1
-  'on-band': '#FFFFFF',
+  /*
+   * Màu này LẤY ĐÚNG TỪ ẢNH dải nền, tại chỗ đặt tiêu đề.
+   *
+   * Hai việc nó làm: nền lót lúc ảnh chưa tải về, và lớp phủ ở màn hẹp. Lấy
+   * từ chính ảnh nên lúc ảnh về chỗ đó không nhảy tông.
+   *
+   * Ảnh mới sáng, nên chữ trên dải là chữ ĐẬM chứ không còn là chữ trắng —
+   * 7.81:1. Đây là chỗ dễ quên khi đổi ảnh dải: đổi ảnh sáng tối ngược nhau
+   * mà quên đổi `on-band` là chữ biến mất.
+   */
+  band: '#D5D46A',
+  'on-band': '#16293A', // 7.81:1 trên chỗ đặt chữ của ảnh
 
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
   // Giống nhau ở cả hai chế độ, vì nền hai nhãn đó không đổi theo chế độ.
@@ -300,8 +310,8 @@ const bangToi = {
   'on-action': '#16293A',
 
   // Giống hệt bảng sáng, xem lý do ở bảng sáng.
-  band: brand.navy,
-  'on-band': '#FFFFFF',
+  band: '#D5D46A',
+  'on-band': '#16293A',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
