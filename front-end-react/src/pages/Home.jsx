@@ -356,53 +356,24 @@ export default function Home() {
         />
 
         {/*
-          KHÔNG CÒN LỚP PHỦ NÀO. Ảnh dải giờ chỉ là một dải màu chuyển, không
-          có hình gì trong đó, nên chữ đậm đặt thẳng lên là đọc được.
+          KHÔNG CÓ LỚP PHỦ NÀO, và cũng không có hình vẽ nào nằm trong ảnh
+          nền ngoài vệt dấu chân.
 
-          Đã đo ở 13 cỡ màn từ 320px tới 2560px, mỗi cỡ tính riêng chỗ chữ
-          chạm tới xa nhất: thấp nhất 4.98:1 (ở 540px), cao nhất 7.42:1. Các
-          bản trước phải phủ 80–85% vì hình vẽ nằm ngay trong ảnh nền.
+          Vệt dấu chân vẽ bằng màu TRẮNG mờ chứ không phải màu đen của hình
+          gốc. Đây không phải chuyện thẩm mỹ thuần tuý: chữ trên dải là chữ
+          đậm, nên dấu chân tối làm nền tối đi và ăn mất tương phản, còn dấu
+          chân sáng thì làm nền sáng lên.
 
-          Hai con vật tách ra thành ảnh rời ngay dưới đây — đó mới là lý do
-          thật sự bỏ được lớp phủ.
+          Đo ở 13 cỡ màn từ 320px tới 2560px, mỗi cỡ tính riêng chỗ chữ chạm
+          tới xa nhất theo phép cắt của trình duyệt:
+
+            không có dấu chân   4.98:1
+            dấu chân TRẮNG      4.92:1   đạt
+            dấu chân ĐEN        3.25:1   trượt
+
+          Trước đây chỗ này từng có con mèo và con chó đặt ở hai mép. Bỏ đi
+          theo yêu cầu — và cũng bớt được hai tệp ảnh.
         */}
-
-        {/*
-          Con mèo bên trái, con chó bên phải, đặt bằng CSS chứ KHÔNG nướng
-          vào ảnh nền. Lý do là một phép tính:
-
-          Khoảng trống bên trái tiêu đề = (bề ngang màn − 1152) / 2, vì khung
-          chữ là `max-w-6xl` căn giữa:
-
-            1152px -> 0px      1366px -> 107px
-            1280px -> 64px     1536px -> 192px
-
-          Nướng con mèo vào ảnh thì nó nằm ở một vị trí CỐ ĐỊNH theo tỉ lệ
-          ảnh, nên màn hẹp hơn là nó chui xuống dưới chữ — đã thử, đo ra
-          1.06:1. Tách thành ảnh rời thì nó bám vào mép dải và chỉ hiện khi
-          thật sự có chỗ.
-
-          `2xl` (1536px) là ngưỡng đủ chỗ cho con rộng hơn — con chó, 162px —
-          cộng một khoảng hở. Dưới ngưỡng đó cả hai ẩn hẳn: thà không có còn
-          hơn đè lên chữ.
-
-          `loading="lazy"` để màn hẹp khỏi tải hai tệp không bao giờ hiện.
-
-          `alt=""` vì thuần trang trí — cả hai không mang thông tin nào mà
-          chữ bên cạnh chưa nói.
-        */}
-        <img
-          src="/band-cat.webp"
-          alt=""
-          loading="lazy"
-          className="pointer-events-none absolute left-6 top-6 hidden h-40 w-auto 2xl:block"
-        />
-        <img
-          src="/band-dog.webp"
-          alt=""
-          loading="lazy"
-          className="pointer-events-none absolute right-6 top-6 hidden h-40 w-auto 2xl:block"
-        />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
           <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
