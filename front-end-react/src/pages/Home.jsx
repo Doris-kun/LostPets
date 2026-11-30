@@ -356,28 +356,53 @@ export default function Home() {
         />
 
         {/*
-          Lớp phủ CHỈ có ở màn hẹp. Màn rộng không phủ gì cả.
+          KHÔNG CÒN LỚP PHỦ NÀO. Ảnh dải giờ chỉ là một dải màu chuyển, không
+          có hình gì trong đó, nên chữ đậm đặt thẳng lên là đọc được.
 
-          Nửa trái của ảnh là dải màu trống, không có gì — hai con vật dời
-          hẳn vào giữa và sang phải. Nên chữ đậm đặt thẳng lên được 7.81:1,
-          khỏi phủ.
+          Đã đo ở 13 cỡ màn từ 320px tới 2560px, mỗi cỡ tính riêng chỗ chữ
+          chạm tới xa nhất: thấp nhất 4.98:1 (ở 540px), cao nhất 7.42:1. Các
+          bản trước phải phủ 80–85% vì hình vẽ nằm ngay trong ảnh nền.
 
-          Nhưng màn hẹp thì khác hẳn, không phải vì ảnh mà vì phép cắt: dưới
-          khoảng 665px, `object-cover` cắt bớt hai bên và chữ trải gần hết bề
-          ngang, nên con mèo lọt vào vùng chữ. Kính râm của nó màu đen, chữ
-          đậm đặt lên chỉ còn 1.34:1.
-
-          Phủ 80% kéo lên 6.19:1. Mức thấp nhất còn đạt là 70% (4.86:1); lấy
-          80% cho dư một nấc vì đây là chỗ phụ thuộc vào phép cắt của trình
-          duyệt, mà phép cắt thì mỗi cỡ màn một khác.
-
-          Phủ bằng chính màu `band` — màu lấy từ đúng chỗ đặt chữ trên ảnh —
-          nên lớp phủ hoà vào ảnh chứ không thành một mảng đè lên.
-
-          Ngưỡng `md` (768px) chứ không phải `sm`: phép cắt ngang chỉ hết khi
-          bề ngang vượt 665px, mà `sm` là 640px — vẫn còn cắt.
+          Hai con vật tách ra thành ảnh rời ngay dưới đây — đó mới là lý do
+          thật sự bỏ được lớp phủ.
         */}
-        <div className="absolute inset-0 bg-band/80 md:hidden" />
+
+        {/*
+          Con mèo bên trái, con chó bên phải, đặt bằng CSS chứ KHÔNG nướng
+          vào ảnh nền. Lý do là một phép tính:
+
+          Khoảng trống bên trái tiêu đề = (bề ngang màn − 1152) / 2, vì khung
+          chữ là `max-w-6xl` căn giữa:
+
+            1152px -> 0px      1366px -> 107px
+            1280px -> 64px     1536px -> 192px
+
+          Nướng con mèo vào ảnh thì nó nằm ở một vị trí CỐ ĐỊNH theo tỉ lệ
+          ảnh, nên màn hẹp hơn là nó chui xuống dưới chữ — đã thử, đo ra
+          1.06:1. Tách thành ảnh rời thì nó bám vào mép dải và chỉ hiện khi
+          thật sự có chỗ.
+
+          `2xl` (1536px) là ngưỡng đủ chỗ cho con rộng hơn — con chó, 162px —
+          cộng một khoảng hở. Dưới ngưỡng đó cả hai ẩn hẳn: thà không có còn
+          hơn đè lên chữ.
+
+          `loading="lazy"` để màn hẹp khỏi tải hai tệp không bao giờ hiện.
+
+          `alt=""` vì thuần trang trí — cả hai không mang thông tin nào mà
+          chữ bên cạnh chưa nói.
+        */}
+        <img
+          src="/band-cat.webp"
+          alt=""
+          loading="lazy"
+          className="pointer-events-none absolute left-6 top-6 hidden h-40 w-auto 2xl:block"
+        />
+        <img
+          src="/band-dog.webp"
+          alt=""
+          loading="lazy"
+          className="pointer-events-none absolute right-6 top-6 hidden h-40 w-auto 2xl:block"
+        />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
           <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
