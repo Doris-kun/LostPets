@@ -219,15 +219,41 @@
   --lp-nhip: 2.6s;
 }
 
-.lp-cho {
+/*
+ * Con vật: nhún nhẹ theo nhịp. Dùng chung cho cả chó lẫn mèo, nên tên là
+ * `lp-thu` chứ không phải `lp-cho` như lúc mới chỉ có một khung.
+ */
+.lp-thu {
   /* Nhún quanh chỗ bốn chân chạm đất, không phải quanh tâm ảnh. */
   transform-origin: 50% 90%;
   animation: lp-nhun var(--lp-nhip) ease-in-out infinite;
 }
 
+/* Mèo nhún theo nhịp của nó: dâng lên lúc há mõm rồi hạ dần suốt tiếng kêu. */
+.lp-thu-meo {
+  animation-name: lp-nhun-meo;
+}
+
 .lp-cho-sua {
   opacity: 0;
   animation: lp-sua var(--lp-nhip) linear infinite;
+}
+
+/*
+ * Khung "mõm mở" của mèo.
+ *
+ * Nhịp khác hẳn chó, và đó là chủ ý chứ không phải cho khác: chó sủa HAI
+ * tiếng cộc lốc rồi nghỉ, mèo kêu MỘT tiếng dài. Cùng một nhịp cho cả hai
+ * thì con mèo nhìn như đang sủa.
+ */
+.lp-meo-keu {
+  opacity: 0;
+  animation: lp-meo var(--lp-nhip) linear infinite;
+}
+
+/* Vòng kêu của mèo dài hơn vòng sủa của chó: 3,4 giây thay vì 2,6. */
+.lp-chuyen-cham {
+  --lp-nhip: 3.4s;
 }
 
 .lp-bong {
@@ -244,6 +270,19 @@
   12.5%, 18.5% { opacity: 0; }
   19.5%, 30.5% { opacity: 1; }
   31.5%, 100% { opacity: 0; }
+}
+
+/* Mèo: một tiếng "meo" dài 0,68 giây rồi nghỉ gần ba giây. */
+@keyframes lp-meo {
+  0% { opacity: 0; }
+  1%, 21% { opacity: 1; }
+  22%, 100% { opacity: 0; }
+}
+
+@keyframes lp-nhun-meo {
+  0%, 24%, 100% { transform: translateY(0) scale(1); }
+  6% { transform: translateY(-6px) scale(1.012); }
+  18% { transform: translateY(-3px) scale(1.006); }
 }
 
 @keyframes lp-nhun {
@@ -320,7 +359,7 @@
  */
 @media (prefers-reduced-motion: reduce) {
   /* Nhún người: bỏ hẳn, đây đúng là chuyển động. */
-  .lp-chuyen .lp-cho {
+  .lp-chuyen .lp-thu {
     animation: none;
     transform: none;
   }

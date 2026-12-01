@@ -28,6 +28,14 @@ const translations = {
     'story.post.p2': 'Tải ảnh lên, hệ thống tự thu đúng cỡ nên tin hiện nhanh cả khi mạng yếu',
     'story.post.p3': 'Để lại số điện thoại hoặc email là xong — không cần tạo tài khoản',
     'story.post.bark': 'Gâu gâu!',
+
+    // Khung kể chuyện 2 — tin tự đi tìm người
+    'story.reach.eyebrow': 'Tin tự đi tìm người',
+    'story.reach.title': 'Tin của bạn không nằm im một chỗ',
+    'story.reach.desc': 'Trên nhóm Facebook, tin quan trọng trôi mất giữa những bài không liên quan. Ở đây mỗi tin đều có loài, khu vực, ngày và một chỗ trên bản đồ — nên nó đi tìm được người, chứ không ngồi chờ người tìm nó.',
+    'story.reach.p1': 'Lọc theo loài, khu vực và khoảng thời gian; xem trên bản đồ kèm khoảng cách từ chỗ bạn đứng',
+    'story.reach.p2': 'AI đối chiếu ảnh của bạn với những tin ngược loại — tin bị mất soi với tin tìm thấy',
+    'story.reach.p3': 'Tin đã đoàn tụ được đánh dấu rõ, tin cũ tự hết hạn nên danh sách luôn sạch',
     // Slogan lấy đúng của app di động (mobile/src/word.ts) — hai client cùng
     // một câu, không ai tự nghĩ ra câu riêng.
     'brand.slogan': 'Đăng một tin, mở một lối về',
@@ -357,6 +365,14 @@ const translations = {
     'story.post.p2': 'Upload a photo — it is resized for you, so the notice loads fast even on a weak connection',
     'story.post.p3': 'Leave a phone number or email and you are done — no account needed',
     'story.post.bark': 'Woof woof!',
+
+    // Story panel 2 — the post goes looking
+    'story.reach.eyebrow': 'Your post goes looking',
+    'story.reach.title': 'Your post does not sit still',
+    'story.reach.desc': 'On a Facebook group, the post that matters sinks under the ones that do not. Here every notice carries species, area, date and a place on the map — so it can go and find people, instead of waiting for people to find it.',
+    'story.reach.p1': 'Filter by species, area and time span; see them on a map with the distance from where you stand',
+    'story.reach.p2': 'AI checks your photo against posts of the opposite kind — lost against found',
+    'story.reach.p3': 'Reunited posts are marked clearly and old ones expire on their own, so the list stays clean',
     'brand.slogan': 'One post, one way home',
     'nav.found': 'Found Pets',
     'nav.post': 'New Post',

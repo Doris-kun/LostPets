@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n';
 
@@ -33,18 +33,20 @@ export default function Landing() {
    * một vòng lặp vô hạn nằm ngoài tầm nhìn vẫn bắt trình duyệt vẽ lại đều
    * đặn — mà trang này sắp có ba khung như vậy.
    *
+   * Tìm khung bằng `querySelectorAll` chứ không bằng ref cho từng khung:
+   * trang này sắp có ba khung, mà cả ba dùng chung đúng một luật. Một ref
+   * cho mỗi khung là ba thứ phải nhớ thêm mỗi lần viết khung mới.
+   *
    * Đặt trước lệnh chuyển hướng bên dưới, như mọi hook khác: thoát sớm trước
    * hook thì lượt vẽ này gọi ít hook hơn lượt trước và React vỡ ngay tại đó.
    */
-  const khungChuyen = useRef(null);
-
   useEffect(() => {
-    const khung = khungChuyen.current;
-    if (!khung) return undefined;
+    const khung = document.querySelectorAll('.lp-chuyen');
+    if (!khung.length) return undefined;
 
     // Trình duyệt quá cũ không có IntersectionObserver: hiện luôn, chạy luôn.
     if (!('IntersectionObserver' in window)) {
-      khung.classList.add('lp-hien', 'lp-chay');
+      khung.forEach((k) => k.classList.add('lp-hien', 'lp-chay'));
       return undefined;
     }
 
@@ -58,7 +60,7 @@ export default function Landing() {
       { threshold: 0.25 },
     );
 
-    theoDoi.observe(khung);
+    khung.forEach((k) => theoDoi.observe(k));
     return () => theoDoi.disconnect();
   }, []);
 
@@ -258,7 +260,7 @@ export default function Landing() {
         phải — không cần đảo `order`, nên trình đọc màn hình và mắt người
         nhìn thấy cùng một trình tự.
       */}
-      <section ref={khungChuyen} className="lp-nen-toi lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-toi lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
@@ -330,7 +332,7 @@ export default function Landing() {
             chỉ làm trình đọc màn hình đọc thừa một câu không dẫn tới đâu.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms]">
-            <div className="lp-cho lp-dong relative aspect-[688/768]">
+            <div className="lp-thu lp-dong relative aspect-[688/768]">
               <img
                 src="/pup-closed.webp"
                 width={688}
@@ -365,6 +367,114 @@ export default function Landing() {
             >
               {t('story.post.bark')}
             </span>
+          </div>
+        </div>
+      </section>
+
+      {/*
+        KHUNG KỂ CHUYỆN 2 — tin tự đi tìm người.
+
+        ĐẢO CHIỀU so với khung 1: ảnh bên trái, chữ bên phải.
+
+        Thứ tự trong mã vẫn là CHỮ TRƯỚC ẢNH SAU, giống khung 1, và ảnh được
+        đẩy sang cột trái bằng `lg:order-first`. Làm vậy chứ không đảo thứ tự
+        thẻ, vì trên điện thoại hai khung phải đọc giống hệt nhau: chữ trên,
+        con vật dưới. Đảo thẻ thì khung này mở đầu bằng một con mèo chình
+        ình, còn trình đọc màn hình thì gặp ảnh trước cả tiêu đề.
+
+        Mèo kêu CHẬM HƠN chó sủa — `lp-chuyen-cham` đổi nhịp từ 2,6 lên 3,4
+        giây, và khung "mõm mở" dùng bộ khung hình riêng: một tiếng dài thay
+        vì hai tiếng cộc lốc. Cùng một nhịp cho cả hai thì con mèo nhìn như
+        đang sủa.
+      */}
+      <section className="lp-nen-toi lp-chuyen lp-chuyen-cham overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5L21 21" />
+              </svg>
+              {t('story.reach.eyebrow')}
+            </p>
+
+            <h2 className="lp-hien-dan mt-4 text-balance break-words text-3xl font-bold leading-snug tracking-tight text-gray-900 [transition-delay:80ms] sm:text-4xl lg:text-[2.75rem]">
+              {t('story.reach.title')}
+            </h2>
+
+            <p className="lp-hien-dan mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 [transition-delay:160ms] sm:text-lg">
+              {t('story.reach.desc')}
+            </p>
+
+            <ul className="mt-8 grid gap-4">
+              {['p1', 'p2', 'p3'].map((khoa, i) => (
+                <li
+                  key={khoa}
+                  className="lp-hien-dan flex items-start gap-3 text-base leading-relaxed text-gray-700"
+                  style={{ transitionDelay: `${240 + i * 80}ms` }}
+                >
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
+                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12.5l4.2 4.2L19 7" />
+                    </svg>
+                  </span>
+                  {t(`story.reach.${khoa}`)}
+                </li>
+              ))}
+            </ul>
+
+            {/*
+              Nút VIỀN chứ không nút đặc, giống nút phụ ở ảnh bìa: khung 1 đã
+              có nút cam "Đăng tin ngay" rồi. Hai nút đặc màu cam nằm trên
+              cùng một trang thì cái thứ hai không còn là lời mời nữa, nó chỉ
+              làm loãng cái thứ nhất.
+
+              Viền lấy `gray-900` (gần trắng) — 16.25:1 trên nền khung, thừa
+              xa ngưỡng 3:1 cho đường bao của một thứ bấm được.
+            */}
+            <Link
+              to="/pets"
+              className="lp-hien-dan mt-10 inline-flex items-center gap-2.5 rounded-full border-2 border-gray-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-gray-900 transition-colors [transition-delay:480ms] hover:bg-gray-900 hover:text-page sm:text-base"
+            >
+              {t('home.heroBrowse')}
+              <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
+              </svg>
+            </Link>
+          </div>
+
+          {/*
+            Bóng thoại "Meo meo~" nằm SẴN TRONG ẢNH, không phải thẻ HTML như
+            khung 1. Cố ý: vòng tròn nét đứt chạy phía sau bóng, xoá bóng đi
+            để thay bằng chữ HTML là thủng một khúc vòng tròn.
+
+            Đổi lại, câu đó không dịch sang tiếng Anh được. Chấp nhận — nó là
+            tiếng kêu của con mèo trong tranh, không phải câu chữ của web.
+
+            Bóng cũng ĐỔI CHỖ giữa hai khung: khung kêu thì nó nhảy cao hơn.
+            Thành ra nó tự nảy theo tiếng kêu mà không cần thêm hiệu ứng nào.
+          */}
+          <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms] lg:order-first">
+            <div className="lp-thu lp-thu-meo lp-dong relative aspect-[781/820]">
+              <img
+                src="/cat-closed.webp"
+                width={781}
+                height={820}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full"
+              />
+              <img
+                src="/cat-meow.webp"
+                width={781}
+                height={820}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="lp-meo-keu lp-dong absolute inset-0 h-full w-full"
+              />
+            </div>
           </div>
         </div>
       </section>
