@@ -244,31 +244,26 @@ export default function Landing() {
         nào, rồi sao nữa, gặp được thì làm gì — chứ không phải ba lần khen
         cùng một thứ.
 
-        `bg-story` giờ là một màu THEO CHẾ ĐỘ — kem ấm #FBF3E8 ở chế độ
-        sáng, #101A24 ở chế độ tối. Trước đây nó buộc phải tối ở cả hai chế
-        độ vì ảnh webp chưa có kênh trong suốt: nền đen nằm sẵn trong tranh
-        nên nền khung phải trùng đúng mã màu đó, lệch một chút là lộ ra một
-        hình chữ nhật đậm hơn quanh chỗ đặt ảnh.
+        `bg-story` là màu nền LẤY ĐÚNG TỪ ẢNH (#0C1012, đo bốn góc cả hai
+        khung). Ảnh webp không có kênh trong suốt nên nền tối nằm sẵn trong
+        ảnh; nền khung lệch một chút là lộ ra một hình chữ nhật đậm hơn quanh
+        chỗ đặt ảnh.
 
-        Sáu tấm tranh đã được tách nền (xem `tach-nen.mjs`), chỉ còn con vật
-        trên nền trong suốt, nên ràng buộc đó không còn. Cả khối vì thế bỏ
-        `lp-nen-toi`: mọi `text-gray-900`, `text-gray-600` bên trong tự chạy
-        theo chế độ của trang như các trang khác.
+        Vì vậy khung này TỐI Ở CẢ HAI CHẾ ĐỘ, và `lp-nen-toi` ghim bảng màu
+        tối cho cả khối để bên trong vẫn viết `text-gray-900` như mọi trang
+        khác. Đo đủ chín cặp màu trên nền #0C1012, không cặp nào dưới ngưỡng:
+        tiêu đề 16.45:1, mô tả 10.80:1, gạch đầu dòng 13.66:1, nhãn nhỏ
+        7.76:1, dấu tích 5.63:1, bóng thoại 6.03:1.
 
-        Một chỗ PHẢI đổi theo: `text-action` thành `text-accent`. Cam gốc
-        #E8912E trên nền kem chỉ được 2,4:1 — nó là màu NỀN của nút, không
-        phải màu chữ. `accent` là bậc cam đã chỉnh riêng cho vai làm chữ:
-        #A45E0F ở chế độ sáng (5,67:1 trên nền khung) và #E8912E ở chế độ
-        tối (7,38:1).
         Thứ tự trong mã là CHỮ TRƯỚC ẢNH SAU, và đó cũng là thứ tự đọc trên
         điện thoại. Trên màn rộng lưới hai cột tự đặt chữ bên trái, ảnh bên
         phải — không cần đảo `order`, nên trình đọc màn hình và mắt người
         nhìn thấy cùng một trình tự.
       */}
-      <section className="lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-toi lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <ellipse cx="12" cy="15.5" rx="5" ry="4.2" />
                 <circle cx="5.5" cy="10" r="2.1" />
@@ -300,7 +295,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
-                    <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
                   </span>
@@ -337,22 +332,6 @@ export default function Landing() {
             chỉ làm trình đọc màn hình đọc thừa một câu không dẫn tới đâu.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms]">
-            {/*
-              Vong tron net dut va quang sang am: hai thu nay VON NAM TRONG
-              TRANH, va buoc tach nen da cat chung di cung voi nen den. Ve
-              lai bang CSS thi duoc hai cai: chung doi mau theo che do sang
-              toi, va duong net dut sac net o moi do phan giai.
-
-              `aria-hidden` cho ca hai: thuan trang tri.
-            */}
-            <span
-              className="pointer-events-none absolute inset-[16%] rounded-full bg-action/10 blur-2xl"
-              aria-hidden="true"
-            />
-            <span
-              className="pointer-events-none absolute inset-x-[2%] inset-y-[7%] rounded-full border-2 border-dashed border-accent/30"
-              aria-hidden="true"
-            />
             <div className="lp-thu lp-dong relative aspect-[688/768]">
               <img
                 src="/pup-closed.webp"
@@ -408,10 +387,10 @@ export default function Landing() {
         vì hai tiếng cộc lốc. Cùng một nhịp cho cả hai thì con mèo nhìn như
         đang sủa.
       */}
-      <section className="lp-chuyen lp-chuyen-cham overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-toi lp-chuyen lp-chuyen-cham overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
                 <path d="M15.5 15.5L21 21" />
@@ -435,7 +414,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
-                    <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
                   </span>
@@ -476,22 +455,6 @@ export default function Landing() {
             Thành ra nó tự nảy theo tiếng kêu mà không cần thêm hiệu ứng nào.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms] lg:order-first">
-            {/*
-              Vong tron net dut va quang sang am: hai thu nay VON NAM TRONG
-              TRANH, va buoc tach nen da cat chung di cung voi nen den. Ve
-              lai bang CSS thi duoc hai cai: chung doi mau theo che do sang
-              toi, va duong net dut sac net o moi do phan giai.
-
-              `aria-hidden` cho ca hai: thuan trang tri.
-            */}
-            <span
-              className="pointer-events-none absolute inset-[16%] rounded-full bg-action/10 blur-2xl"
-              aria-hidden="true"
-            />
-            <span
-              className="pointer-events-none absolute inset-x-[7%] inset-y-[9%] rounded-full border-2 border-dashed border-accent/30"
-              aria-hidden="true"
-            />
             <div className="lp-thu lp-thu-meo lp-dong relative aspect-[781/820]">
               <img
                 src="/cat-closed.webp"
@@ -535,10 +498,10 @@ export default function Landing() {
         "Đăng tin ngay". Chỗ này chỉ cần một lối thoát cho người đang gặp
         rắc rối, nên nó nhẹ hơn hẳn hai cái trên.
       */}
-      <section className="lp-chuyen lp-chuyen-quan overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-toi lp-chuyen lp-chuyen-quan overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 3l7.5 3v5.6c0 4.4-3.1 7.8-7.5 9-4.4-1.2-7.5-4.6-7.5-9V6L12 3z" />
                 <path d="M8.8 12.2l2.3 2.3 4.1-4.4" />
@@ -562,7 +525,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
-                    <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
                   </span>
@@ -573,7 +536,7 @@ export default function Landing() {
 
             <Link
               to="/contact"
-              className="lp-hien-dan mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-accent underline decoration-2 underline-offset-8 transition-colors [transition-delay:480ms] hover:text-gray-900 sm:text-base"
+              className="lp-hien-dan mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-action underline decoration-2 underline-offset-8 transition-colors [transition-delay:480ms] hover:text-gray-900 sm:text-base"
             >
               {t('story.safe.cta')}
               <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -603,22 +566,6 @@ export default function Landing() {
             `alt=""` cho cả hai, giống hai khung trên: tranh thuần trang trí.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms]">
-            {/*
-              Vong tron net dut va quang sang am: hai thu nay VON NAM TRONG
-              TRANH, va buoc tach nen da cat chung di cung voi nen den. Ve
-              lai bang CSS thi duoc hai cai: chung doi mau theo che do sang
-              toi, va duong net dut sac net o moi do phan giai.
-
-              `aria-hidden` cho ca hai: thuan trang tri.
-            */}
-            <span
-              className="pointer-events-none absolute inset-[16%] rounded-full bg-action/10 blur-2xl"
-              aria-hidden="true"
-            />
-            <span
-              className="pointer-events-none absolute inset-x-[6%] inset-y-[11%] rounded-full border-2 border-dashed border-accent/30"
-              aria-hidden="true"
-            />
             <div className="lp-thu lp-thu-doi lp-dong relative aspect-[770/864]">
               <img
                 src="/duo-apart.webp"

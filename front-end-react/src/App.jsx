@@ -163,40 +163,6 @@ export default function App() {
    */
   const trangDonKhach = location.pathname === '/';
 
-  /*
-   * Thanh menu trang đón khách: trong suốt khi còn nằm trên ảnh bìa, nền
-   * đặc khi đã cuộn qua khỏi ảnh.
-   *
-   * Đoạn ghi chú ngay trên kể rằng chỗ này TỪNG có một listener cuộn và đã
-   * bỏ đi. Lý do bỏ vẫn đúng và vẫn được giữ: nền đặc `bg-card/90` đè lên
-   * ảnh bìa tối thì ra màu xám, mà logo có đĩa trắng đặc bên trong vòng
-   * ngọc nên đĩa đó lộ ra thành một mảng không ăn nhập.
-   *
-   * Khác ở chỗ: lần này thanh menu CHỈ đặc sau khi đã rời khỏi ảnh bìa,
-   * nên nó không bao giờ nằm đè lên ảnh tối nữa. Lúc đó phía sau nó là ba
-   * khung kể chuyện nền kem — và đó mới là lý do phải làm: ba khung ấy vừa
-   * đổi từ nền tối sang nền sáng, để thanh menu trong suốt chữ sáng thì
-   * chữ biến mất.
-   *
-   * Mốc là `innerHeight - 64`: ảnh bìa cao đúng một màn hình, còn thanh
-   * menu cao 64px và nằm đè lên ảnh (`-mt-16`).
-   */
-  const [quaAnhBia, setQuaAnhBia] = useState(false);
-  useEffect(() => {
-    if (!trangDonKhach) {
-      setQuaAnhBia(false);
-      return undefined;
-    }
-    const doc = () => setQuaAnhBia(window.scrollY > window.innerHeight - 64);
-    doc();
-    window.addEventListener("scroll", doc, { passive: true });
-    window.addEventListener("resize", doc);
-    return () => {
-      window.removeEventListener("scroll", doc);
-      window.removeEventListener("resize", doc);
-    };
-  }, [trangDonKhach]);
-
   const dangXuat = () => {
     setMenuOpen(false);
     auth.logout();
@@ -244,8 +210,8 @@ export default function App() {
       */}
       <nav
         className={
-          'sticky top-0 z-50 transition-colors duration-300 ' +
-          (trangDonKhach && !quaAnhBia
+          'sticky top-0 z-50 ' +
+          (trangDonKhach
             ? 'lp-nen-toi bg-transparent'
             : 'bg-card/90 backdrop-blur-sm border-b border-gray-100 shadow-sm')
         }
@@ -269,7 +235,7 @@ export default function App() {
               // định là nền ngay sau logo đang sáng hay tối, không phải chế độ
               // của cả web. Trang đón khách để chế độ sáng thì thanh menu vẫn
               // nằm trên ảnh chụp ban đêm.
-              src={cheDo === 'dark' || (trangDonKhach && !quaAnhBia) ? '/logo-dark.png' : '/logo.png'}
+              src={cheDo === 'dark' || trangDonKhach ? '/logo-dark.png' : '/logo.png'}
               alt="LostPets"
               className="w-9 h-9"
             />

@@ -208,12 +208,10 @@
  * có mốc ở 1%, 11.5%, 18.5%… Tailwind không sinh ra được, mà viết thành lớp
  * tuỳ biến trong config thì phải đọc ở hai tệp mới hiểu một hiệu ứng.
  *
- * KHÔNG dùng mask làm mờ mép ảnh. Sáu tấm tranh đã được TÁCH NỀN, chỉ còn
- * con vật trên nền trong suốt, nên không có mép ảnh nào để hoà vào nền cả.
- * Trước đây nền tối nằm sẵn trong tranh và trùng đúng mã màu của khung, nên
- * cũng không cần mask; giờ lại càng không. Thêm mask chỉ làm hụt mất mấy
- * vạch sóng âm ở rìa trái — chúng bắt đầu ở 11.8% bề ngang, mà mép mờ ăn
- * vào tới 7%.
+ * KHÔNG dùng mask làm mờ mép ảnh. Nền ảnh và nền khung CÙNG một mã màu
+ * (#0C1012, khoá `story`, đo từ chính ảnh) nên không có mép nào để hoà; thêm
+ * mask chỉ làm hụt mất mấy vạch sóng âm ở rìa trái — chúng bắt đầu ở 11.8%
+ * bề ngang, mà mép mờ ăn vào tới 7%.
  * ========================================================================== */
 
 .lp-chuyen {
@@ -399,21 +397,22 @@
  *
  * NÊN VẪN LÀ HOÀ HÌNH, nhưng hoà NHANH. Bản đầu hoà 1 giây: suốt một giây
  * đó người xem nhìn thấy đúng hai bức ảnh chồng mờ lên nhau, con mèo có
- * hai cái đuôi. Giờ 0,26 giây — bằng một cái chớp mắt, mắt đọc ra là "nó
+ * hai cái đuôi. Giờ 0,21 giây — bằng một cái chớp mắt, mắt đọc ra là "nó
  * vừa đổi tư thế" chứ không kịp tách ra thành hai lớp.
  *
  * Và thêm MỘT NHỊP LÚN đúng lúc đổi: cả cặp trùng xuống 3px rồi nảy nhẹ
  * về. Chuyển động thật che cú hoà hình — mắt bám theo cái lún, không soi
  * vào chỗ mờ chồng. Lúc rời ra thì ngược lại, nhổm lên 2px.
  *
- * Nhịp 5,2 giây, dài nhất trong ba khung. Chó sủa 2,6 — cộc lốc; mèo kêu
- * 3,4 — một tiếng dài; còn đây là một cử chỉ âu yếm, nhanh là hỏng.
+ * Nhịp 4,2 giây, vẫn dài nhất trong ba khung. Chó sủa 2,6 — cộc lốc; mèo
+ * kêu 3,4 — một tiếng dài; còn đây là một cử chỉ âu yếm. Bản đầu để 5,2
+ * giây thì rề quá, nhìn như tranh đứng yên.
  *
  * Hai khung ảnh trùng khít từng điểm ảnh: ảnh gốc có hai khung cạnh nhau,
  * khung phải lệch sang trái 14px, nên lúc cắt đã bù đúng 14px đó.
  */
 .lp-chuyen-quan {
-  --lp-nhip: 5.2s;
+  --lp-nhip: 4.2s;
 }
 
 /* Cả cặp lún xuống đúng lúc áp vào nhau, nhổm lên lúc rời ra. */
@@ -421,15 +420,15 @@
   animation-name: lp-tho-doi;
 }
 
-/* Khung "rúc vào": hoà vào trong 0,26 giây rồi giữ nguyên gần hai giây. */
+/* Khung "rúc vào": hoà vào trong 0,21 giây rồi giữ nguyên gần một giây rưỡi. */
 .lp-doi-quan {
   opacity: 0;
   animation: lp-quan var(--lp-nhip) ease-in-out infinite;
 }
 
 /*
- * Một vòng 5,2 giây: rời nhau 1,56s → ngả vào 0,26s → áp má 1,82s → rời ra
- * 0,26s → rời nhau 1,30s.
+ * Một vòng 4,2 giây: rời nhau 1,26s → ngả vào 0,21s → áp má 1,47s → rời ra
+ * 0,21s → rời nhau 1,05s.
  *
  * `ease-in-out` chứ không `linear`: điểm giữa là lúc hai tấm chồng mờ rõ
  * nhất, mà ease-in-out đổi giá trị nhanh nhất đúng ở điểm giữa — nên nó
