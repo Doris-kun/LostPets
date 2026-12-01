@@ -124,3 +124,19 @@ describe('localStorage hỏng thì không làm sập web', () => {
     expect(auth.isAdmin()).toBe(false);
   });
 });
+
+describe('chữ cái đầu trên avatar', () => {
+  // eslint-disable-next-line global-require
+  const { chuDau } = require('../src/auth');
+
+  it('lấy chữ đầu của họ và của tên, bỏ tên đệm', () => {
+    expect(chuDau('Phạm Thái Nam')).toBe('PN');
+    expect(chuDau('  tô   quốc  hiếu ')).toBe('TH');
+  });
+
+  it('một chữ thì một ký tự, không có tên thì dấu hỏi', () => {
+    expect(chuDau('Híu')).toBe('H');
+    expect(chuDau('')).toBe('?');
+    expect(chuDau(null)).toBe('?');
+  });
+});

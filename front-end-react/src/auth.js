@@ -88,6 +88,20 @@ const auth = {
   },
 };
 
+/*
+ * Chữ cái đầu của tên, tối đa hai chữ: "Phạm Thái Nam" -> "PN".
+ *
+ * Nằm ở đây chứ không trong App.jsx vì hai chỗ cùng vẽ avatar: nút tài khoản
+ * trên thanh menu và trang hồ sơ. Mỗi chỗ một bản thì sớm muộn hai avatar của
+ * cùng một người ra hai chữ khác nhau.
+ */
+export function chuDau(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
 /**
  * Đọc phiên đăng nhập trong một component, và vẽ lại khi nó đổi.
  *
