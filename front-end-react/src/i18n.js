@@ -36,6 +36,14 @@ const translations = {
     'story.reach.p1': 'Lọc theo loài, khu vực và khoảng thời gian; xem trên bản đồ kèm khoảng cách từ chỗ bạn đứng',
     'story.reach.p2': 'AI đối chiếu ảnh của bạn với những tin ngược loại — tin bị mất soi với tin tìm thấy',
     'story.reach.p3': 'Tin đã đoàn tụ được đánh dấu rõ, tin cũ tự hết hạn nên danh sách luôn sạch',
+    // Khung ke chuyen 3 — nhan lai an toan
+    'story.safe.eyebrow': 'Nhận lại an toàn',
+    'story.safe.title': 'Giây phút gặp lại, và cách giữ cho nó trọn vẹn',
+    'story.safe.desc': 'Lúc có người nhắn “tôi thấy bé rồi” là lúc dễ vội nhất, mà cũng là lúc kẻ xấu hay chen vào. Mỗi tin ở đây có mã xác nhận riêng nên tin vẫn là của bạn dù bạn không tạo tài khoản; gặp lại được rồi thì đánh dấu một cái là xong.',
+    'story.safe.p1': 'Mã xác nhận mười ký tự: chỉ người giữ mã mới sửa, xoá hay đánh dấu được tin — kể cả khi mở từ máy khác',
+    'story.safe.p2': 'Hẹn ở nơi đông người; ai đòi chuyển tiền trước khi cho gặp bé thì báo cáo ngay trong tin, quản trị viên sẽ xem lại',
+    'story.safe.p3': 'Đánh dấu “đã đoàn tụ” là tin mang nhãn đoàn tụ, rồi tự xoá sau 30 ngày kèm cả ảnh — muốn giữ ảnh thì tải về trước',
+    'story.safe.cta': 'Cần người xem giúp? Liên hệ',
     // Slogan lấy đúng của app di động (mobile/src/word.ts) — hai client cùng
     // một câu, không ai tự nghĩ ra câu riêng.
     'brand.slogan': 'Đăng một tin, mở một lối về',
@@ -373,6 +381,14 @@ const translations = {
     'story.reach.p1': 'Filter by species, area and time span; see them on a map with the distance from where you stand',
     'story.reach.p2': 'AI checks your photo against posts of the opposite kind — lost against found',
     'story.reach.p3': 'Reunited posts are marked clearly and old ones expire on their own, so the list stays clean',
+    // Story panel 3 — getting them home safely
+    'story.safe.eyebrow': 'A safe handover',
+    'story.safe.title': 'The moment you meet again, and how to keep it whole',
+    'story.safe.desc': 'The message saying “I have seen your pet” is the one you act on fastest — and the one a scammer will try to send you. Every notice here carries its own claim code, so it stays yours even without an account; once they are back, one tap closes it.',
+    'story.safe.p1': 'A ten-character claim code: only whoever holds it can edit, delete or mark the notice — from any device',
+    'story.safe.p2': 'Meet somewhere public; if anyone asks for money before letting you see your pet, report the notice and an admin will look at it',
+    'story.safe.p3': 'Mark it reunited and the notice carries a reunited badge, then deletes itself after 30 days, photos included — save the photos first if you want them',
+    'story.safe.cta': 'Need a person to look? Get in touch',
     'brand.slogan': 'One post, one way home',
     'nav.found': 'Found Pets',
     'nav.post': 'New Post',

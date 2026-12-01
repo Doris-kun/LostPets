@@ -380,6 +380,54 @@
   }
 }
 
+
+/*
+ * Khung kể chuyện 3 — chó với mèo rúc vào nhau.
+ *
+ * Ở đây KHÔNG bật tắt khung như chó sủa với mèo kêu, mà HOÀ DẦN. Lý do nằm
+ * ở chính hai tấm ảnh: chó sủa thì chỉ cái mõm đổi, còn ở đây cả hai con
+ * đều xê dịch — con mèo ngả hẳn sang phải, con chó nghiêng đầu lại. Bật tắt
+ * một cú như vậy ra "giật hình", hoà dần một giây thì ra "ngả vào nhau".
+ *
+ * Nhịp dài nhất trong ba khung: 5,2 giây. Chó sủa 2,6 — cộc lốc; mèo kêu
+ * 3,4 — một tiếng dài; còn đây là một cử chỉ âu yếm, nhanh là hỏng.
+ *
+ * Hai khung ảnh trùng khít từng điểm ảnh: ảnh gốc có hai khung cạnh nhau,
+ * khung phải lệch sang trái 14px (đo bằng sai số tuyệt đối trên các dải
+ * nền), nên lúc cắt đã bù đúng 14px đó. Vòng tròn nét đứt vì vậy đứng yên
+ * suốt cả vòng hoà hình — nếu không bù, nó sẽ trượt qua trượt lại.
+ */
+.lp-chuyen-quan {
+  --lp-nhip: 5.2s;
+}
+
+/* Cả cặp thở nhẹ, dâng lên đúng lúc hai bé áp vào nhau. */
+.lp-thu-doi {
+  animation-name: lp-tho-doi;
+}
+
+/* Khung "rúc vào": hoà vào rồi hoà ra, không bật tắt. */
+.lp-doi-quan {
+  opacity: 0;
+  animation: lp-quan var(--lp-nhip) ease-in-out infinite;
+}
+
+/*
+ * Một vòng 5,2 giây: rời nhau 0,4s → ngả vào 1,0s → áp má 1,8s → rời ra
+ * 1,0s → rời nhau 1,0s.
+ */
+@keyframes lp-quan {
+  0%, 8% { opacity: 0; }
+  27%, 62% { opacity: 1; }
+  81%, 100% { opacity: 0; }
+}
+
+@keyframes lp-tho-doi {
+  0%, 8%, 100% { transform: translateY(0) scale(1); }
+  30%, 62% { transform: translateY(-4px) scale(1.012); }
+  85% { transform: translateY(0) scale(1); }
+}
+
 @keyframes lp-bong-mo {
   0%, 3% { opacity: 0; }
   4%, 52% { opacity: 1; }

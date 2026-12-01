@@ -478,6 +478,117 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/*
+        KHUNG KỂ CHUYỆN 3 — nhận lại an toàn.
+
+        Quay lại bố cục của khung 1: chữ trái, ảnh phải. Ba khung đi theo
+        phải–trái–phải nên mắt có chỗ bám, mà vẫn không phải đảo thẻ.
+
+        Đây là khúc cuối của mạch ba khung: đăng tin → tin tự đi tìm người
+        → nhận bé về. Nội dung vì thế nói đúng ba thứ của khúc cuối, và cả
+        ba đều là tính năng có thật chứ không phải lời hứa suông: mã xác
+        nhận mười ký tự, nút báo cáo ngay trong tin, và nhãn đoàn tụ kèm
+        hạn tự xoá 30 ngày (đúng câu `detail.resolvedExpiry` đang hiện ở
+        trang chi tiết).
+
+        Lời mời ở đây là một DÒNG CHỮ CÓ GẠCH CHÂN, không phải nút. Khung 1
+        đã có nút cam đặc, khung 2 có nút viền; thêm cái nút thứ ba nữa thì
+        trang thành ba lời mời ngang nhau, mà lời mời thật sự chỉ có một là
+        "Đăng tin ngay". Chỗ này chỉ cần một lối thoát cho người đang gặp
+        rắc rối, nên nó nhẹ hơn hẳn hai cái trên.
+      */}
+      <section className="lp-nen-toi lp-chuyen lp-chuyen-quan overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3l7.5 3v5.6c0 4.4-3.1 7.8-7.5 9-4.4-1.2-7.5-4.6-7.5-9V6L12 3z" />
+                <path d="M8.8 12.2l2.3 2.3 4.1-4.4" />
+              </svg>
+              {t('story.safe.eyebrow')}
+            </p>
+
+            <h2 className="lp-hien-dan mt-4 text-balance break-words text-3xl font-bold leading-snug tracking-tight text-gray-900 [transition-delay:80ms] sm:text-4xl lg:text-[2.75rem]">
+              {t('story.safe.title')}
+            </h2>
+
+            <p className="lp-hien-dan mt-5 max-w-prose break-words text-base leading-relaxed text-gray-600 [transition-delay:160ms] sm:text-lg">
+              {t('story.safe.desc')}
+            </p>
+
+            <ul className="mt-8 grid gap-4">
+              {['p1', 'p2', 'p3'].map((khoa, i) => (
+                <li
+                  key={khoa}
+                  className="lp-hien-dan flex items-start gap-3 text-base leading-relaxed text-gray-700"
+                  style={{ transitionDelay: `${240 + i * 80}ms` }}
+                >
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
+                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12.5l4.2 4.2L19 7" />
+                    </svg>
+                  </span>
+                  {t(`story.safe.${khoa}`)}
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              to="/contact"
+              className="lp-hien-dan mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-action underline decoration-2 underline-offset-8 transition-colors [transition-delay:480ms] hover:text-gray-900 sm:text-base"
+            >
+              {t('story.safe.cta')}
+              <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
+              </svg>
+            </Link>
+          </div>
+
+          {/*
+            Tranh này HOÀ DẦN giữa hai khung chứ không bật tắt như hai khung
+            trên — cả hai con vật đều xê dịch, bật tắt một cú là ra giật
+            hình. Chi tiết nhịp nằm ở khối `.lp-chuyen-quan` trong
+            assets/tailwind.css.
+
+            `aspect-[770/864]` là cỡ ảnh sau hai lần sửa. Ảnh gốc là hai khung
+            cạnh nhau, khung phải lệch sang trái 14px, nên lúc cắt đã bù đúng
+            14px để hai khung chồng khít — đo bằng sai số tuyệt đối trên các
+            dải nền, không phải ướm mắt.
+
+            Rồi nới canvas thêm 48px mỗi bên: đo trên trang thật thì mép phải
+            của ảnh có một dải TỐI HƠN nền bị cắt cụt, thành một bậc 8 nấc
+            chạy dọc cạnh tranh. Phần nới thêm kéo dài điểm ảnh ở mép rồi vuốt
+            dần về đúng màu nền, nên bậc đó không còn. Tranh gốc không bị động
+            tới một điểm ảnh nào, và vì phần nới là màu phẳng nên ảnh còn NHẸ
+            HƠN bản chưa nới.
+
+            `alt=""` cho cả hai, giống hai khung trên: tranh thuần trang trí.
+          */}
+          <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms]">
+            <div className="lp-thu lp-thu-doi lp-dong relative aspect-[770/864]">
+              <img
+                src="/duo-apart.webp"
+                width={770}
+                height={864}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full"
+              />
+              <img
+                src="/duo-nuzzle.webp"
+                width={770}
+                height={864}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="lp-doi-quan lp-dong absolute inset-0 h-full w-full"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
