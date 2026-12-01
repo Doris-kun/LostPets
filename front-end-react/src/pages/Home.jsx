@@ -46,7 +46,7 @@ const khoaNhan = (pet) =>
   pet.resolved ? 'badge.resolved' : pet.type === 'lost' ? 'badge.lost' : 'badge.found';
 
 export default function Home() {
-  const { t, lang } = useI18n();
+  const { t, lang, toast } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Loại tin nằm trong đường dẫn chứ không trong state: người dùng chia sẻ
@@ -310,6 +310,44 @@ export default function Home() {
     });
   };
 
+  /*
+   * "Đăng 3 giờ trước" cho dải đè mép dưới ảnh của thẻ nổi bật.
+   *
+   * thoiGian() trả về chữ HOA đầu câu vì mọi chỗ khác nó đứng một mình. Ghép
+   * thẳng vào sau chữ "Đăng" thì ra "Đăng Vừa xong", nên hạ chữ đầu xuống.
+   * Nhánh trả về ngày tháng bắt đầu bằng chữ số nên không ảnh hưởng.
+   */
+  const thoiGianDang = (date) => {
+    const s = thoiGian(date);
+    return t('card.posted', { time: s.charAt(0).toLowerCase() + s.slice(1) });
+  };
+
+  /*
+   * Chia sẻ một tin ngay từ trang danh sách.
+   *
+   * Dùng URL dựng từ origin chứ không phải window.location.href: đang đứng ở
+   * /pets, lấy href là chia sẻ nguyên trang danh sách kèm bộ lọc của mình chứ
+   * không phải tin con vật đó.
+   *
+   * navigator.share chỉ có trên điện thoại và trên trang HTTPS; không có thì
+   * lui về chép link. Cả hai đều có thể ném lỗi — người dùng bấm huỷ bảng
+   * chia sẻ, hoặc trình duyệt chặn clipboard khi trang chạy http — nên nuốt
+   * lỗi chứ không báo đỏ một việc mà chính người dùng vừa từ chối.
+   */
+  const chiaSe = async (pet) => {
+    const url = `${window.location.origin}/pet/${pet._id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: pet.name || pet.breed, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast(t('detail.linkCopied'));
+      }
+    } catch {
+      /* người dùng bấm huỷ, hoặc trình duyệt không cho dùng clipboard */
+    }
+  };
+
   const locatedCount = useMemo(
     () => mapPets.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng)).length,
     [mapPets],
@@ -322,14 +360,77 @@ export default function Home() {
   const rest = pets.slice(1);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <>
+      {/*
+        Dải nền chạy hết bề ngang, khối lọc đè lên mép dưới của nó.
 
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">{pageTitle}</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {loading ? t('home.loading') : `${total} ${t('home.results')}`}
-        </p>
+        Phải tách thành HAI tầng chứ không nhét vào một khung như trước: dải
+        màu cần tràn hết bề ngang màn hình, mà khung `max-w-6xl` thì chặn lại
+        ở 1152px — nhét vào trong là ra một mảng màu lửng lơ giữa trang, hai
+        bên hở ra nền trang.
+
+        `pb` lớn rồi khung dưới kéo ngược lên bằng `-mt`: đó là cách cho khối
+        lọc nằm vắt qua mép dưới của dải. Chênh lệch giữa hai số chính là
+        phần dải còn nhìn thấy phía trên khối lọc.
+      */}
+      <div className="relative overflow-hidden bg-band">
+        {/*
+          Ảnh minh hoạ, và `bg-band` phía trên vẫn giữ nguyên làm nền lót:
+          lúc ảnh chưa tải về thì dải vẫn ra màu navy chứ không trắng hoác.
+
+          `object-left` chứ không để giữa hay neo phải: con mèo ở giữa ảnh,
+          con chó bên phải, còn nửa trái là dải màu trống dành cho chữ. Màn
+          càng hẹp thì `object-cover` càng cắt mạnh hai bên — neo về trái thì
+          phần giữ lại là chỗ trống đó.
+        */}
+        <img
+          src="/band.jpg"
+          srcSet="/band-small.jpg 768w, /band.jpg 1584w"
+          sizes="100vw"
+          width={1584}
+          height={672}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-left"
+        />
+
+        {/*
+          KHÔNG CÓ LỚP PHỦ NÀO, và cũng không có hình vẽ nào nằm trong ảnh
+          nền ngoài vệt dấu chân.
+
+          Vệt dấu chân vẽ bằng màu TRẮNG mờ chứ không phải màu đen của hình
+          gốc. Đây không phải chuyện thẩm mỹ thuần tuý: chữ trên dải là chữ
+          đậm, nên dấu chân tối làm nền tối đi và ăn mất tương phản, còn dấu
+          chân sáng thì làm nền sáng lên.
+
+          Đo ở 13 cỡ màn từ 320px tới 2560px, mỗi cỡ tính riêng chỗ chữ chạm
+          tới xa nhất theo phép cắt của trình duyệt:
+
+            không có dấu chân   4.98:1
+            dấu chân TRẮNG      4.92:1   đạt
+            dấu chân ĐEN        3.25:1   trượt
+
+          Trước đây chỗ này từng có con mèo và con chó đặt ở hai mép. Bỏ đi
+          theo yêu cầu — và cũng bớt được hai tệp ảnh.
+        */}
+
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
+          <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
+          {/*
+            `/90` chứ không phải `text-gray-500`: chữ xám đó sinh ra để nằm
+            trên nền sáng, đặt lên navy thì chìm.
+          */}
+          <p className="text-sm text-on-band/90 mt-1.5">
+            {loading ? t('home.loading') : `${total} ${t('home.results')}`}
+          </p>
+        </div>
       </div>
+
+      {/*
+        `relative` để khối này chắc chắn vẽ đè lên dải màu. Không có nó thì
+        vẫn đúng theo thứ tự vẽ của CSS, nhưng đây là thứ dễ vỡ khi sau này
+        có ai chèn thêm một lớp định vị vào giữa.
+      */}
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pb-8 -mt-24 sm:-mt-28">
 
       <div className="bg-card rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 mb-10 space-y-3">
         {/*
@@ -550,11 +651,36 @@ export default function Home() {
 
       {view === 'list' && !loading && featured && (
         <div>
-          {/* Thẻ tin nổi bật */}
-          <Link
-            to={`/pet/${featured._id}`}
-            className="group block bg-card rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl transition-all duration-300 mb-5"
-          >
+          {/*
+            Thẻ tin nổi bật.
+
+            Thẻ này KHÁC HẲN thẻ thường chứ không chỉ to hơn: nền kem, viền
+            cam, huy hiệu cam, chip loài/giống/màu, khung khu vực. Trước đây
+            nó chỉ là thẻ thường phóng to, nên tin được chú ý nhất lại không
+            nhìn ra là nó đang được chú ý.
+
+            VÌ SAO KHÔNG CÒN BỌC CẢ THẺ TRONG <Link>
+
+            Thẻ giờ có nút "Chia sẻ" — một <button> nằm trong <a> là HTML
+            không hợp lệ, và bấm vào nút thì trình duyệt chạy luôn cả cái
+            link bọc ngoài. Nên đổi sang cách chuẩn cho thẻ: thẻ ngoài là
+            <article className="relative">, chỉ TIÊU ĐỀ là link thật, và link
+            đó mang `after:absolute after:inset-0` — một lớp trong suốt phủ
+            kín thẻ, nên bấm chỗ nào trong thẻ cũng vào trang chi tiết.
+
+            Hai hệ quả phải nhớ:
+              - Nút "Chia sẻ" phải có `relative z-10` để nổi LÊN TRÊN lớp phủ
+                đó, không thì nó bị lớp phủ nuốt mất cú bấm.
+              - Khối chữ bên phải KHÔNG được đặt `relative`, vì lớp phủ neo
+                vào tổ tiên có định vị gần nhất — thành `relative` thì nó chỉ
+                phủ nửa thẻ.
+
+            Tên dễ đọc của link là tên con vật, không phải "Xem chi tiết".
+            "Xem chi tiết" chỉ là một <span> vẽ cho giống nút: nó nằm dưới lớp
+            phủ nên bấm vẫn đi đúng chỗ, mà không nhân đôi link trong trình
+            đọc màn hình.
+          */}
+          <article className="group relative mb-5 overflow-hidden rounded-2xl border-2 border-action-border bg-accent-soft shadow-md transition-shadow duration-300 hover:shadow-xl">
             <div className="flex flex-col sm:flex-row">
               {/*
                 Không có ảnh thì bỏ hẳn cột ảnh, nhường chỗ cho phần chữ. Một ô
@@ -578,19 +704,35 @@ export default function Home() {
                   <span className={`absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-full shadow-md ${mauNhan(featured)}`}>
                     {t(khoaNhan(featured))}
                   </span>
+                  {/*
+                    Thời gian đăng chuyển lên ĐÈ MÉP DƯỚI ẢNH, không còn nằm
+                    lẫn trong hàng chân thẻ. Chỗ đó trước là khoảng ảnh chết,
+                    mà thời gian lại đúng là thứ người ta liếc đầu tiên: tin
+                    một tiếng trước và tin ba tuần trước đọc khác hẳn nhau.
+
+                    Chữ trắng trên `bg-scrim/70`: tính theo trường hợp xấu
+                    nhất — ảnh TRẮNG TINH ngay dưới dải — vẫn còn 5.63:1.
+                  */}
+                  <span className="absolute bottom-3 left-3 right-3 rounded-xl bg-scrim/70 px-3 py-2 text-xs font-medium text-white">
+                    {thoiGianDang(featured.date)}
+                  </span>
                 </div>
               )}
 
-              <div className={`p-6 sm:p-8 flex flex-col ${featured.image ? 'sm:w-2/5' : 'w-full'}`}>
+              <div className={`p-6 sm:p-7 flex flex-col ${featured.image ? 'sm:w-2/5' : 'w-full'}`}>
                 {/*
                   Căn giữa theo chiều dọc thay vì dồn hết chữ lên trên. Cột chữ
                   luôn thấp hơn cột ảnh, nên chỗ nào cũng dư ra một khoảng. Đặt
                   chữ ở giữa thì khoảng đó chia đều trên dưới và trông như có ý.
                 */}
                 <div className="flex-1 flex flex-col justify-center">
-                  <p className="text-xs font-bold text-accent uppercase tracking-widest mb-3">
-                    {t('home.featured')}
-                  </p>
+                  {/*
+                    Huy hiệu cam đặc — chữ mực đậm trên nền cam được 6.03:1.
+                    KHÔNG dùng chữ trắng ở đây: trắng trên cam chỉ 2.46:1.
+                  */}
+                  <span className="self-start rounded-full bg-action px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-on-action shadow-sm">
+                    {t('home.featured')} • {t('home.featuredTag')}
+                  </span>
                   {/*
                     Mất cột ảnh thì mất luôn chỗ gắn nhãn loại tin, dựng lại ở
                     đây.
@@ -602,56 +744,108 @@ export default function Home() {
                     ngang thẻ.
                   */}
                   {!featured.image && (
-                    <span className={`self-start text-xs font-bold px-3 py-1.5 rounded-full shadow-sm mb-3 ${mauNhan(featured)}`}>
+                    <span className={`self-start text-xs font-bold px-3 py-1.5 rounded-full shadow-sm mt-3 ${mauNhan(featured)}`}>
                       {t(khoaNhan(featured))}
                     </span>
                   )}
-                  <h2 className="text-2xl font-bold text-gray-900 leading-tight mb-1 break-words">
-                    {featured.name || featured.breed}
+                  <h2 className="mt-3 text-3xl leading-tight font-bold text-gray-900 break-words">
+                    <Link
+                      to={`/pet/${featured._id}`}
+                      className="rounded after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {featured.name || featured.breed}
+                    </Link>
                   </h2>
                   {/*
-                    Thêm màu lông: loài, giống, màu là ba thứ người ta dùng để
-                    nhận ra con vật của mình. Thẻ nhỏ không đủ chỗ nên chỉ hiện
-                    loài và giống, còn thẻ này thì đủ.
+                    Loài, giống, màu lông tách thành ba chip thay vì một dòng
+                    nối bằng dấu chấm giữa. Ba thứ này là ba thứ người ta dùng
+                    để nhận ra con vật của mình, mỗi cái đứng riêng một khối
+                    thì mắt bắt được ngay, còn nối thành một dòng thì phải đọc.
+
+                    Chip loài đặc màu `gray-900` — đúng kiểu chip lọc đang
+                    chọn ở trên, nên nhìn là cùng một thứ ngôn ngữ.
                   */}
-                  <p className="text-sm text-gray-500 mb-3 break-words">
-                    {featured.species} · {featured.breed}
-                    {featured.color ? ` · ${featured.color}` : ''}
-                  </p>
-                  <div className="flex items-center gap-1.5 mb-4">
-                    <svg className="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {featured.species && (
+                      <span className="rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-gray-50">
+                        {featured.species}
+                      </span>
+                    )}
+                    {featured.breed && (
+                      <span className="rounded-full border border-gray-200 bg-card px-3 py-1 text-xs font-medium text-gray-700">
+                        {featured.breed}
+                      </span>
+                    )}
+                    {featured.color && (
+                      <span className="rounded-full border border-gray-200 bg-card px-3 py-1 text-xs font-medium text-gray-700">
+                        {featured.color}
+                      </span>
+                    )}
+                  </div>
+                  {/*
+                    Khu vực nằm trong khung riêng, nền `bg-action/20`.
+
+                    Dùng ĐỘ MỜ của chính màu cam chứ không đặt thêm một mã màu
+                    mới: như vậy khung này tự đúng ở cả hai chế độ — chế độ
+                    sáng ra kem đậm (#FAE3C7), chế độ tối ra nâu trầm
+                    (#50371C) — mà không phải khai thêm khoá vào hai bảng màu.
+
+                    /20 chứ không phải /15: Tailwind chỉ sinh ra các mức mờ có
+                    trong thang của nó. Mức lạ thì KHÔNG báo lỗi, chỉ lặng lẽ
+                    không sinh lớp nào, và cái khung mất nền.
+                  */}
+                  <div className="mt-4 flex items-start gap-2 rounded-xl bg-action/20 px-3 py-2.5">
+                    <svg className="mt-0.5 w-4 h-4 shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                    <p className="text-sm text-gray-500 break-words min-w-0">{featured.area}</p>
+                    <p className="min-w-0 break-words text-sm text-gray-900">
+                      <span className="font-semibold">{t('detail.area')}: </span>
+                      {featured.area}
+                    </p>
                   </div>
                   {featured.description && (
-                    <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">
+                    <p className="mt-3 text-sm leading-relaxed text-gray-600 line-clamp-2">
+                      <span className="font-semibold text-gray-900">{t('detail.desc')}: </span>
                       {featured.description}
                     </p>
                   )}
                 </div>
 
-                {/*
-                  Khoảng cách hiện ở đây giống hệt thẻ nhỏ. Trước đây thẻ này
-                  không có, nên tin mới nhất — tin được chú ý nhất — lại là tin
-                  duy nhất không cho biết nó ở gần hay xa.
-                */}
-                <div className="mt-6 pt-5 border-t border-gray-100 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <p className="text-xs text-gray-500 shrink-0">{thoiGian(featured.date)}</p>
-                    {khoangCach(featured) && (
-                      <p className="text-xs text-gray-500 shrink-0">
-                        {t('card.away', { d: khoangCach(featured) })}
-                      </p>
-                    )}
+                <div className="mt-5 pt-4 border-t border-accent-border flex flex-wrap items-center justify-between gap-3">
+                  {/*
+                    Khoảng cách hiện ở đây giống hệt thẻ nhỏ. Trước đây thẻ này
+                    không có, nên tin mới nhất — tin được chú ý nhất — lại là tin
+                    duy nhất không cho biết nó ở gần hay xa.
+                  */}
+                  <p className="min-w-0 text-xs text-gray-500">
+                    {khoangCach(featured) ? t('card.away', { d: khoangCach(featured) }) : ''}
+                  </p>
+                  <div className="shrink-0 flex items-center gap-2">
+                    {/*
+                      Nút này NAVY chứ không cam. Cam trong thẻ đã có viền và
+                      huy hiệu rồi; thêm nút cam nữa thì ba thứ cùng giành một
+                      chỗ. Navy vẫn là màu phụ của web, và "xem chi tiết" là
+                      đi xem chứ không phải một hành động đổi dữ liệu.
+                    */}
+                    <span className="inline-flex items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors group-hover:bg-primary-dark">
+                      {t('home.view')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => chiaSe(featured)}
+                      aria-label={t('detail.share')}
+                      title={t('detail.share')}
+                      className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-400 bg-card text-gray-600 transition-colors hover:border-gray-500 hover:text-gray-900"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                      </svg>
+                    </button>
                   </div>
-                  <span className="text-sm font-semibold text-accent group-hover:text-accent transition-colors shrink-0">
-                    {t('home.view')}
-                  </span>
                 </div>
               </div>
             </div>
-          </Link>
+          </article>
 
           {rest.length > 0 && (
             <div>
@@ -752,6 +946,7 @@ export default function Home() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

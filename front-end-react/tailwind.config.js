@@ -69,8 +69,19 @@ const brand = {
  *                       được, nên chuẩn đòi tối thiểu 3:1. 3.32:1.
  */
 const bangSang = {
-  page: '#FFFFFF', // nền trang
-  card: '#FFFFFF', // nền thẻ, nền menu, nền ô nhập
+  /*
+   * Nền trang KHÔNG còn trắng tinh, và thẻ thì vẫn trắng.
+   *
+   * Trước đây hai màu này giống hệt nhau, nên cái thẻ không phải là thẻ: nó
+   * chỉ là một ô viền mảnh vẽ trên nền cùng màu. Tách ra một nấc thì thẻ mới
+   * thật sự nổi lên khỏi trang, mà không cần thêm bóng đổ hay viền đậm.
+   *
+   * Tông hơi ấm (#F7F7F3 ngả vàng rất nhẹ) chứ không phải xám lạnh: lấy đúng
+   * từ ảnh mẫu người dùng đưa, và nó cũng đứng cạnh màu cam của nút chính
+   * thuận hơn là một nền xám xanh.
+   */
+  page: '#F7F7F3', // nền trang
+  card: '#FFFFFF', // nền thẻ, nền menu, nền ô nhập — nổi lên trên nền trang
 
   'gray-50': '#F7FAFB', // surface — nền phụ
   'gray-100': '#F1F5F7', // borderLight
@@ -122,6 +133,57 @@ const bangSang = {
   'action-dark': '#D4821F', // trỏ vào: đậm hơn, chữ còn 4.96:1
   'action-border': '#A45E0F', // 5.02:1 trên nền trắng
   'on-action': '#16293A',
+
+  /*
+   * Dải nền chạy ngang đầu trang danh sách, khối lọc đè lên mép dưới của nó.
+   *
+   * Giống `action`, cặp này CỐ Ý giống nhau ở cả hai bảng. Không lấy
+   * `primary` được: ở bảng tối `primary` là màu SÁNG (#4EA0CC), mà một dải
+   * xanh nhạt chạy ngang đầu trang ở chế độ tối thì chói mắt — ngược hẳn ý
+   * đồ. Một dải navy thì ở nền sáng lẫn nền tối đều đọc ra là "một mảng màu
+   * có chủ ý".
+   */
+  /*
+   * Màu này LẤY ĐÚNG TỪ ẢNH dải nền, tại chỗ đặt tiêu đề.
+   *
+   * Hai việc nó làm: nền lót lúc ảnh chưa tải về, và lớp phủ ở màn hẹp. Lấy
+   * từ chính ảnh nên lúc ảnh về chỗ đó không nhảy tông.
+   *
+   * Ảnh mới sáng, nên chữ trên dải là chữ ĐẬM chứ không còn là chữ trắng —
+   * 7.81:1. Đây là chỗ dễ quên khi đổi ảnh dải: đổi ảnh sáng tối ngược nhau
+   * mà quên đổi `on-band` là chữ biến mất.
+   */
+  band: '#D5D46A',
+  'on-band': '#16293A', // 7.81:1 trên chỗ đặt chữ của ảnh
+
+  /*
+   * Nền ba khung kể chuyện ở trang đón khách.
+   *
+   * LẤY TỪ ẢNH, nhưng đo trên MÀN HÌNH chứ không đo trong tệp. Ảnh xuất ra
+   * dạng webp KHÔNG có kênh trong suốt, nền tối nằm sẵn trong ảnh — nên nền
+   * của khung phải đúng mã đó, lệch một chút là lộ ra một hình chữ nhật khác
+   * tông quanh chỗ đặt ảnh.
+   *
+   * ĐO HAI LẦN, RA HAI SỐ KHÁC NHAU, và đó là chỗ suýt sai:
+   *
+   *   ffmpeg đọc thẳng trong tệp   #0C1012
+   *   Chrome vẽ ra màn hình        #0D1212
+   *
+   * Lệch một nấc đỏ, hai nấc lục — do đường giải mã webp của mỗi bên một
+   * khác. Nhỏ tới mức không đáng kể với mọi phép đo tương phản, nhưng trên
+   * một mảng tối phẳng và rộng thì mắt bắt được ngay thành một cái khung.
+   *
+   * Lấy số của TRÌNH DUYỆT, vì thứ người dùng nhìn thấy là thứ trình duyệt
+   * vẽ. Đổi ảnh khác thì phải đo lại kiểu này: chụp màn hình trang thật rồi
+   * lấy mã màu ngay trong ảnh, đừng lấy mã trong tệp.
+   *
+   * Giống `band`, cặp này CỐ Ý giống nhau ở cả hai chế độ: màu nền do tranh
+   * quyết định, mà tranh thì không đổi theo chế độ sáng tối. Hệ quả là ba
+   * khung đó luôn tối — và phải thế, vì thanh menu trên trang đón khách là
+   * chữ sáng trên nền trong suốt, gặp khung sáng là chữ biến mất.
+   */
+  story: '#0D1212',
+
 
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
   // Giống nhau ở cả hai chế độ, vì nền hai nhãn đó không đổi theo chế độ.
@@ -219,8 +281,16 @@ const bangSang = {
  * vẫn là "chữ chính" ở cả hai chế độ, không phải sửa một lượt dùng nào.
  */
 const bangToi = {
-  page: '#0E1A23', // background
-  card: '#16242F', // surface
+  /*
+   * Nền tối sâu hơn và ngả xanh lam, lấy từ ảnh mẫu.
+   *
+   * `card` đổi theo luôn, và đó là bắt buộc chứ không phải làm thêm: nền cũ
+   * (#0E1A23) ngả lục, nền mới ngả lam. Giữ nguyên thẻ màu cũ thì thẻ xanh
+   * lục nằm trên trang xanh lam — hai tông lệch nhau đứng sát nhau, nhìn ra
+   * ngay như một chỗ quên sửa.
+   */
+  page: '#09111C', // background
+  card: '#14202C', // surface
   'gray-50': '#1C303D', // surfaceTint — lớp nổi nhất
   'gray-100': '#1B2B36', // borderLight
   'gray-200': '#243845', // border
@@ -267,6 +337,11 @@ const bangToi = {
   'action-dark': '#F2A44A', // trỏ vào: 7.21:1
   'action-border': '#A45E0F', // 3.52:1 trên nền trang, 3.15:1 trên nền thẻ
   'on-action': '#16293A',
+
+  // Giống hệt bảng sáng, xem lý do ở bảng sáng.
+  band: '#D5D46A',
+  'on-band': '#16293A',
+  story: '#0D1212',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
@@ -372,6 +447,34 @@ export default {
   darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
+      /*
+       * Hai font cho cả web.
+       *
+       * `sans` bị GHI ĐÈ chứ không thêm tên mới: Tailwind đặt
+       * `font-family: theme(fontFamily.sans)` lên thẻ <html>, nên ghi đè ở
+       * đây là mọi chữ chưa khai gì đều đổi theo — không phải đi gắn một lớp
+       * vào từng trang, và trang viết sau cũng tự đúng.
+       *
+       * `display` thì khai thêm, và được gắn vào h1/h2 bằng một luật nền
+       * trong assets/tailwind.css.
+       *
+       * Chuỗi dự phòng không phải cho đẹp: `display=swap` nghĩa là lượt vẽ
+       * ĐẦU TIÊN luôn dùng font dự phòng, nên nó là thứ người dùng thật sự
+       * nhìn thấy trong vài trăm mili giây đầu. Georgia có sẵn trên Windows
+       * và macOS, và cũng là serif, nên lúc font về chữ không nhảy kiểu.
+       */
+      fontFamily: {
+        display: ['Fraunces', 'Georgia', 'Times New Roman', 'serif'],
+        sans: [
+          '"Plus Jakarta Sans"',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
+      },
+
       colors: {
         brand,
 
@@ -404,6 +507,11 @@ export default {
           border: M['action-border'],
         },
         'on-action': M['on-action'],
+
+        band: M.band,
+        'on-band': M['on-band'],
+
+        story: M.story,
 
         'on-brand': M['on-brand'],
 

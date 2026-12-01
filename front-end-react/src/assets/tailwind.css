@@ -4,6 +4,22 @@
 
 @layer base {
   /*
+   * Tiêu đề dùng font serif, mọi chữ còn lại dùng font sans.
+   *
+   * Viết thành một luật nền chứ không gắn lớp `font-display` vào từng thẻ:
+   * web có 15 thẻ h1 và 6 thẻ h2 nằm rải khắp các trang. Gắn tay là 21 chỗ
+   * phải nhớ, mà trang viết sau thì không ai nhắc — một luật ở đây thì thẻ
+   * nào sinh ra sau cũng tự đúng.
+   *
+   * Chỉ h1 và h2. h3 trở xuống trong web này là nhãn nhỏ, không phải tiêu
+   * đề — serif cỡ nhỏ đọc mệt hơn mà cũng chẳng oai hơn.
+   */
+  h1,
+  h2 {
+    font-family: theme('fontFamily.display');
+  }
+
+  /*
    * Nền của <body>, không chỉ của #app.
    *
    * #app có `bg-page` rồi, nhưng nó chỉ cao bằng nội dung. Chỗ trình duyệt vẽ
@@ -177,4 +193,243 @@
 .lp-cao-man-hinh {
   min-height: 100vh;
   min-height: 100svh;
+}
+
+/* ==========================================================================
+ * Khung kể chuyện ở trang đón khách — chú chó sủa
+ *
+ * Hai khung ảnh chồng khít lên nhau, khung "mõm mở" bật tắt theo nhịp để ra
+ * một vòng sủa. Đo hai tấm ảnh trước khi dựng: chúng lệch nhau 13% số điểm
+ * ảnh, và lệch đúng chỗ cần lệch — phần đầu và sóng âm (y 153–384 lệch 40%)
+ * còn thân, đuôi, bốn chân gần như y hệt (y 460 trở xuống lệch dưới 1%). Nhờ
+ * vậy đổi khung ra "đang sủa" chứ không ra "giật hình".
+ *
+ * Viết bằng CSS thường chứ không bằng lớp Tailwind: mấy khung hình dưới đây
+ * có mốc ở 1%, 11.5%, 18.5%… Tailwind không sinh ra được, mà viết thành lớp
+ * tuỳ biến trong config thì phải đọc ở hai tệp mới hiểu một hiệu ứng.
+ *
+ * KHÔNG dùng mask làm mờ mép ảnh. Nền ảnh và nền khung CÙNG một mã màu
+ * (#0C1012, khoá `story`, đo từ chính ảnh) nên không có mép nào để hoà; thêm
+ * mask chỉ làm hụt mất mấy vạch sóng âm ở rìa trái — chúng bắt đầu ở 11.8%
+ * bề ngang, mà mép mờ ăn vào tới 7%.
+ * ========================================================================== */
+
+.lp-chuyen {
+  /* Một vòng sủa: hai tiếng rồi nghỉ. Đổi số này là đổi nhịp của cả khung. */
+  --lp-nhip: 2.6s;
+}
+
+/*
+ * Con vật: nhún nhẹ theo nhịp. Dùng chung cho cả chó lẫn mèo, nên tên là
+ * `lp-thu` chứ không phải `lp-cho` như lúc mới chỉ có một khung.
+ */
+.lp-thu {
+  /* Nhún quanh chỗ bốn chân chạm đất, không phải quanh tâm ảnh. */
+  transform-origin: 50% 90%;
+  animation: lp-nhun var(--lp-nhip) ease-in-out infinite;
+}
+
+/* Mèo nhún theo nhịp của nó: dâng lên lúc há mõm rồi hạ dần suốt tiếng kêu. */
+.lp-thu-meo {
+  animation-name: lp-nhun-meo;
+}
+
+.lp-cho-sua {
+  opacity: 0;
+  animation: lp-sua var(--lp-nhip) linear infinite;
+}
+
+/*
+ * Khung "mõm mở" của mèo.
+ *
+ * Nhịp khác hẳn chó, và đó là chủ ý chứ không phải cho khác: chó sủa HAI
+ * tiếng cộc lốc rồi nghỉ, mèo kêu MỘT tiếng dài. Cùng một nhịp cho cả hai
+ * thì con mèo nhìn như đang sủa.
+ */
+.lp-meo-keu {
+  opacity: 0;
+  animation: lp-meo var(--lp-nhip) linear infinite;
+}
+
+/* Vòng kêu của mèo dài hơn vòng sủa của chó: 3,4 giây thay vì 2,6. */
+.lp-chuyen-cham {
+  --lp-nhip: 3.4s;
+}
+
+.lp-bong {
+  opacity: 0;
+  /* Phình ra từ góc dưới phải, tức từ phía cái mõm. */
+  transform-origin: 100% 100%;
+  animation: lp-bong var(--lp-nhip) ease-out infinite;
+}
+
+/* Tiếng 1: 0,03–0,30s. Tiếng 2: 0,51–0,79s. Còn lại là nghỉ. */
+@keyframes lp-sua {
+  0% { opacity: 0; }
+  1%, 11.5% { opacity: 1; }
+  12.5%, 18.5% { opacity: 0; }
+  19.5%, 30.5% { opacity: 1; }
+  31.5%, 100% { opacity: 0; }
+}
+
+/* Mèo: một tiếng "meo" dài 0,68 giây rồi nghỉ gần ba giây. */
+@keyframes lp-meo {
+  0% { opacity: 0; }
+  1%, 21% { opacity: 1; }
+  22%, 100% { opacity: 0; }
+}
+
+@keyframes lp-nhun-meo {
+  0%, 24%, 100% { transform: translateY(0) scale(1); }
+  6% { transform: translateY(-6px) scale(1.012); }
+  18% { transform: translateY(-3px) scale(1.006); }
+}
+
+@keyframes lp-nhun {
+  0%, 12.5%, 31.5%, 100% { transform: translateY(0) scale(1); }
+  3% { transform: translateY(-5px) scale(1.012); }
+  22% { transform: translateY(-6px) scale(1.015); }
+}
+
+@keyframes lp-bong {
+  0% { opacity: 0; transform: scale(0.4); }
+  4% { opacity: 1; transform: scale(1.08); }
+  9% { transform: scale(1); }
+  20% { transform: scale(1.12); }
+  26% { transform: scale(1); }
+  52% { opacity: 1; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(0.9); }
+}
+
+/*
+ * Chỉ chạy khi khung đang trên màn hình.
+ *
+ * Không phải chuyện tiết kiệm pin suông: một vòng lặp vô hạn nằm ngoài tầm
+ * nhìn vẫn bắt trình duyệt vẽ lại đều đặn, và trang này còn ba khung như vậy.
+ * Lớp `lp-chay` do IntersectionObserver trong Landing.jsx gắn vào.
+ */
+.lp-chuyen .lp-dong {
+  animation-play-state: paused;
+}
+.lp-chuyen.lp-chay .lp-dong {
+  animation-play-state: running;
+}
+
+/* Hiện dần khi cuộn tới. Độ trễ của từng dòng đặt ngay trong JSX. */
+.lp-hien-dan {
+  opacity: 0;
+  transform: translateY(24px);
+  /*
+   * Viet TACH TUNG thuoc tinh chu khong dung loi viet gop `transition`.
+   *
+   * Loi viet gop dat lai CA `transition-delay` ve 0s. Khoi CSS nay nam sau
+   * phan utilities cua Tailwind, lai cung muc do uu tien, nen no se xoa sach
+   * may lop `[transition-delay:...]` dung de cac dong hien ra so le nhau —
+   * xoa lang le, khong bao gi, chi la hieu ung bong dung dong loat.
+   */
+  transition-property: opacity, transform;
+  transition-duration: 0.7s;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lp-chuyen.lp-hien .lp-hien-dan {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * Người dùng đã tắt hiệu ứng trong hệ điều hành.
+ *
+ * BỎ PHẦN DI CHUYỂN, GIỮ PHẦN ĐỔI KHUNG. Đây là chỗ dễ làm quá tay, và lần
+ * đầu viết khối này tôi đã làm quá tay thật: tắt sạch mọi animation thì còn
+ * lại một con chó ngồi im kèm bóng thoại "Gâu gâu!" treo vĩnh viễn — vừa mất
+ * đúng thứ mà cả khung sinh ra để làm, vừa vô lý vì mõm đang ngậm.
+ *
+ * Thứ mà `prefers-reduced-motion` sinh ra để chặn là CHUYỂN ĐỘNG lớn: vật
+ * trượt ngang màn hình, phóng to thu nhỏ, trôi theo cuộn chuột — mấy thứ gây
+ * chóng mặt cho người nhạy cảm với tiền đình. Đổi độ mờ giữa hai khung ảnh
+ * nằm yên một chỗ thì không thuộc nhóm đó.
+ *
+ * Nên ở chế độ này:
+ *   bỏ   nhún người, bóng thoại phình to, các dòng chữ trượt lên khi cuộn tới
+ *   giữ  mõm mở / mõm ngậm, và bóng thoại hiện rồi tắt — chỉ đổi độ mờ
+ *
+ * Lưu ý máy Windows: công tắc "Hiệu ứng hoạt ảnh" trong phần Trợ năng chính
+ * là thứ Chrome đọc ra thành `prefers-reduced-motion: reduce`. Tắt nó đi là
+ * cả hệ máy rơi vào nhánh này, nên nhánh này phải tự nó đã tử tế.
+ */
+@media (prefers-reduced-motion: reduce) {
+  /* Nhún người: bỏ hẳn, đây đúng là chuyển động. */
+  .lp-chuyen .lp-thu {
+    animation: none;
+    transform: none;
+  }
+
+  /* Các dòng chữ: hiện sẵn ở vị trí cuối, không trượt. */
+  .lp-chuyen .lp-hien-dan {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /*
+   * Bóng thoại: đổi sang bộ khung hình CHỈ ĐỘNG TỚI ĐỘ MỜ. Bộ thường có
+   * `scale()` phình ra thu vào, đúng loại phải bỏ ở đây.
+   */
+  .lp-chuyen .lp-bong {
+    animation-name: lp-bong-mo;
+  }
+}
+
+
+/*
+ * Khung kể chuyện 3 — chó với mèo rúc vào nhau.
+ *
+ * Ở đây KHÔNG bật tắt khung như chó sủa với mèo kêu, mà HOÀ DẦN. Lý do nằm
+ * ở chính hai tấm ảnh: chó sủa thì chỉ cái mõm đổi, còn ở đây cả hai con
+ * đều xê dịch — con mèo ngả hẳn sang phải, con chó nghiêng đầu lại. Bật tắt
+ * một cú như vậy ra "giật hình", hoà dần một giây thì ra "ngả vào nhau".
+ *
+ * Nhịp dài nhất trong ba khung: 5,2 giây. Chó sủa 2,6 — cộc lốc; mèo kêu
+ * 3,4 — một tiếng dài; còn đây là một cử chỉ âu yếm, nhanh là hỏng.
+ *
+ * Hai khung ảnh trùng khít từng điểm ảnh: ảnh gốc có hai khung cạnh nhau,
+ * khung phải lệch sang trái 14px (đo bằng sai số tuyệt đối trên các dải
+ * nền), nên lúc cắt đã bù đúng 14px đó. Vòng tròn nét đứt vì vậy đứng yên
+ * suốt cả vòng hoà hình — nếu không bù, nó sẽ trượt qua trượt lại.
+ */
+.lp-chuyen-quan {
+  --lp-nhip: 5.2s;
+}
+
+/* Cả cặp thở nhẹ, dâng lên đúng lúc hai bé áp vào nhau. */
+.lp-thu-doi {
+  animation-name: lp-tho-doi;
+}
+
+/* Khung "rúc vào": hoà vào rồi hoà ra, không bật tắt. */
+.lp-doi-quan {
+  opacity: 0;
+  animation: lp-quan var(--lp-nhip) ease-in-out infinite;
+}
+
+/*
+ * Một vòng 5,2 giây: rời nhau 0,4s → ngả vào 1,0s → áp má 1,8s → rời ra
+ * 1,0s → rời nhau 1,0s.
+ */
+@keyframes lp-quan {
+  0%, 8% { opacity: 0; }
+  27%, 62% { opacity: 1; }
+  81%, 100% { opacity: 0; }
+}
+
+@keyframes lp-tho-doi {
+  0%, 8%, 100% { transform: translateY(0) scale(1); }
+  30%, 62% { transform: translateY(-4px) scale(1.012); }
+  85% { transform: translateY(0) scale(1); }
+}
+
+@keyframes lp-bong-mo {
+  0%, 3% { opacity: 0; }
+  4%, 52% { opacity: 1; }
+  60%, 100% { opacity: 0; }
 }

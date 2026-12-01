@@ -73,27 +73,43 @@ export default function NewPet() {
 
   const doiO = (key, value) => setForm((cu) => ({ ...cu, [key]: value }));
 
+  /*
+   * Ô "Khu vực" đã bị NGƯỜI DÙNG gõ tay hay chưa.
+   *
+   * Luật: chữ do bản đồ điền thì được đè, chữ người dùng gõ thì KHÔNG. Người
+   * gõ tay luôn đúng hơn máy — họ biết "hẻm 54 Nguyễn Văn Nghi" còn máy chỉ
+   * biết "Gò Vấp".
+   *
+   * Luật CŨ là "chỉ điền khi ô đang trống", và nó hỏng ngay từ lần chọn vị
+   * trí THỨ HAI: ô đã có chữ do chính bản đồ vừa điền, nên kéo ghim sang
+   * quận khác mà tên khu vực vẫn đứng nguyên chỗ cũ. Trang Sửa tin còn nặng
+   * hơn — ô đó LUÔN có chữ ngay khi mở màn vì nạp từ máy chủ, nên nhánh tự
+   * điền ở đó chưa chạy được một lần nào.
+   *
+   * Dùng ref chứ không phải state: không có gì phải vẽ lại khi cờ này đổi.
+   */
+  const khuVucGoTay = useRef(false);
+
+  /*
+   * Đánh số từng lượt chọn vị trí, chỉ nhận lượt MỚI NHẤT.
+   *
+   * areaFromCoords đi mạng. Bấm hai chỗ liên tiếp thì hai lượt chạy song
+   * song, và lượt ĐẦU hoàn toàn có thể về SAU — lúc đó nó ghi đè tên khu vực
+   * của chỗ vừa chọn bằng tên của chỗ đã bỏ.
+   */
+  const luotKhuVuc = useRef(0);
+
   const chonDiem = async ({ lat, lng }) => {
     setForm((cu) => ({ ...cu, lat, lng }));
     if (lat === null || lng === null) return;
+    if (khuVucGoTay.current) return;
 
-    /*
-     * Tự điền ô "khu vực" từ toạ độ, nhưng CHỈ KHI ô đó đang trống.
-     *
-     * Người dùng gõ tay thì luôn đúng hơn máy: họ biết "hẻm 54 Nguyễn Văn
-     * Nghi" còn máy chỉ biết "Gò Vấp".
-     *
-     * BIẾT TRƯỚC MỘT CHỖ CÒN THIẾU, chép y bản Vue để PR này là một bản
-     * chuyển thuần: luật "chỉ điền khi ô trống" làm lần chọn vị trí THỨ HAI
-     * trở đi không bao giờ điền lại, nên kéo ghim sang chỗ khác mà tên khu
-     * vực vẫn đứng nguyên chỗ cũ. App di động đã sửa (chữ do bản đồ điền thì
-     * được đè, chữ người dùng gõ thì không). Sửa cho web trong một PR riêng,
-     * cùng lúc cho cả bản Vue lẫn bản React.
-     */
-    if (form.area.trim()) return;
+    const luot = (luotKhuVuc.current += 1);
     const area = await areaFromCoords(lat, lng);
+    if (luot !== luotKhuVuc.current) return;
     // Đợi tên một lát mới về; trong lúc đó người dùng có thể đã tự gõ rồi.
-    setForm((cu) => (area && !cu.area.trim() ? { ...cu, area } : cu));
+    if (khuVucGoTay.current || !area) return;
+    setForm((cu) => ({ ...cu, area }));
   };
 
   const phanTichAnh = async (file) => {
@@ -306,7 +322,7 @@ export default function NewPet() {
             <input
               id="area" name="area" type="text" required
               value={form.area}
-              onChange={(e) => doiO('area', e.target.value)}
+              onChange={(e) => { khuVucGoTay.current = true; doiO('area', e.target.value); }}
               placeholder={t('form.areaPh')}
               className={O_NHAP}
             />

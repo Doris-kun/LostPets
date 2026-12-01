@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
+import auth from '../auth';
 import PetMap from '../components/PetMap.jsx';
 import PetPhoto from '../components/PetPhoto.jsx';
 import ReportDialog from '../components/ReportDialog.jsx';
@@ -9,6 +10,18 @@ import claim from '../claim';
 import report from '../report';
 import { useI18n } from '../i18n';
 import { showToast } from '../toast';
+
+/*
+ * Chữ trên nút chính của hộp hỏi mã, theo việc đang chờ. Dùng lại đúng nhãn
+ * của nút người dùng vừa bấm, để họ thấy hộp này nối tiếp cú bấm đó chứ
+ * không phải một việc khác.
+ */
+const NHAN_VIEC = {
+  edit: 'detail.edit',
+  delete: 'detail.delete',
+  resolve: 'detail.resolve',
+  unresolve: 'detail.unresolve',
+};
 
 export default function PetDetail() {
   const { id } = useParams();
@@ -29,6 +42,17 @@ export default function PetDetail() {
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef(null);
+
+  /*
+   * Hộp hỏi mã xác nhận.
+   *
+   * `hoiMa` giữ VIỆC đang chờ mã — 'edit' | 'delete' | 'resolve' |
+   * 'unresolve'. Chuỗi rỗng nghĩa là không chờ gì, hộp đóng.
+   */
+  const [hoiMa, setHoiMa] = useState('');
+  const [maNhap, setMaNhap] = useState('');
+  const [maLoi, setMaLoi] = useState('');
+  const [dangKiem, setDangKiem] = useState(false);
 
   const [showReport, setShowReport] = useState(false);
   const [reported, setReported] = useState(false);
@@ -137,6 +161,31 @@ export default function PetDetail() {
     [t],
   );
 
+  /*
+   * Trình duyệt này có quyền sửa/xoá tin hay không. Chép ĐÚNG luật của máy
+   * chủ (assertMayModify) chứ không đoán:
+   *
+   *   1. đang đăng nhập bằng chính tài khoản đã đăng tin, hoặc
+   *   2. giữ mã xác nhận của tin.
+   *
+   * KHÔNG ẩn nút khi thiếu quyền: người đăng tin từ máy khác, hoặc vừa xoá
+   * dữ liệu trình duyệt, vẫn phải sửa được tin của chính mình. Thay vào đó
+   * bấm nút thì hỏi mã trước — xem `moHoiMa`.
+   */
+  const laChuTin = Boolean(
+    pet && pet.owner && auth.user && String(pet.owner) === String(auth.user._id),
+  );
+  const coQuyen = Boolean(claimCode) || laChuTin;
+
+  const moHoiMa = (viec) => {
+    setMaNhap('');
+    setMaLoi('');
+    setHoiMa(viec);
+  };
+
+  // Có quyền sẵn thì làm luôn, chưa có thì hỏi mã rồi mới làm.
+  const canMa = (viec, lam) => (coQuyen ? lam() : moHoiMa(viec));
+
   const deletePet = async () => {
     if (!window.confirm(t('detail.confirm'))) return;
     setDeleting(true);
@@ -162,6 +211,66 @@ export default function PetDetail() {
       showToast(claimMessage(err), 'error');
     } finally {
       setResolving(false);
+    }
+  };
+
+  /*
+   * Gửi mã người dùng vừa gõ.
+   *
+   * Máy chủ không có đường riêng nào để hỏi "mã này đúng chưa", nên mỗi việc
+   * tự kiểm bằng chính lượt gọi của nó: xoá thì gọi xoá, đoàn tụ thì gọi
+   * cập nhật. Sai mã là 403, không có gì xảy ra cả.
+   *
+   * Riêng "Chỉnh sửa" không có gì để gọi — nó chỉ chuyển trang — nên kiểm
+   * bằng MỘT LƯỢT PUT RỖNG. Máy chủ lọc trắng từng trường được sửa, thân
+   * rỗng thì không còn trường nào, nên lượt đó đi qua đúng cửa kiểm quyền
+   * rồi trả về mà không đổi gì. Tin cũng không có mốc thời gian tự động nào
+   * nên không để lại dấu vết.
+   */
+  const guiMa = async (e) => {
+    if (e) e.preventDefault();
+    const ma = maNhap.trim().toUpperCase();
+    if (!ma || dangKiem) return;
+
+    setDangKiem(true);
+    setMaLoi('');
+    try {
+      if (hoiMa === 'delete') {
+        await api.deletePet(pet._id, ma);
+        showToast(t('delete.success'));
+        navigate('/pets');
+        return;
+      }
+
+      if (hoiMa === 'edit') {
+        await api.updatePet(pet._id, {}, ma);
+      } else {
+        const resolved = hoiMa === 'resolve';
+        const { data } = await api.updatePet(pet._id, { resolved }, ma);
+        setPet(data);
+        showToast(t(resolved ? 'detail.resolvedBanner' : 'detail.unresolved'));
+      }
+
+      /*
+       * Chỉ lưu mã SAU KHI máy chủ đã nhận. Lưu trước thì một mã sai nằm lại
+       * trong máy, và từ đó mọi lượt sửa đều lặng lẽ gửi kèm mã sai đó.
+       */
+      claim.save(pet._id, ma);
+      setClaimCode(ma);
+      setHoiMa('');
+      if (hoiMa === 'edit') navigate(`/pet/${pet._id}/edit`);
+    } catch (err) {
+      const status = err.response && err.response.status;
+      const loi = err.response && err.response.data && err.response.data.message;
+      /*
+       * Lấy câu của máy chủ chứ không tự viết một câu chung: "Sai mã xác
+       * nhận" khác hẳn "Tin này không có mã xác nhận nên không sửa được".
+       * Câu thứ hai nói cho người dùng biết GÕ TIẾP CŨNG VÔ ÍCH — tin đăng
+       * từ trước khi có cơ chế mã thì không mã nào mở được.
+       */
+      setMaLoi((status === 403 && loi) || t('claim.wrong'));
+    } finally {
+      setDangKiem(false);
     }
   };
 
@@ -243,7 +352,7 @@ export default function PetDetail() {
                 */}
                 <button
                   type="button"
-                  onClick={() => datTrangThai(false)}
+                  onClick={() => canMa('unresolve', () => datTrangThai(false))}
                   disabled={resolving}
                   className="text-xs font-semibold text-primary underline underline-offset-2 hover:text-primary-dark disabled:opacity-50 flex-shrink-0"
                 >
@@ -348,7 +457,7 @@ export default function PetDetail() {
               {!pet.resolved && (
                 <button
                   type="button"
-                  onClick={() => datTrangThai(true)}
+                  onClick={() => canMa('resolve', () => datTrangThai(true))}
                   disabled={resolving}
                   className="flex items-center gap-1.5 border-2 border-primary-border text-primary px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary-soft disabled:opacity-50 transition-all"
                 >
@@ -361,15 +470,30 @@ export default function PetDetail() {
 
               <div className="flex-1" />
 
-              <Link
-                to={`/pet/${pet._id}/edit`}
-                className="border-2 border-gray-400 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition-all"
-              >
-                {t('detail.edit')}
-              </Link>
+              {/*
+                Có quyền sẵn thì đây là một LINK thật — chuột phải mở tab mới,
+                bàn phím thấy nó là đường dẫn. Chưa có quyền thì phải là nút,
+                vì bấm vào không đi đâu cả mà mở hộp hỏi mã.
+              */}
+              {coQuyen ? (
+                <Link
+                  to={`/pet/${pet._id}/edit`}
+                  className="border-2 border-gray-400 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition-all"
+                >
+                  {t('detail.edit')}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => moHoiMa('edit')}
+                  className="border-2 border-gray-400 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition-all"
+                >
+                  {t('detail.edit')}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={deletePet}
+                onClick={() => canMa('delete', deletePet)}
                 disabled={deleting}
                 className="bg-danger text-on-danger px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-danger-dark disabled:opacity-50 transition-all"
               >
@@ -508,6 +632,73 @@ export default function PetDetail() {
               {t('report.action')}
             </button>
           )}
+        </div>
+      )}
+
+      {hoiMa && pet && (
+        <div className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center">
+          {/*
+            Lớp phủ mờ, chạm vào là đóng. Là thẻ div chứ không phải nút nên
+            trình đọc màn hình bỏ qua — giống hộp báo cáo, người dùng bàn
+            phím đã có nút Huỷ ngay trong hộp.
+          */}
+          <div
+            className="absolute inset-0 bg-scrim/50 backdrop-blur-sm"
+            onClick={() => !dangKiem && setHoiMa('')}
+            aria-hidden="true"
+          />
+
+          <form
+            onSubmit={guiMa}
+            className="relative bg-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-xl p-6"
+          >
+            <h3 className="font-bold text-lg text-gray-900">{t('claim.askTitle')}</h3>
+            <p className="text-sm text-gray-500 mt-1 mb-4 leading-relaxed">{t('claim.askHint')}</p>
+
+            {/*
+              Mã máy chủ sinh ra là 10 ký tự HEX IN HOA. `uppercase` chỉ đổi
+              cách hiện; chữ thường gõ vào vẫn được đổi sang hoa lúc gửi, và
+              chính máy chủ cũng tự hoa lên lần nữa trước khi so.
+            */}
+            <input
+              id="claimcode"
+              name="claimcode"
+              type="text"
+              autoFocus
+              autoComplete="off"
+              spellCheck="false"
+              maxLength={20}
+              value={maNhap}
+              onChange={(ev) => setMaNhap(ev.target.value)}
+              placeholder={t('claim.askPh')}
+              className="w-full border border-gray-400 rounded-xl px-4 py-2.5 text-base font-mono tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
+            />
+
+            {maLoi && <p className="text-xs text-danger mt-2 leading-relaxed">{maLoi}</p>}
+
+            <div className="flex gap-2 mt-4">
+              <button
+                type="button"
+                onClick={() => setHoiMa('')}
+                disabled={dangKiem}
+                className="flex-1 border border-gray-400 text-gray-600 rounded-xl py-2.5 text-sm font-semibold hover:border-gray-500 disabled:opacity-50 transition-all"
+              >
+                {t('claim.cancel')}
+              </button>
+              <button
+                type="submit"
+                disabled={!maNhap.trim() || dangKiem}
+                className={
+                  'flex-1 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-40 transition-colors ' +
+                  (hoiMa === 'delete'
+                    ? 'bg-danger text-on-danger hover:bg-danger-dark'
+                    : 'bg-action border border-action-border text-on-action hover:bg-action-dark')
+                }
+              >
+                {dangKiem ? t('claim.checking') : t(NHAN_VIEC[hoiMa])}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

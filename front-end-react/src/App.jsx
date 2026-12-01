@@ -203,6 +203,10 @@ export default function App() {
         Riêng nút "Đăng tin" không đổi gì, và đó là chủ ý: nó dùng `action`,
         mà `action` cố tình giống nhau ở cả hai bảng vì cam đã nổi sẵn trên cả
         nền trắng lẫn nền tối.
+
+        Font thì không phải lo ở đây: Be Vietnam Pro là `fontFamily.sans`
+        trong cấu hình, mà Tailwind đặt họ font đó thẳng lên thẻ <html>, nên
+        cả web thừa hưởng.
       */}
       <nav
         className={
@@ -332,12 +336,31 @@ export default function App() {
 
             {/* Tài khoản: gom vào một nút avatar, thanh menu đỡ chật */}
             {!isLoggedIn ? (
-              <Link
-                to="/login"
-                className="px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                {t('auth.loginBtn')}
-              </Link>
+              /*
+               * Hai đường dẫn chứ không một.
+               *
+               * Trước đây chỉ có "Đăng nhập", nên người chưa có tài khoản
+               * phải bấm vào đó rồi mới tìm thấy đường sang trang đăng ký —
+               * một bước thừa đặt đúng chỗ người ta dễ bỏ đi nhất.
+               *
+               * "Đăng ký" để nhạt hơn "Đăng nhập": web này đăng tin KHÔNG
+               * cần tài khoản, nên tài khoản là thứ nên có chứ không phải
+               * cửa bắt buộc. Làm nó nổi bật là nói ngược với chính mình.
+               */
+              <>
+                <Link
+                  to="/login"
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  {t('auth.loginBtn')}
+                </Link>
+                <Link
+                  to="/register"
+                  className="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  {t('auth.registerBtn')}
+                </Link>
+              </>
             ) : (
               <div className="relative ml-1" ref={accountRef}>
                 <button
@@ -486,12 +509,13 @@ export default function App() {
         đường dẫn lẻ loi giữa khoảng trắng trông như lập trình viên quên xoá,
         chứ không ra chủ ý.
 
-        Trang đón khách KHÔNG lấy chân trang này, mà tự đặt hai đường dẫn ấy
-        lên đáy ảnh. Để nguyên thì trang bị dài hơn một màn hình, mà phần lòi
-        ra chỉ là một dải trắng kéo lê dưới tấm ảnh. Hai đường dẫn vẫn có mặt
-        đúng như Meta đòi, chỉ là nằm chỗ khác.
+        Trang đón khách TỪNG không lấy chân trang này mà tự đặt hai đường dẫn
+        ấy lên đáy ảnh bìa, vì hồi đó cả trang chỉ dài đúng một màn hình —
+        thêm chân trang vào thì phần lòi ra chỉ là một dải trắng kéo lê dưới
+        tấm ảnh. Từ khi trang đó có mấy khung kể chuyện bên dưới thì nó cuộn
+        thật, nên chân trang về đúng chỗ của nó và hai đường dẫn đè trên ảnh
+        bìa bỏ đi được.
       */}
-      {!trangDonKhach && (
       <footer className="mt-16 border-t border-gray-100">
         <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-gray-500">© {year} LostPets</p>
@@ -505,7 +529,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-      )}
 
       <Toast />
 
