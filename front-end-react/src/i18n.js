@@ -36,6 +36,7 @@ const translations = {
     'story.reach.p1': 'Lọc theo loài, khu vực và khoảng thời gian; xem trên bản đồ kèm khoảng cách từ chỗ bạn đứng',
     'story.reach.p2': 'AI đối chiếu ảnh của bạn với những tin ngược loại — tin bị mất soi với tin tìm thấy',
     'story.reach.p3': 'Tin đã đoàn tụ được đánh dấu rõ, tin cũ tự hết hạn nên danh sách luôn sạch',
+    'story.reach.meow': 'Meo meo~',
     // Khung ke chuyen 3 — nhan lai an toan
     'story.safe.eyebrow': 'Nhận lại an toàn',
     'story.safe.title': 'Giây phút gặp lại, và cách giữ cho nó trọn vẹn',
@@ -381,6 +382,7 @@ const translations = {
     'story.reach.p1': 'Filter by species, area and time span; see them on a map with the distance from where you stand',
     'story.reach.p2': 'AI checks your photo against posts of the opposite kind — lost against found',
     'story.reach.p3': 'Reunited posts are marked clearly and old ones expire on their own, so the list stays clean',
+    'story.reach.meow': 'Meow~',
     // Story panel 3 — getting them home safely
     'story.safe.eyebrow': 'A safe handover',
     'story.safe.title': 'The moment you meet again, and how to keep it whole',
