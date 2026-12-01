@@ -263,30 +263,6 @@
   animation: lp-bong var(--lp-nhip) ease-out infinite;
 }
 
-/*
- * Bóng thoại của mèo: MỘT nhịp phình, không phải hai.
- *
- * Bộ `lp-bong` thường phình hai lần vì con chó sủa hai tiếng. Con mèo kêu
- * một tiếng dài — 1%–21% của vòng 3,4 giây, tức 0,68 giây — nên bóng phình
- * một lần rồi chỉ nảy nhẹ ở cuối tiếng kêu.
- *
- * Bóng tắt ở 56% vòng, tức khoảng 1,9 giây: lâu hơn tiếng kêu một chút, đủ
- * để đọc hết hai chữ, rồi biến mất hẳn trong quãng mèo ngậm mõm.
- */
-.lp-bong-meo {
-  animation-name: lp-bong-mot;
-}
-
-@keyframes lp-bong-mot {
-  0% { opacity: 0; transform: scale(0.4); }
-  4% { opacity: 1; transform: scale(1.08); }
-  10% { transform: scale(1); }
-  21% { transform: scale(1.04); }
-  28% { transform: scale(1); }
-  45% { opacity: 1; }
-  56%, 100% { opacity: 0; transform: scale(0.9); }
-}
-
 /* Tiếng 1: 0,03–0,30s. Tiếng 2: 0,51–0,79s. Còn lại là nghỉ. */
 @keyframes lp-sua {
   0% { opacity: 0; }

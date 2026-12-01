@@ -444,23 +444,15 @@ export default function Landing() {
           </div>
 
           {/*
-            Bóng thoại "Meo meo~" là một thẻ HTML, giống "Gâu gâu!" ở khung
-            1 — nó chỉ hiện ĐÚNG LÚC con mèo há mõm, chứ không treo sẵn
-            trên đầu con mèo đang ngậm miệng.
+            Bóng thoại "Meo meo~" nằm SẴN TRONG ẢNH, không phải thẻ HTML như
+            khung 1. Cố ý: vòng tròn nét đứt chạy phía sau bóng, xoá bóng đi
+            để thay bằng chữ HTML là thủng một khúc vòng tròn.
 
-            Trước đây nó nằm sẵn trong tranh, và có lý do: vòng tròn nét
-            đứt chạy phía sau bóng, xoá bóng đi là thủng một khúc vòng
-            tròn. Chỗ thủng đó vá được nhờ chính hai tấm tranh — bóng nằm
-            ở hai độ cao khác nhau giữa hai khung, nên chỗ bị che ở tấm
-            này phần lớn lại lộ ra ở tấm kia. Chi tiết trong
-            `xoa-bong-meo.mjs`: 10.637 điểm bị che ở tấm "ngậm mõm",
-            10.684 ở tấm "kêu", mà chỉ 4.403 điểm bị che ở cả hai.
+            Đổi lại, câu đó không dịch sang tiếng Anh được. Chấp nhận — nó là
+            tiếng kêu của con mèo trong tranh, không phải câu chữ của web.
 
-            Đổi lại được thêm một thứ: câu đó giờ dịch sang tiếng Anh được.
-
-            Góc phẳng nằm ở DƯỚI TRÁI, tức chỉ về phía cái mõm — ngược với
-            khung 1, ở đó con chó nằm bên phải bóng nên góc phẳng ở dưới
-            phải.
+            Bóng cũng ĐỔI CHỖ giữa hai khung: khung kêu thì nó nhảy cao hơn.
+            Thành ra nó tự nảy theo tiếng kêu mà không cần thêm hiệu ứng nào.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms] lg:order-first">
             <div className="lp-thu lp-thu-meo lp-dong relative aspect-[781/820]">
@@ -483,13 +475,6 @@ export default function Landing() {
                 className="lp-meo-keu lp-dong absolute inset-0 h-full w-full"
               />
             </div>
-
-            <span
-              className="lp-bong lp-bong-meo lp-dong absolute right-[2%] top-[13%] whitespace-nowrap rounded-[22px_22px_22px_4px] bg-action px-5 py-2.5 text-lg font-extrabold text-on-action shadow-lg sm:text-xl"
-              aria-hidden="true"
-            >
-              {t('story.reach.meow')}
-            </span>
           </div>
         </div>
       </section>
