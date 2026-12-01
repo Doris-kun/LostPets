@@ -159,30 +159,30 @@ const bangSang = {
   /*
    * Nền ba khung kể chuyện ở trang đón khách.
    *
-   * LẤY TỪ ẢNH, nhưng đo trên MÀN HÌNH chứ không đo trong tệp. Ảnh xuất ra
-   * dạng webp KHÔNG có kênh trong suốt, nền tối nằm sẵn trong ảnh — nên nền
-   * của khung phải đúng mã đó, lệch một chút là lộ ra một hình chữ nhật khác
-   * tông quanh chỗ đặt ảnh.
+   * TRƯỚC ĐÂY khoá này là một mã màu tối duy nhất, giống hệt nhau ở cả hai
+   * chế độ, và bị buộc phải thế: ảnh webp lúc đó KHÔNG có kênh trong suốt,
+   * nền tối nằm sẵn trong tranh, nên nền khung lệch một chút là lộ ra một
+   * hình chữ nhật khác tông quanh chỗ đặt ảnh.
    *
-   * ĐO HAI LẦN, RA HAI SỐ KHÁC NHAU, và đó là chỗ suýt sai:
+   * Giờ sáu tấm tranh đã được tách nền, chỉ còn con vật trên nền trong
+   * suốt. Nền khung vì vậy tự do, và nó theo chế độ sáng tối như mọi màu
+   * khác. Một web đi tìm chó mèo mà ba khung giữa trang đều đen kịt thì
+   * nhìn u ám, trong khi phần còn lại của trang là nền sáng.
    *
-   *   ffmpeg đọc thẳng trong tệp   #0C1012
-   *   Chrome vẽ ra màn hình        #0D1212
+   * Chọn tông KEM ẤM chứ không phải trắng hay xám xanh: nó cùng họ với
+   * `accent-soft`, đứng cạnh màu cam của nút chính thuận mắt, và nó nhích
+   * đủ khỏi `page` (#F7F7F3) để ba khung đọc ra là ba dải có chủ ý chứ
+   * không phải trang bị hụt màu.
    *
-   * Lệch một nấc đỏ, hai nấc lục — do đường giải mã webp của mỗi bên một
-   * khác. Nhỏ tới mức không đáng kể với mọi phép đo tương phản, nhưng trên
-   * một mảng tối phẳng và rộng thì mắt bắt được ngay thành một cái khung.
+   * Bản tối nhích SÁNG hơn `page` (#09111C) đúng một nấc nhỏ, vì cùng lý
+   * do ngược lại: ở chế độ tối dải phải nổi lên khỏi nền trang.
    *
-   * Lấy số của TRÌNH DUYỆT, vì thứ người dùng nhìn thấy là thứ trình duyệt
-   * vẽ. Đổi ảnh khác thì phải đo lại kiểu này: chụp màn hình trang thật rồi
-   * lấy mã màu ngay trong ảnh, đừng lấy mã trong tệp.
-   *
-   * Giống `band`, cặp này CỐ Ý giống nhau ở cả hai chế độ: màu nền do tranh
-   * quyết định, mà tranh thì không đổi theo chế độ sáng tối. Hệ quả là ba
-   * khung đó luôn tối — và phải thế, vì thanh menu trên trang đón khách là
-   * chữ sáng trên nền trong suốt, gặp khung sáng là chữ biến mất.
+   * Đổi màu này thì phải xem lại thanh menu trang đón khách: nó trong
+   * suốt và dùng chữ sáng khi còn nằm trên ảnh bìa. App.jsx đổi nó sang
+   * nền đặc ngay khi cuộn qua khỏi ảnh bìa — nếu không, chữ sáng gặp
+   * khung sáng là biến mất.
    */
-  story: '#0D1212',
+  story: '#FBF3E8',
 
 
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
@@ -338,10 +338,13 @@ const bangToi = {
   'action-border': '#A45E0F', // 3.52:1 trên nền trang, 3.15:1 trên nền thẻ
   'on-action': '#16293A',
 
-  // Giống hệt bảng sáng, xem lý do ở bảng sáng.
+  // `band` giống hệt bảng sáng, xem lý do ở bảng sáng.
   band: '#D5D46A',
   'on-band': '#16293A',
-  story: '#0D1212',
+  // `story` thì KHÔNG: từ lúc tranh có kênh trong suốt, nền ba khung kể
+  // chuyện theo chế độ như mọi màu khác. Sáng hơn `page` một nấc nhỏ để
+  // dải nổi lên khỏi nền trang.
+  story: '#101A24',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
