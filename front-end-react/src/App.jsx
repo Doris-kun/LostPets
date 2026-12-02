@@ -557,21 +557,34 @@ export default function App() {
         bìa bỏ đi được.
       */}
       {/*
-        Đường kẻ dùng `gray-200` chứ không `gray-100`. Bậc 100 (#F1F5F7) trên
-        nền trang (#F7F7F3) chênh chưa tới một nấc nên gần như không thấy —
-        chân trang trôi lửng, không ra là một lớp riêng. Bậc 200 (#E3E9ED) là
-        bậc dành riêng cho việc ngăn lớp này với lớp kia.
+        ĐƯỜNG KẺ nằm trong khối container chứ không phải viền của thẻ <footer>,
+        và dùng khoá `divider` chứ không bậc `gray` nào.
+
+        Hai chỗ đã sửa, cả hai đều do người dùng chỉ ra:
+
+          1. Trước đây là `border-gray-100`. Bậc 100 (#F1F5F7) trên nền trang
+             (#F7F7F3) chênh chưa tới một nấc nên gần như không thấy — chân
+             trang trôi lửng, không ra là một lớp riêng. Cả bậc 200 lẫn 300 của
+             thang `gray` cũng không hợp, vì chúng là xám ngả xanh còn nền ba
+             khung kể chuyện là kem ấm. Xem khoá `divider` trong
+             tailwind.config.js.
+
+          2. Viền của thẻ <footer> kéo hết bề ngang màn hình. Đặt đường kẻ vào
+             trong container thì nó thụt vào bằng đúng mép chữ bên dưới.
       */}
-      <footer className="mt-16 border-t border-divider">
-        <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-gray-500">© {year} LostPets</p>
-          <div className="flex items-center gap-5">
-            <Link to="/contact" className="text-xs text-gray-500 hover:text-gray-600 transition-colors">
-              {t('nav.contact')}
-            </Link>
-            <Link to="/privacy" className="text-xs text-gray-500 hover:text-gray-600 transition-colors">
-              {t('nav.privacy')}
-            </Link>
+      <footer className="mt-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="border-t border-divider" aria-hidden="true" />
+          <div className="py-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+            <p className="text-xs text-gray-500">© {year} LostPets</p>
+            <div className="flex items-center gap-5">
+              <Link to="/contact" className="text-xs text-gray-500 hover:text-gray-600 transition-colors">
+                {t('nav.contact')}
+              </Link>
+              <Link to="/privacy" className="text-xs text-gray-500 hover:text-gray-600 transition-colors">
+                {t('nav.privacy')}
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

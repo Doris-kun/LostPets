@@ -400,7 +400,24 @@ export default function Landing() {
         200 (#E3E9ED) là bậc dành riêng cho việc NGĂN LỚP NÀY VỚI LỚP KIA —
         xem chú thích thang `gray` trong tailwind.config.js.
       */}
-      <section className="lp-nen-sang lp-chuyen lp-chuyen-cham overflow-hidden border-t border-divider bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-cham relative overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+        {/*
+          Đường kẻ THỤT VÀO bằng đúng mép khối nội dung, không kéo hết bề
+          ngang: `w-[calc(100%_-_2rem)]` trừ đi đúng phần `px-4` của khung,
+          `max-w-6xl` khớp với khối nội dung bên dưới, rồi căn giữa.
+
+          Đặt TUYỆT ĐỐI ở mép trên chứ không làm `border-t` của khung: viền
+          của khung thì kéo hết bề ngang, mà đặt đường kẻ thành một thẻ
+          thường ở đầu khung thì nó tụt xuống dưới phần đệm `py-20`, thành
+          ra một đường trôi lửng giữa khung chứ không phải ranh giới.
+
+          Nằm ở mép trên nên hai bên nó là phần đệm của hai khung: 80px trên
+          và 80px dưới, cân nhau.
+        */}
+        <span
+          className="pointer-events-none absolute left-1/2 top-0 h-px w-[calc(100%_-_2rem)] max-w-6xl -translate-x-1/2 bg-divider sm:w-[calc(100%_-_3rem)]"
+          aria-hidden="true"
+        />
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
@@ -511,7 +528,24 @@ export default function Landing() {
         "Đăng tin ngay". Chỗ này chỉ cần một lối thoát cho người đang gặp
         rắc rối, nên nó nhẹ hơn hẳn hai cái trên.
       */}
-      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan overflow-hidden border-t border-divider bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan relative overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+        {/*
+          Đường kẻ THỤT VÀO bằng đúng mép khối nội dung, không kéo hết bề
+          ngang: `w-[calc(100%_-_2rem)]` trừ đi đúng phần `px-4` của khung,
+          `max-w-6xl` khớp với khối nội dung bên dưới, rồi căn giữa.
+
+          Đặt TUYỆT ĐỐI ở mép trên chứ không làm `border-t` của khung: viền
+          của khung thì kéo hết bề ngang, mà đặt đường kẻ thành một thẻ
+          thường ở đầu khung thì nó tụt xuống dưới phần đệm `py-20`, thành
+          ra một đường trôi lửng giữa khung chứ không phải ranh giới.
+
+          Nằm ở mép trên nên hai bên nó là phần đệm của hai khung: 80px trên
+          và 80px dưới, cân nhau.
+        */}
+        <span
+          className="pointer-events-none absolute left-1/2 top-0 h-px w-[calc(100%_-_2rem)] max-w-6xl -translate-x-1/2 bg-divider sm:w-[calc(100%_-_3rem)]"
+          aria-hidden="true"
+        />
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
