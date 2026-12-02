@@ -50,6 +50,10 @@ const translations = {
     'nav.post': 'Đăng tin',
     'nav.privacy': 'Chính sách bảo mật',
     'nav.contact': 'Liên hệ',
+    // Tên gọi của nút menu tài khoản. Nút chỉ có chữ đầu của tên người dùng
+    // trong một vòng tròn, không có chữ nào khác, nên nhãn này là tất cả
+    // những gì trình đọc màn hình có để đọc.
+    'nav.account': 'Tài khoản',
     'card.away': 'cách bạn {d}',
     'card.posted': 'Đăng {time}',
     'home.showDistance': 'Hiện khoảng cách',
@@ -403,6 +407,7 @@ const translations = {
     'nav.post': 'New Post',
     'nav.privacy': 'Privacy Policy',
     'nav.contact': 'Contact',
+    'nav.account': 'Account',
     'card.away': '{d} away',
     'card.posted': 'Posted {time}',
     'home.showDistance': 'Show distance',
