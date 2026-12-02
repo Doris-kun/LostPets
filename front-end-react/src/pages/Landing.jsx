@@ -244,26 +244,28 @@ export default function Landing() {
         nào, rồi sao nữa, gặp được thì làm gì — chứ không phải ba lần khen
         cùng một thứ.
 
-        `bg-story` là màu nền LẤY ĐÚNG TỪ ẢNH (#0C1012, đo bốn góc cả hai
-        khung). Ảnh webp không có kênh trong suốt nên nền tối nằm sẵn trong
-        ảnh; nền khung lệch một chút là lộ ra một hình chữ nhật đậm hơn quanh
-        chỗ đặt ảnh.
+        `bg-story` là màu nền LẤY ĐÚNG TỪ ẢNH (#F8EEE2, đo trên màn hình chứ
+        không đo trong tệp). Ảnh webp không có kênh trong suốt nên nền kem
+        nằm sẵn trong tranh; nền khung lệch một chút là lộ ra một hình chữ
+        nhật khác tông quanh chỗ đặt ảnh.
 
-        Vì vậy khung này TỐI Ở CẢ HAI CHẾ ĐỘ, và `lp-nen-toi` ghim bảng màu
-        tối cho cả khối để bên trong vẫn viết `text-gray-900` như mọi trang
-        khác. Đo đủ chín cặp màu trên nền #0C1012, không cặp nào dưới ngưỡng:
-        tiêu đề 16.45:1, mô tả 10.80:1, gạch đầu dòng 13.66:1, nhãn nhỏ
-        7.76:1, dấu tích 5.63:1, bóng thoại 6.03:1.
+        Vì vậy khung này SÁNG Ở CẢ HAI CHẾ ĐỘ, và `lp-nen-sang` ghim bảng màu
+        sáng cho cả khối để bên trong vẫn viết `text-gray-900` như mọi trang
+        khác — kể cả khi web đang ở chế độ tối.
 
+        Một chỗ PHẢI đổi theo: `text-action` thành `text-accent`. Cam gốc
+        #E8912E trên nền kem chỉ được 2,4:1 — nó là màu NỀN của nút, không
+        phải màu chữ. `accent` (#A45E0F) là bậc cam đã chỉnh riêng cho vai
+        làm chữ, 5,45:1 trên nền khung.
         Thứ tự trong mã là CHỮ TRƯỚC ẢNH SAU, và đó cũng là thứ tự đọc trên
         điện thoại. Trên màn rộng lưới hai cột tự đặt chữ bên trái, ảnh bên
         phải — không cần đảo `order`, nên trình đọc màn hình và mắt người
         nhìn thấy cùng một trình tự.
       */}
-      <section className="lp-nen-toi lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <ellipse cx="12" cy="15.5" rx="5" ry="4.2" />
                 <circle cx="5.5" cy="10" r="2.1" />
@@ -295,7 +297,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
-                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
                   </span>
@@ -319,7 +321,7 @@ export default function Landing() {
             Hai khung ảnh chồng khít lên nhau, khung "mõm mở" bật tắt theo
             nhịp — xem khối CSS `.lp-chuyen` trong assets/tailwind.css.
 
-            `aspect-[688/768]` đúng tỉ lệ gốc của ảnh, để chỗ này không co
+            `aspect-[846/948]` đúng tỉ lệ gốc của ảnh, để chỗ này không co
             giãn lúc ảnh chưa về.
 
             `loading="lazy"` cho cả hai: khung này nằm dưới một màn hình đầy,
@@ -332,11 +334,11 @@ export default function Landing() {
             chỉ làm trình đọc màn hình đọc thừa một câu không dẫn tới đâu.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms]">
-            <div className="lp-thu lp-dong relative aspect-[688/768]">
+            <div className="lp-thu lp-dong relative aspect-[846/948]">
               <img
                 src="/pup-closed.webp"
-                width={688}
-                height={768}
+                width={846}
+                height={948}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -344,8 +346,8 @@ export default function Landing() {
               />
               <img
                 src="/pup-bark.webp"
-                width={688}
-                height={768}
+                width={846}
+                height={948}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -387,10 +389,21 @@ export default function Landing() {
         vì hai tiếng cộc lốc. Cùng một nhịp cho cả hai thì con mèo nhìn như
         đang sủa.
       */}
-      <section className="lp-nen-toi lp-chuyen lp-chuyen-cham overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      {/*
+        Gạch ngang ở ĐẦU khung, không phải cuối: ba khung dùng chung một màu
+        nền nên nếu không có gì ngăn, cả ba đọc ra thành một mảng kem dài. Đặt
+        ở đầu thì mỗi đường kẻ là ranh giới giữa khung này với khung trước —
+        khung 1 không cần vì phía trên nó là ảnh bìa tối, ranh giới đã rõ.
+
+        `border-divider` chứ không bậc `gray` nào: cả hai bậc 200 và 300 của
+        như không thấy, đó đúng là lỗi của đường kẻ chân trang trước đây. Bậc
+        200 (#E3E9ED) là bậc dành riêng cho việc NGĂN LỚP NÀY VỚI LỚP KIA —
+        xem chú thích thang `gray` trong tailwind.config.js.
+      */}
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-cham overflow-hidden border-t border-divider bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
                 <path d="M15.5 15.5L21 21" />
@@ -414,7 +427,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
-                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
                   </span>
@@ -455,11 +468,11 @@ export default function Landing() {
             Thành ra nó tự nảy theo tiếng kêu mà không cần thêm hiệu ứng nào.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms] lg:order-first">
-            <div className="lp-thu lp-thu-meo lp-dong relative aspect-[781/820]">
+            <div className="lp-thu lp-thu-meo lp-dong relative aspect-[849/948]">
               <img
                 src="/cat-closed.webp"
-                width={781}
-                height={820}
+                width={849}
+                height={948}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -467,8 +480,8 @@ export default function Landing() {
               />
               <img
                 src="/cat-meow.webp"
-                width={781}
-                height={820}
+                width={849}
+                height={948}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -498,10 +511,10 @@ export default function Landing() {
         "Đăng tin ngay". Chỗ này chỉ cần một lối thoát cho người đang gặp
         rắc rối, nên nó nhẹ hơn hẳn hai cái trên.
       */}
-      <section className="lp-nen-toi lp-chuyen lp-chuyen-quan overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan overflow-hidden border-t border-divider bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-action">
+            <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 3l7.5 3v5.6c0 4.4-3.1 7.8-7.5 9-4.4-1.2-7.5-4.6-7.5-9V6L12 3z" />
                 <path d="M8.8 12.2l2.3 2.3 4.1-4.4" />
@@ -525,7 +538,7 @@ export default function Landing() {
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
-                    <svg className="h-3.5 w-3.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
                   </span>
@@ -536,7 +549,7 @@ export default function Landing() {
 
             <Link
               to="/contact"
-              className="lp-hien-dan mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-action underline decoration-2 underline-offset-8 transition-colors [transition-delay:480ms] hover:text-gray-900 sm:text-base"
+              className="lp-hien-dan mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-accent underline decoration-2 underline-offset-8 transition-colors [transition-delay:480ms] hover:text-gray-900 sm:text-base"
             >
               {t('story.safe.cta')}
               <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -551,26 +564,20 @@ export default function Landing() {
             hình. Chi tiết nhịp nằm ở khối `.lp-chuyen-quan` trong
             assets/tailwind.css.
 
-            `aspect-[770/864]` là cỡ ảnh sau hai lần sửa. Ảnh gốc là hai khung
-            cạnh nhau, khung phải lệch sang trái 14px, nên lúc cắt đã bù đúng
-            14px để hai khung chồng khít — đo bằng sai số tuyệt đối trên các
-            dải nền, không phải ướm mắt.
-
-            Rồi nới canvas thêm 48px mỗi bên: đo trên trang thật thì mép phải
-            của ảnh có một dải TỐI HƠN nền bị cắt cụt, thành một bậc 8 nấc
-            chạy dọc cạnh tranh. Phần nới thêm kéo dài điểm ảnh ở mép rồi vuốt
-            dần về đúng màu nền, nên bậc đó không còn. Tranh gốc không bị động
-            tới một điểm ảnh nào, và vì phần nới là màu phẳng nên ảnh còn NHẸ
-            HƠN bản chưa nới.
+            `aspect-[854/948]` là cỡ ảnh sau khi cắt. Ảnh gốc là hai khung cạnh
+            nhau, khung phải lệch sang trái 14px, nên lúc cắt đã bù đúng 14px để
+            hai khung chồng khít — đo bằng sai số tuyệt đối trên các dải nền,
+            không phải ướm mắt. Đo lại trên chính hai tệp webp sau khi cắt: sai
+            số 0,41 trên 255 mỗi kênh.
 
             `alt=""` cho cả hai, giống hai khung trên: tranh thuần trang trí.
           */}
           <div className="lp-hien-dan relative mx-auto w-full max-w-[420px] [transition-delay:200ms]">
-            <div className="lp-thu lp-thu-doi lp-dong relative aspect-[770/864]">
+            <div className="lp-thu lp-thu-doi lp-dong relative aspect-[854/948]">
               <img
                 src="/duo-apart.webp"
-                width={770}
-                height={864}
+                width={854}
+                height={948}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -578,8 +585,8 @@ export default function Landing() {
               />
               <img
                 src="/duo-nuzzle.webp"
-                width={770}
-                height={864}
+                width={854}
+                height={948}
                 alt=""
                 loading="lazy"
                 decoding="async"

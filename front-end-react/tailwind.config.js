@@ -157,21 +157,37 @@ const bangSang = {
   'on-band': '#16293A', // 7.81:1 trên chỗ đặt chữ của ảnh
 
   /*
+   * ĐƯỜNG KẺ PHÂN CÁCH giữa các lớp lớn: giữa ba khung kể chuyện với nhau,
+   * và giữa nội dung với chân trang.
+   *
+   * Vì sao không dùng thang `gray`: bậc 200 (#E3E9ED) và bậc 300 (#C7D3DB)
+   * đều là xám NGẢ XANH, mà nền của ba khung là kem ẤM (#F9F0E3). Đặt lên
+   * nhau thì bậc 200 chỉ được 1,08:1 — gần như không thấy, đúng cái lỗi
+   * người dùng chỉ ra — còn bậc 300 cũng chỉ 1,35:1.
+   *
+   * Tông ấm thì cùng họ với nền nên đậm lên được mà không chói: #C7B396 đạt
+   * 1,80:1 trên nền kem và 1,90:1 trên nền trang. Nó cũng đúng tông với vòng
+   * tròn nét đứt trong tranh, nên ba khung đọc ra là một bộ.
+   *
+   * Đây là hình TRANG TRÍ, không phải đường bao của thứ bấm được, nên không
+   * phải đạt ngưỡng 3:1 — thứ nó cần là nhìn thấy được, và 1,8:1 trên một
+   * đường kẻ kéo ngang hết bề rộng trang thì thấy rõ.
+   */
+  divider: '#C7B396',
+  /*
    * Nền ba khung kể chuyện ở trang đón khách.
    *
-   * LẤY TỪ ẢNH, nhưng đo trên MÀN HÌNH chứ không đo trong tệp. Ảnh xuất ra
-   * dạng webp KHÔNG có kênh trong suốt, nền tối nằm sẵn trong ảnh — nên nền
-   * của khung phải đúng mã đó, lệch một chút là lộ ra một hình chữ nhật khác
-   * tông quanh chỗ đặt ảnh.
+   * LẤY TỪ ẢNH, nhưng đo trên MÀN HÌNH chứ không đo trong tệp. Ảnh webp
+   * không có kênh trong suốt nên nền nằm sẵn trong tranh — nền của khung
+   * phải đúng mã đó, lệch một chút là lộ ra một hình chữ nhật khác tông
+   * quanh chỗ đặt ảnh.
    *
-   * ĐO HAI LẦN, RA HAI SỐ KHÁC NHAU, và đó là chỗ suýt sai:
+   * Bộ tranh mới vẽ trên nền KEM. Đo ba chặng, ra ba số khác nhau, và đó
+   * là chỗ suýt sai:
    *
-   *   ffmpeg đọc thẳng trong tệp   #0C1012
-   *   Chrome vẽ ra màn hình        #0D1212
-   *
-   * Lệch một nấc đỏ, hai nấc lục — do đường giải mã webp của mỗi bên một
-   * khác. Nhỏ tới mức không đáng kể với mọi phép đo tương phản, nhưng trên
-   * một mảng tối phẳng và rộng thì mắt bắt được ngay thành một cái khung.
+   *   trong tệp gốc người dùng gửi   #F9F0E3
+   *   ffmpeg đọc tệp webp đã nén     #F8EEE2
+   *   Chrome vẽ ra màn hình          #F9F0E3
    *
    * Lấy số của TRÌNH DUYỆT, vì thứ người dùng nhìn thấy là thứ trình duyệt
    * vẽ. Đổi ảnh khác thì phải đo lại kiểu này: chụp màn hình trang thật rồi
@@ -179,10 +195,11 @@ const bangSang = {
    *
    * Giống `band`, cặp này CỐ Ý giống nhau ở cả hai chế độ: màu nền do tranh
    * quyết định, mà tranh thì không đổi theo chế độ sáng tối. Hệ quả là ba
-   * khung đó luôn tối — và phải thế, vì thanh menu trên trang đón khách là
-   * chữ sáng trên nền trong suốt, gặp khung sáng là chữ biến mất.
+   * khung đó luôn SÁNG — kể cả khi web đang ở chế độ tối — nên bên trong
+   * chúng phải ghim vào bảng màu sáng bằng `.lp-nen-sang`, và thanh menu
+   * trang đón khách phải đổi sang nền đặc khi cuộn tới chúng.
    */
-  story: '#0D1212',
+  story: '#F9F0E3',
 
 
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
@@ -216,7 +233,17 @@ const bangSang = {
    * dẫn, con số thống kê. Trùng mã màu với họ `lost` nhưng tách tên, vì đổi
    * màu nhãn "Bị mất" không có nghĩa là đổi màu khung liên hệ.
    */
-  accent: '#A45E0F',
+  /*
+   * Dam hon ban cu #A45E0F dung hai nac, va day la ly do:
+   *
+   * Ba khung ke chuyen o trang don khach gio co nen KEM (#F9F0E3), dam hon
+   * nen trang mot chut. Tren nen do, #A45E0F chi duoc 4,44:1 — thieu so voi
+   * nguong 4,5:1 cho chu thuong. Nhan nho cua ba khung dung dung mau nay.
+   *
+   * #A05C0E dat 4,61:1 tren nen kem, 4,85:1 tren nen trang va 5,21:1 tren
+   * nen the. Mat thuong khong phan biet duoc hai ma, ma ca ba vai deu qua.
+   */
+  accent: '#A05C0E',
   'accent-soft': '#FFF7ED',
   'accent-border': '#FED7AA',
 
@@ -338,10 +365,13 @@ const bangToi = {
   'action-border': '#A45E0F', // 3.52:1 trên nền trang, 3.15:1 trên nền thẻ
   'on-action': '#16293A',
 
+  // Đường kẻ phân cách: ở chế độ tối thì ĐẬM hơn nền chứ không nhạt hơn.
+  // 2,22:1 trên nền trang tối, ngang tầm nhìn thấy với bản sáng.
+  divider: '#3B4F5C',
   // Giống hệt bảng sáng, xem lý do ở bảng sáng.
   band: '#D5D46A',
   'on-band': '#16293A',
-  story: '#0D1212',
+  story: '#F9F0E3',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
@@ -513,6 +543,8 @@ export default {
 
         story: M.story,
 
+        divider: M.divider,
+
         'on-brand': M['on-brand'],
 
         lost: {
@@ -573,7 +605,15 @@ export default {
         Object.entries(bang).map(([ten, hex]) => ['--m-' + ten, kenh(hex)]),
       );
       addBase({
-        ':root': doi(bangSang),
+        /*
+         * `.lp-nen-sang` doi xung voi `.lp-nen-toi` ben duoi: mot mang LUON
+         * SANG, du web dang o che do nao. Ba khung kể chuyện cần nó, vì nền
+         * của chúng do tranh quyết định mà tranh thì vẽ sẵn trên nền kem.
+         *
+         * Khai cùng `:root` chứ không viết thành khối riêng: cùng một bảng
+         * màu thì khai một lần, khỏi có hai nguồn lệch nhau.
+         */
+        ':root, .lp-nen-sang': doi(bangSang),
         /*
          * Hai nơi dùng chung một bảng tối.
          *
