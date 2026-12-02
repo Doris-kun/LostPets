@@ -274,7 +274,7 @@ export default function Landing() {
         phải — không cần đảo `order`, nên trình đọc màn hình và mắt người
         nhìn thấy cùng một trình tự.
       */}
-      <section className="lp-nen-sang lp-chuyen overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen overflow-hidden bg-story px-4 py-14 sm:px-6 sm:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
@@ -407,7 +407,7 @@ export default function Landing() {
         200 (#E3E9ED) là bậc dành riêng cho việc NGĂN LỚP NÀY VỚI LỚP KIA —
         xem chú thích thang `gray` trong tailwind.config.js.
       */}
-      <section className="lp-nen-sang lp-chuyen lp-chuyen-cham relative overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-cham relative overflow-hidden bg-story px-4 py-14 sm:px-6 sm:py-20">
         {/*
           Đường kẻ THỤT VÀO bằng đúng mép khối nội dung, không kéo hết bề
           ngang: `w-[calc(100%_-_2rem)]` trừ đi đúng phần `px-4` của khung,
@@ -415,11 +415,11 @@ export default function Landing() {
 
           Đặt TUYỆT ĐỐI ở mép trên chứ không làm `border-t` của khung: viền
           của khung thì kéo hết bề ngang, mà đặt đường kẻ thành một thẻ
-          thường ở đầu khung thì nó tụt xuống dưới phần đệm `py-20`, thành
+          thường ở đầu khung thì nó tụt xuống dưới phần đệm `py-14`, thành
           ra một đường trôi lửng giữa khung chứ không phải ranh giới.
 
-          Nằm ở mép trên nên hai bên nó là phần đệm của hai khung: 80px trên
-          và 80px dưới, cân nhau.
+          Nằm ở mép trên nên hai bên nó là phần đệm của hai khung, cân nhau:
+          56px mỗi bên ở màn hẹp, 80px ở màn rộng.
         */}
         <span
           className="pointer-events-none absolute left-1/2 top-0 h-px w-[calc(100%_-_2rem)] max-w-6xl -translate-x-1/2 bg-divider sm:w-[calc(100%_-_3rem)]"
@@ -513,7 +513,7 @@ export default function Landing() {
         Khung này KHÔNG CÓ NÚT, như cả ba khung — xem lý do ở ghi chú của
         khung 1.
       */}
-      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan relative overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan relative overflow-hidden bg-story px-4 py-14 sm:px-6 sm:py-20">
         {/*
           Đường kẻ THỤT VÀO bằng đúng mép khối nội dung, không kéo hết bề
           ngang: `w-[calc(100%_-_2rem)]` trừ đi đúng phần `px-4` của khung,
@@ -521,11 +521,11 @@ export default function Landing() {
 
           Đặt TUYỆT ĐỐI ở mép trên chứ không làm `border-t` của khung: viền
           của khung thì kéo hết bề ngang, mà đặt đường kẻ thành một thẻ
-          thường ở đầu khung thì nó tụt xuống dưới phần đệm `py-20`, thành
+          thường ở đầu khung thì nó tụt xuống dưới phần đệm `py-14`, thành
           ra một đường trôi lửng giữa khung chứ không phải ranh giới.
 
-          Nằm ở mép trên nên hai bên nó là phần đệm của hai khung: 80px trên
-          và 80px dưới, cân nhau.
+          Nằm ở mép trên nên hai bên nó là phần đệm của hai khung, cân nhau:
+          56px mỗi bên ở màn hẹp, 80px ở màn rộng.
         */}
         <span
           className="pointer-events-none absolute left-1/2 top-0 h-px w-[calc(100%_-_2rem)] max-w-6xl -translate-x-1/2 bg-divider sm:w-[calc(100%_-_3rem)]"
