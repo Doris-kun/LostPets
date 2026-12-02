@@ -296,7 +296,7 @@ export default function Landing() {
                   className="lp-hien-dan flex items-start gap-3 text-base leading-relaxed text-gray-700"
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-orange/20" aria-hidden="true">
                     <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
@@ -357,6 +357,11 @@ export default function Landing() {
 
             {/*
               Bóng thoại phình ra từ GÓC DƯỚI PHẢI, tức từ phía cái mõm, và
+              Nền dùng `brand-orange` chứ KHÔNG dùng `action`: `action` là màu
+              của nút, mà nút đã đổi sang be. Bóng thoại thì phải nổi trên nền
+              kem của khung, nên nó ăn theo cam của logo — đúng tông với nửa
+              chó trong logo, và không đổi khi màu nút đổi.
+
               góc đó cũng là góc duy nhất không bo tròn — thành ra một cái
               đuôi chỉ về con chó mà không phải vẽ thêm hình nào.
 
@@ -364,7 +369,7 @@ export default function Landing() {
               tính từ phải, trên khung ảnh 420px là lòi hẳn ra ngoài mép.
             */}
             <span
-              className="lp-bong lp-dong absolute left-[2%] top-[4%] whitespace-nowrap rounded-[22px_22px_4px_22px] bg-action px-5 py-2.5 text-lg font-extrabold text-on-action shadow-lg sm:bottom-[82%] sm:left-auto sm:right-[72%] sm:top-auto sm:text-xl"
+              className="lp-bong lp-dong absolute left-[2%] top-[4%] whitespace-nowrap rounded-[22px_22px_4px_22px] bg-brand-orange px-5 py-2.5 text-lg font-extrabold text-on-brand shadow-lg sm:bottom-[82%] sm:left-auto sm:right-[72%] sm:top-auto sm:text-xl"
               aria-hidden="true"
             >
               {t('story.post.bark')}
@@ -443,7 +448,7 @@ export default function Landing() {
                   className="lp-hien-dan flex items-start gap-3 text-base leading-relaxed text-gray-700"
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-orange/20" aria-hidden="true">
                     <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>
@@ -571,7 +576,7 @@ export default function Landing() {
                   className="lp-hien-dan flex items-start gap-3 text-base leading-relaxed text-gray-700"
                   style={{ transitionDelay: `${240 + i * 80}ms` }}
                 >
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-action/20" aria-hidden="true">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-orange/20" aria-hidden="true">
                     <svg className="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.2 4.2L19 7" />
                     </svg>

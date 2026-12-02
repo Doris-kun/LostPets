@@ -729,8 +729,13 @@ export default function Home() {
                   {/*
                     Huy hiệu cam đặc — chữ mực đậm trên nền cam được 6.03:1.
                     KHÔNG dùng chữ trắng ở đây: trắng trên cam chỉ 2.46:1.
+
+                    Nền là `brand-orange` chứ không `action`: đây là HUY HIỆU,
+                    không phải nút. Nút đã đổi sang be, mà be đặt trên nền thẻ
+                    trắng chỉ lệch 1,55:1 — một huy hiệu cần đập vào mắt thì
+                    không sống được ở mức đó.
                   */}
-                  <span className="self-start rounded-full bg-action px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-on-action shadow-sm">
+                  <span className="self-start rounded-full bg-brand-orange px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-on-brand shadow-sm">
                     {t('home.featured')} • {t('home.featuredTag')}
                   </span>
                   {/*
@@ -783,7 +788,7 @@ export default function Home() {
                     )}
                   </div>
                   {/*
-                    Khu vực nằm trong khung riêng, nền `bg-action/20`.
+                    Khu vực nằm trong khung riêng, nền `bg-brand-orange/20`.
 
                     Dùng ĐỘ MỜ của chính màu cam chứ không đặt thêm một mã màu
                     mới: như vậy khung này tự đúng ở cả hai chế độ — chế độ
@@ -794,7 +799,7 @@ export default function Home() {
                     trong thang của nó. Mức lạ thì KHÔNG báo lỗi, chỉ lặng lẽ
                     không sinh lớp nào, và cái khung mất nền.
                   */}
-                  <div className="mt-4 flex items-start gap-2 rounded-xl bg-action/20 px-3 py-2.5">
+                  <div className="mt-4 flex items-start gap-2 rounded-xl bg-brand-orange/20 px-3 py-2.5">
                     <svg className="mt-0.5 w-4 h-4 shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>

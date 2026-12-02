@@ -404,7 +404,7 @@ export default function EditPet() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-action border border-action-border text-on-action py-3.5 rounded-2xl font-bold text-sm hover:bg-action-dark disabled:opacity-50 transition-all shadow-sm hover:shadow-action/30 hover:shadow-lg"
+            className="w-full bg-action border border-action-border text-on-action py-3.5 rounded-2xl font-bold text-sm hover:bg-action-dark disabled:opacity-50 transition-all shadow-sm hover:shadow-action-border/25 hover:shadow-lg"
           >
             {saving ? t('form.saving') : t('form.save')}
           </button>

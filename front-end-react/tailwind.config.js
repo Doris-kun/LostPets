@@ -118,20 +118,38 @@ const bangSang = {
    *
    * Vì sao phải có `action-border` mà `primary` thì không:
    *
-   *   Một nút đặc phải qua hai cửa kéo ngược nhau — chữ trên nút cần 4.5:1
-   *   (nút càng SÁNG càng dễ), còn đường bao của nút so với nền trang cần 3:1
-   *   (nút càng TỐI càng dễ). Navy tối sẵn nên qua cả hai mà không cần viền.
-   *   Cam của logo thì chữ mực đậm được 6.03:1 nhưng đặt trên nền trắng chỉ
-   *   còn 2.46:1 — trượt. Mà ép cam tối lại cho đủ 3:1 thì phải xuống tới
-   *   #CC7A18, lúc đó chữ chỉ còn 4.51:1 (sát nguồng) và cũng không còn là
-   *   cam của logo nữa.
+   *   Một nút đặc phải qua hai cửa kéo NGƯỢC nhau — chữ trên nút cần 4,5:1
+   *   (nút càng SÁNG càng dễ), còn đường bao của nút so với nền trang cần
+   *   3:1 (nút càng TỐI càng dễ). Navy tối sẵn nên qua cả hai mà không cần
+   *   viền. Be thì ngược hẳn: nó sáng gần bằng nền trang, nên cửa thứ nhất
+   *   rộng thênh thang (9,60:1) mà cửa thứ hai thì tự nó KHÔNG BAO GIỜ qua
+   *   nổi — be trên nền trang chỉ lệch 1,44:1, trên nền khung kem 1,37:1.
    *
-   *   Nên tách làm hai việc: nền nút lo độ đọc của chữ, một đường viền đậm lo
-   *   đường bao. Giữ được đúng màu cam của logo mà cả hai cửa đều rộng.
+   *   Nên tách làm hai việc: nền nút lo độ đọc của chữ, một đường viền đậm
+   *   lo đường bao. Với be thì viền không còn là thứ phụ nữa — nó LÀ cái vẽ
+   *   ra hình nút. Bỏ viền đi là nút tan vào nền. Nâu #A45E0F được 4,67:1
+   *   trên nền trang và 4,44:1 trên nền khung kem, nên đường bao rõ ở cả
+   *   hai chỗ nút hay đứng.
+   *
+   * ---------------------------------------------------------------
+   * VÌ SAO BE CHỨ KHÔNG CÒN LÀ CAM CỦA LOGO
+   *
+   * Đây là lựa chọn của người dùng, và nó có đánh đổi: cam #E8912E là nửa
+   * chó trong logo, và app di động (`mobile/src/theme.ts`) đang dùng đúng mã
+   * đó làm màu hành động. Đổi web sang be là bỏ mối nối web ↔ app ↔ logo mà
+   * cả đoạn ghi chú đầu file này dựng lên.
+   *
+   * Bù lại thì nút về cùng họ với nền kem của ba khung kể chuyện, nên trang
+   * đón khách đọc ra một bộ. Nếu sau này muốn app theo cùng, sửa `action`
+   * trong `mobile/src/theme.ts` sang đúng ba mã dưới đây.
+   *
+   * CAM VẪN CÒN, chỉ là không còn là màu nút: bóng thoại "Gâu gâu!" và huy
+   * hiệu "NỔI BẬT" giờ trỏ thẳng vào `brand-orange`. Chúng cần đập vào mắt
+   * trên nền sáng, mà be thì không làm được việc đó.
    */
-  action: brand.orange, // chữ on-action: 6.03:1
-  'action-dark': '#D4821F', // trỏ vào: đậm hơn, chữ còn 4.96:1
-  'action-border': '#A45E0F', // 5.02:1 trên nền trắng
+  action: '#E3CDA8', // chữ on-action: 9,60:1
+  'action-dark': '#D9BF93', // trỏ vào: đậm hơn, chữ còn 8,37:1
+  'action-border': '#A45E0F', // 4,67:1 trên nền trang, 3,24:1 trên nền nút
   'on-action': '#16293A',
 
   /*
@@ -350,18 +368,20 @@ const bangToi = {
   'on-primary': '#0B1620',
 
   /*
-   * Nút chính giữ NGUYÊN màu cam ở cả hai chế độ.
+   * Nút chính giữ NGUYÊN một màu be ở cả hai chế độ, đúng như hồi nó còn là
+   * cam. Xem lý do đầy đủ ở bảng sáng.
    *
-   * Khác `primary` — navy phải sáng lên ở chế độ tối vì navy đậm chìm vào nền
-   * tối. Cam thì không: nó đã nổi sẵn trên cả nền trắng lẫn nền tối (7.16:1
-   * trên nền trang tối). Đổi màu nó theo chế độ chỉ làm nút chính mỗi chế độ
-   * một kiểu, trong khi nó là thứ người dùng nhớ mặt nhất.
+   * Khác `primary` — navy phải sáng lên ở chế độ tối vì navy đậm chìm vào
+   * nền tối. Be thì không cần: nó sáng sẵn nên trên nền tối còn nổi hơn cả
+   * trên nền sáng (12,24:1 trên nền trang tối, 10,66:1 trên nền thẻ). Đổi
+   * màu nó theo chế độ chỉ làm nút chính mỗi chế độ một kiểu, trong khi nó
+   * là thứ người dùng nhớ mặt nhất.
    *
-   * Riêng trạng thái trỏ vào thì SÁNG lên chứ không tối đi, theo đúng quy ước
-   * của bảng tối — tối đi trên nền tối là nút như lùi ra sau.
+   * Riêng trạng thái trỏ vào thì SÁNG lên chứ không tối đi, theo đúng quy
+   * ước của bảng tối — tối đi trên nền tối là nút như lùi ra sau.
    */
-  action: brand.orange,
-  'action-dark': '#F2A44A', // trỏ vào: 7.21:1
+  action: '#E3CDA8',
+  'action-dark': '#F2E3CC', // trỏ vào: sáng hơn, chữ 11,78:1
   'action-border': '#A45E0F', // 3.52:1 trên nền trang, 3.15:1 trên nền thẻ
   'on-action': '#16293A',
 
