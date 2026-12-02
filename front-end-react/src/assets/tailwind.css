@@ -453,3 +453,37 @@
   4%, 52% { opacity: 1; }
   60%, 100% { opacity: 0; }
 }
+
+/* ==========================================================================
+ * MÉP DƯỚI của mạch ba khung kể chuyện: kem tan dần vào nền trang.
+ *
+ * CHỈ tan dần ở CHẾ ĐỘ SÁNG. Mắt đọc một đường ranh giới theo ĐỘ LỚN của
+ * bước nhảy, chứ không theo việc có bước nhảy hay không:
+ *
+ *   sáng — kem #F9F0E3 gặp nền trang #F7F7F3, lệch hơn MỘT nấc. Một bước
+ *          nhảy nhỏ xíu mà kéo ngang hết màn hình thì không đọc ra "hết một
+ *          lớp, sang lớp khác"; nó đọc ra một đường nối bị hở, kiểu ảnh nền
+ *          đặt không khớp. Phải hoà cho mắt không bắt được mép.
+ *
+ *   tối  — kem #F9F0E3 gặp nền trang #09111C, lệch hơn 200 nấc. Bước nhảy to
+ *          như vậy thì tự nó đã là một ranh giới có ý. Hoà nó ra thì phần
+ *          giữa hai đầu mang màu xám — một màu không có trong bảng nào cả,
+ *          nhìn như vệt khói vắt ngang trang.
+ *
+ * Nên ở chế độ tối dải này quay về một mảng kem đặc, tức đúng như hồi nó còn
+ * là phần đệm dưới của khung. Chiều cao không đổi ở cả hai chế độ.
+ *
+ * Viết bằng CSS chứ không bằng `bg-gradient-to-b from-story to-page`: lớp
+ * tiện ích thì không nói được "chế độ tối thì thôi", mà thêm biến thể `dark:`
+ * vào dự án này là đi ngược cả bảng màu (xem đầu tailwind.config.js — đổi chế
+ * độ ở đây chỉ là đổi `data-theme`, không phải rắc `dark:` khắp nơi).
+ * ========================================================================== */
+
+.lp-tan-dan {
+  background-image: linear-gradient(to bottom, rgb(var(--m-story)), rgb(var(--m-page)));
+}
+
+[data-theme='dark'] .lp-tan-dan {
+  background-image: none;
+  background-color: rgb(var(--m-story));
+}

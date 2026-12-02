@@ -513,7 +513,7 @@ export default function Landing() {
         Khung này KHÔNG CÓ NÚT, như cả ba khung — xem lý do ở ghi chú của
         khung 1.
       */}
-      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan relative overflow-hidden bg-story px-4 py-14 sm:px-6 sm:py-20">
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan relative overflow-hidden bg-story px-4 pb-0 pt-14 sm:px-6 sm:pb-0 sm:pt-20">
         {/*
           Đường kẻ THỤT VÀO bằng đúng mép khối nội dung, không kéo hết bề
           ngang: `w-[calc(100%_-_2rem)]` trừ đi đúng phần `px-4` của khung,
@@ -605,6 +605,35 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/*
+        MÉP DƯỚI của mạch ba khung: kem tan dần vào nền trang.
+
+        Giữa khung với khung là kem gặp kem — cùng một mã màu, không bước
+        nhảy nào, nên ở đó chỉ cần một đường kẻ đánh dấu ranh giới. Còn ở
+        đây là kem (#F9F0E3) gặp nền trang (#F7F7F3): hai màu CHỈ LỆCH HƠN
+        MỘT NẤC. Một bước nhảy nhỏ xíu mà kéo ngang hết bề rộng màn hình
+        thì mắt không đọc ra "hết một lớp, sang lớp khác" — nó đọc ra một
+        đường nối bị hở, kiểu ảnh nền đặt không khớp. Bước nhảy càng nhỏ
+        thì càng giống lỗi.
+
+        KHÔNG THÊM CHIỀU CAO: phần đệm dưới của khung 3 hạ về 0, dải này
+        cao đúng bằng phần đệm vừa bỏ (56px màn hẹp, 80px màn rộng). Tổng
+        khoảng trống dưới cùng y nguyên như trước.
+
+        Dải nằm NGOÀI thẻ <section>, và đó là cố ý: `.lp-nen-sang` ghim
+        bảng màu sáng cho mọi thứ bên trong khung. Đặt dải ở trong thì nó
+        hoà về #F7F7F3 kể cả khi web đang ở chế độ tối — tức tan dần vào
+        một màu nền không tồn tại. Đặt ngoài thì `page` mới là nền thật
+        của trang. Còn `story` thì giống hệt nhau ở cả hai bảng nên đặt
+        trong hay ngoài đều đúng.
+
+        CHỈ hoà ở chế độ SÁNG. Ở chế độ tối, kem gặp nền trang lệch hơn
+        200 nấc — bước nhảy to như vậy tự nó đã là ranh giới có ý, hoà ra
+        thì thành một vệt khói xám vắt ngang trang. Lý do đầy đủ nằm ở
+        khối `.lp-tan-dan` trong assets/tailwind.css.
+      */}
+      <div className="lp-tan-dan h-14 sm:h-20" aria-hidden="true" />
     </>
   );
 }
