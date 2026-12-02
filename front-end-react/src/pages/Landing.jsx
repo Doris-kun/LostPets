@@ -244,8 +244,20 @@ export default function Landing() {
         nào, rồi sao nữa, gặp được thì làm gì — chứ không phải ba lần khen
         cùng một thứ.
 
-        `bg-story` là màu nền LẤY ĐÚNG TỪ ẢNH (#F8EEE2, đo trên màn hình chứ
-        không đo trong tệp). Ảnh webp không có kênh trong suốt nên nền kem
+        CẢ BA KHUNG ĐỀU KHÔNG CÓ NÚT. Đây là phần GIỚI THIỆU: người đọc tới
+        đây là để hiểu web này làm được gì, chứ không phải để bấm. Trước đây
+        mỗi khung có một nút riêng — khung 1 nút đặc "Đăng tin ngay", khung 2
+        nút viền "Xem tin đã đăng", khung 3 dòng chữ gạch chân "Liên hệ" — ba
+        kiểu khác nhau để chúng không ngang hàng nhau. Nhưng ba lời mời rải
+        dọc một mạch kể thì vẫn là ba lần ngắt mạch đọc.
+
+        Lời mời bấm nằm ở ẢNH BÌA ngay phía trên ("Đăng tin ngay" và "Xem
+        tin đã đăng") và ở thanh menu dính trên đầu trang, nên người đã
+        quyết định rồi thì không bao giờ phải đi tìm.
+
+        `bg-story` là màu nền LẤY ĐÚNG TỪ ẢNH (#F9F0E3, đo trên màn hình chứ
+        không đo trong tệp — ffmpeg đọc tệp webp ra #F8EEE2, lệch một nấc).
+        Ảnh webp không có kênh trong suốt nên nền kem
         nằm sẵn trong tranh; nền khung lệch một chút là lộ ra một hình chữ
         nhật khác tông quanh chỗ đặt ảnh.
 
@@ -305,16 +317,6 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-
-            <Link
-              to="/new"
-              className="lp-hien-dan mt-10 inline-flex items-center gap-2.5 rounded-full border border-action-border bg-action py-3.5 pl-7 pr-6 text-sm font-bold uppercase tracking-wide text-on-action transition-colors [transition-delay:480ms] hover:bg-action-dark sm:text-base"
-            >
-              {t('home.heroCta')}
-              <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
-              </svg>
-            </Link>
           </div>
 
           {/*
@@ -457,25 +459,6 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-
-            {/*
-              Nút VIỀN chứ không nút đặc, giống nút phụ ở ảnh bìa: khung 1 đã
-              có nút cam "Đăng tin ngay" rồi. Hai nút đặc màu cam nằm trên
-              cùng một trang thì cái thứ hai không còn là lời mời nữa, nó chỉ
-              làm loãng cái thứ nhất.
-
-              Viền lấy `gray-900` (gần trắng) — 16.25:1 trên nền khung, thừa
-              xa ngưỡng 3:1 cho đường bao của một thứ bấm được.
-            */}
-            <Link
-              to="/pets"
-              className="lp-hien-dan mt-10 inline-flex items-center gap-2.5 rounded-full border-2 border-gray-900 px-6 py-3 text-sm font-bold uppercase tracking-wide text-gray-900 transition-colors [transition-delay:480ms] hover:bg-gray-900 hover:text-page sm:text-base"
-            >
-              {t('home.heroBrowse')}
-              <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
-              </svg>
-            </Link>
           </div>
 
           {/*
@@ -527,11 +510,8 @@ export default function Landing() {
         hạn tự xoá 30 ngày (đúng câu `detail.resolvedExpiry` đang hiện ở
         trang chi tiết).
 
-        Lời mời ở đây là một DÒNG CHỮ CÓ GẠCH CHÂN, không phải nút. Khung 1
-        đã có nút cam đặc, khung 2 có nút viền; thêm cái nút thứ ba nữa thì
-        trang thành ba lời mời ngang nhau, mà lời mời thật sự chỉ có một là
-        "Đăng tin ngay". Chỗ này chỉ cần một lối thoát cho người đang gặp
-        rắc rối, nên nó nhẹ hơn hẳn hai cái trên.
+        Khung này KHÔNG CÓ NÚT, như cả ba khung — xem lý do ở ghi chú của
+        khung 1.
       */}
       <section className="lp-nen-sang lp-chuyen lp-chuyen-quan relative overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
         {/*
@@ -585,16 +565,6 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-
-            <Link
-              to="/contact"
-              className="lp-hien-dan mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-accent underline decoration-2 underline-offset-8 transition-colors [transition-delay:480ms] hover:text-gray-900 sm:text-base"
-            >
-              {t('story.safe.cta')}
-              <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 12h15m0 0l-5.5-5.5M19 12l-5.5 5.5" />
-              </svg>
-            </Link>
           </div>
 
           {/*
