@@ -549,7 +549,13 @@ export default function App() {
         thật, nên chân trang về đúng chỗ của nó và hai đường dẫn đè trên ảnh
         bìa bỏ đi được.
       */}
-      <footer className="mt-16 border-t border-gray-100">
+      {/*
+        Đường kẻ dùng `gray-200` chứ không `gray-100`. Bậc 100 (#F1F5F7) trên
+        nền trang (#F7F7F3) chênh chưa tới một nấc nên gần như không thấy —
+        chân trang trôi lửng, không ra là một lớp riêng. Bậc 200 (#E3E9ED) là
+        bậc dành riêng cho việc ngăn lớp này với lớp kia.
+      */}
+      <footer className="mt-16 border-t border-gray-200">
         <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-gray-500">© {year} LostPets</p>
           <div className="flex items-center gap-5">

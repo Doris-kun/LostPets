@@ -389,7 +389,18 @@ export default function Landing() {
         vì hai tiếng cộc lốc. Cùng một nhịp cho cả hai thì con mèo nhìn như
         đang sủa.
       */}
-      <section className="lp-nen-sang lp-chuyen lp-chuyen-cham overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      {/*
+        Gạch ngang ở ĐẦU khung, không phải cuối: ba khung dùng chung một màu
+        nền nên nếu không có gì ngăn, cả ba đọc ra thành một mảng kem dài. Đặt
+        ở đầu thì mỗi đường kẻ là ranh giới giữa khung này với khung trước —
+        khung 1 không cần vì phía trên nó là ảnh bìa tối, ranh giới đã rõ.
+
+        `gray-200` chứ không `gray-100`: bậc 100 (#F1F5F7) trên nền kem gần
+        như không thấy, đó đúng là lỗi của đường kẻ chân trang trước đây. Bậc
+        200 (#E3E9ED) là bậc dành riêng cho việc NGĂN LỚP NÀY VỚI LỚP KIA —
+        xem chú thích thang `gray` trong tailwind.config.js.
+      */}
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-cham overflow-hidden border-t border-gray-200 bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
@@ -500,7 +511,7 @@ export default function Landing() {
         "Đăng tin ngay". Chỗ này chỉ cần một lối thoát cho người đang gặp
         rắc rối, nên nó nhẹ hơn hẳn hai cái trên.
       */}
-      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan overflow-hidden bg-story px-4 py-20 sm:px-6 sm:py-28">
+      <section className="lp-nen-sang lp-chuyen lp-chuyen-quan overflow-hidden border-t border-gray-200 bg-story px-4 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="lp-hien-dan inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent">
