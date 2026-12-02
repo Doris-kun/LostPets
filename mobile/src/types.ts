@@ -311,7 +311,12 @@ export type RootStackParamList = {
    * pet lúc sửa là báo lỗi, mà truyền thừa pet lúc đăng mới cũng báo lỗi.
    */
   Form: { mode: 'create'; pet?: undefined } | { mode: 'edit'; pet: Pet };
-  Auth: undefined;
+  /*
+   * Đăng nhập và đăng ký là HAI route, không phải một route hai tab.
+   * Xem ghi chú đầu LoginScreen.tsx để biết vì sao đổi.
+   */
+  Login: undefined;
+  Register: undefined;
   Chat: undefined;
   Admin: undefined;
   /*

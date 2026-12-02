@@ -187,7 +187,7 @@ export default function SettingsScreen({ navigation }: Props) {
             nhập được, nên gần như không phiên nào rơi vào đây. Vẫn giữ vì còn
             hai trường hợp thật — phiên đăng nhập từ trước PR đó, và máy chủ
             chưa khai thiết lập gửi thư (lúc đó đăng ký vẫn trả token như cũ).
-            Chỗ xin gửi lại thư CHÍNH là ở màn đăng nhập, xem AuthScreen.
+            Chỗ xin gửi lại thư CHÍNH là ở màn đăng nhập, xem LoginScreen.
 
             Kiểm === false chứ không phải !emailVerified: bản app cũ lưu user
             vào ổ đĩa khi back-end chưa có trường này, nên người đang đăng nhập
@@ -254,7 +254,7 @@ export default function SettingsScreen({ navigation }: Props) {
 
           <TouchableOpacity
             className="mt-lg min-h-11 items-center justify-center rounded-md bg-primary"
-            onPress={() => navigation.navigate('Auth')}
+            onPress={() => navigation.navigate('Login')}
             activeOpacity={0.85}
           >
             <Text className="text-[14px] font-bold text-on-primary">{t('auth.login')}</Text>

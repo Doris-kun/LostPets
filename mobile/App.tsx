@@ -28,7 +28,8 @@ import { ThemeProvider, useTheme } from './src/context/theme';
 import HomeScreen from './src/screens/HomeScreen';
 import DetailScreen from './src/screens/DetailScreen';
 import FormScreen from './src/screens/FormScreen';
-import AuthScreen from './src/screens/AuthScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
 import ChatScreen from './src/screens/ChatScreen';
 import MyPetsScreen from './src/screens/MyPetsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -568,8 +569,12 @@ function RootStack() {
       />
       {/* Tiêu đề màn này do chính nó đặt, tuỳ theo đang đăng mới hay sửa */}
       <Stack.Screen name="Form" component={FormScreen} />
-      {/* Tiêu đề màn này do chính nó đặt, tuỳ đang ở tab Đăng nhập hay Đăng ký */}
-      <Stack.Screen name="Auth" component={AuthScreen} />
+      <Stack.Screen name="Login" component={LoginScreen} options={{ title: t('auth.login') }} />
+      <Stack.Screen
+        name="Register"
+        component={RegisterScreen}
+        options={{ title: t('auth.register') }}
+      />
       <Stack.Screen name="Chat" component={ChatScreen} options={{ title: t('chat.title') }} />
       {/*
         Trang quản trị nằm trong Stack chứ không phải một tab riêng: chỉ một

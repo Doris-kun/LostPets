@@ -161,7 +161,7 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
 
           <TouchableOpacity
             className="mt-lg min-h-11 items-center justify-center rounded-md bg-primary px-lg"
-            onPress={() => navigation.navigate('Auth')}
+            onPress={() => navigation.navigate('Login')}
             activeOpacity={0.85}
           >
             <Text className="text-[14px] font-bold text-on-primary">{t('auth.loginAction')}</Text>

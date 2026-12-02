@@ -104,7 +104,7 @@ export default function MyPetsScreen({ navigation }: Props) {
 
         <Text
           className="mt-lg text-[14px] font-bold text-primary"
-          onPress={() => navigation.navigate('Auth')}
+          onPress={() => navigation.navigate('Login')}
         >
           {t('auth.login')}
         </Text>
