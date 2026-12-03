@@ -118,20 +118,38 @@ const bangSang = {
    *
    * Vì sao phải có `action-border` mà `primary` thì không:
    *
-   *   Một nút đặc phải qua hai cửa kéo ngược nhau — chữ trên nút cần 4.5:1
-   *   (nút càng SÁNG càng dễ), còn đường bao của nút so với nền trang cần 3:1
-   *   (nút càng TỐI càng dễ). Navy tối sẵn nên qua cả hai mà không cần viền.
-   *   Cam của logo thì chữ mực đậm được 6.03:1 nhưng đặt trên nền trắng chỉ
-   *   còn 2.46:1 — trượt. Mà ép cam tối lại cho đủ 3:1 thì phải xuống tới
-   *   #CC7A18, lúc đó chữ chỉ còn 4.51:1 (sát nguồng) và cũng không còn là
-   *   cam của logo nữa.
+   *   Một nút đặc phải qua hai cửa kéo NGƯỢC nhau — chữ trên nút cần 4,5:1
+   *   (nút càng SÁNG càng dễ), còn đường bao của nút so với nền trang cần
+   *   3:1 (nút càng TỐI càng dễ). Navy tối sẵn nên qua cả hai mà không cần
+   *   viền. Be thì ngược hẳn: nó sáng gần bằng nền trang, nên cửa thứ nhất
+   *   rộng thênh thang (9,60:1) mà cửa thứ hai thì tự nó KHÔNG BAO GIỜ qua
+   *   nổi — be trên nền trang chỉ lệch 1,44:1, trên nền khung kem 1,37:1.
    *
-   *   Nên tách làm hai việc: nền nút lo độ đọc của chữ, một đường viền đậm lo
-   *   đường bao. Giữ được đúng màu cam của logo mà cả hai cửa đều rộng.
+   *   Nên tách làm hai việc: nền nút lo độ đọc của chữ, một đường viền đậm
+   *   lo đường bao. Với be thì viền không còn là thứ phụ nữa — nó LÀ cái vẽ
+   *   ra hình nút. Bỏ viền đi là nút tan vào nền. Nâu #A45E0F được 4,67:1
+   *   trên nền trang và 4,44:1 trên nền khung kem, nên đường bao rõ ở cả
+   *   hai chỗ nút hay đứng.
+   *
+   * ---------------------------------------------------------------
+   * VÌ SAO BE CHỨ KHÔNG CÒN LÀ CAM CỦA LOGO
+   *
+   * Đây là lựa chọn của người dùng, và nó có đánh đổi: cam #E8912E là nửa
+   * chó trong logo, và app di động (`mobile/src/theme.ts`) đang dùng đúng mã
+   * đó làm màu hành động. Đổi web sang be là bỏ mối nối web ↔ app ↔ logo mà
+   * cả đoạn ghi chú đầu file này dựng lên.
+   *
+   * Bù lại thì nút về cùng họ với nền kem của ba khung kể chuyện, nên trang
+   * đón khách đọc ra một bộ. Nếu sau này muốn app theo cùng, sửa `action`
+   * trong `mobile/src/theme.ts` sang đúng ba mã dưới đây.
+   *
+   * CAM VẪN CÒN, chỉ là không còn là màu nút: bóng thoại "Gâu gâu!" và huy
+   * hiệu "NỔI BẬT" giờ trỏ thẳng vào `brand-orange`. Chúng cần đập vào mắt
+   * trên nền sáng, mà be thì không làm được việc đó.
    */
-  action: brand.orange, // chữ on-action: 6.03:1
-  'action-dark': '#D4821F', // trỏ vào: đậm hơn, chữ còn 4.96:1
-  'action-border': '#A45E0F', // 5.02:1 trên nền trắng
+  action: '#E3CDA8', // chữ on-action: 9,60:1
+  'action-dark': '#D9BF93', // trỏ vào: đậm hơn, chữ còn 8,37:1
+  'action-border': '#A45E0F', // 4,67:1 trên nền trang, 3,24:1 trên nền nút
   'on-action': '#16293A',
 
   /*
@@ -157,21 +175,37 @@ const bangSang = {
   'on-band': '#16293A', // 7.81:1 trên chỗ đặt chữ của ảnh
 
   /*
+   * ĐƯỜNG KẺ PHÂN CÁCH giữa các lớp lớn: giữa ba khung kể chuyện với nhau,
+   * và giữa nội dung với chân trang.
+   *
+   * Vì sao không dùng thang `gray`: bậc 200 (#E3E9ED) và bậc 300 (#C7D3DB)
+   * đều là xám NGẢ XANH, mà nền của ba khung là kem ẤM (#F9F0E3). Đặt lên
+   * nhau thì bậc 200 chỉ được 1,08:1 — gần như không thấy, đúng cái lỗi
+   * người dùng chỉ ra — còn bậc 300 cũng chỉ 1,35:1.
+   *
+   * Tông ấm thì cùng họ với nền nên đậm lên được mà không chói: #C7B396 đạt
+   * 1,80:1 trên nền kem và 1,90:1 trên nền trang. Nó cũng đúng tông với vòng
+   * tròn nét đứt trong tranh, nên ba khung đọc ra là một bộ.
+   *
+   * Đây là hình TRANG TRÍ, không phải đường bao của thứ bấm được, nên không
+   * phải đạt ngưỡng 3:1 — thứ nó cần là nhìn thấy được, và 1,8:1 trên một
+   * đường kẻ kéo ngang hết bề rộng trang thì thấy rõ.
+   */
+  divider: '#C7B396',
+  /*
    * Nền ba khung kể chuyện ở trang đón khách.
    *
-   * LẤY TỪ ẢNH, nhưng đo trên MÀN HÌNH chứ không đo trong tệp. Ảnh xuất ra
-   * dạng webp KHÔNG có kênh trong suốt, nền tối nằm sẵn trong ảnh — nên nền
-   * của khung phải đúng mã đó, lệch một chút là lộ ra một hình chữ nhật khác
-   * tông quanh chỗ đặt ảnh.
+   * LẤY TỪ ẢNH, nhưng đo trên MÀN HÌNH chứ không đo trong tệp. Ảnh webp
+   * không có kênh trong suốt nên nền nằm sẵn trong tranh — nền của khung
+   * phải đúng mã đó, lệch một chút là lộ ra một hình chữ nhật khác tông
+   * quanh chỗ đặt ảnh.
    *
-   * ĐO HAI LẦN, RA HAI SỐ KHÁC NHAU, và đó là chỗ suýt sai:
+   * Bộ tranh mới vẽ trên nền KEM. Đo ba chặng, ra ba số khác nhau, và đó
+   * là chỗ suýt sai:
    *
-   *   ffmpeg đọc thẳng trong tệp   #0C1012
-   *   Chrome vẽ ra màn hình        #0D1212
-   *
-   * Lệch một nấc đỏ, hai nấc lục — do đường giải mã webp của mỗi bên một
-   * khác. Nhỏ tới mức không đáng kể với mọi phép đo tương phản, nhưng trên
-   * một mảng tối phẳng và rộng thì mắt bắt được ngay thành một cái khung.
+   *   trong tệp gốc người dùng gửi   #F9F0E3
+   *   ffmpeg đọc tệp webp đã nén     #F8EEE2
+   *   Chrome vẽ ra màn hình          #F9F0E3
    *
    * Lấy số của TRÌNH DUYỆT, vì thứ người dùng nhìn thấy là thứ trình duyệt
    * vẽ. Đổi ảnh khác thì phải đo lại kiểu này: chụp màn hình trang thật rồi
@@ -179,10 +213,11 @@ const bangSang = {
    *
    * Giống `band`, cặp này CỐ Ý giống nhau ở cả hai chế độ: màu nền do tranh
    * quyết định, mà tranh thì không đổi theo chế độ sáng tối. Hệ quả là ba
-   * khung đó luôn tối — và phải thế, vì thanh menu trên trang đón khách là
-   * chữ sáng trên nền trong suốt, gặp khung sáng là chữ biến mất.
+   * khung đó luôn SÁNG — kể cả khi web đang ở chế độ tối — nên bên trong
+   * chúng phải ghim vào bảng màu sáng bằng `.lp-nen-sang`, và thanh menu
+   * trang đón khách phải đổi sang nền đặc khi cuộn tới chúng.
    */
-  story: '#0D1212',
+  story: '#F9F0E3',
 
 
   // Chữ nằm TRÊN nhãn trạng thái cam hoặc xanh ngọc. Xem bẫy số 1.
@@ -216,7 +251,17 @@ const bangSang = {
    * dẫn, con số thống kê. Trùng mã màu với họ `lost` nhưng tách tên, vì đổi
    * màu nhãn "Bị mất" không có nghĩa là đổi màu khung liên hệ.
    */
-  accent: '#A45E0F',
+  /*
+   * Dam hon ban cu #A45E0F dung hai nac, va day la ly do:
+   *
+   * Ba khung ke chuyen o trang don khach gio co nen KEM (#F9F0E3), dam hon
+   * nen trang mot chut. Tren nen do, #A45E0F chi duoc 4,44:1 — thieu so voi
+   * nguong 4,5:1 cho chu thuong. Nhan nho cua ba khung dung dung mau nay.
+   *
+   * #A05C0E dat 4,61:1 tren nen kem, 4,85:1 tren nen trang va 5,21:1 tren
+   * nen the. Mat thuong khong phan biet duoc hai ma, ma ca ba vai deu qua.
+   */
+  accent: '#A05C0E',
   'accent-soft': '#FFF7ED',
   'accent-border': '#FED7AA',
 
@@ -323,25 +368,30 @@ const bangToi = {
   'on-primary': '#0B1620',
 
   /*
-   * Nút chính giữ NGUYÊN màu cam ở cả hai chế độ.
+   * Nút chính giữ NGUYÊN một màu be ở cả hai chế độ, đúng như hồi nó còn là
+   * cam. Xem lý do đầy đủ ở bảng sáng.
    *
-   * Khác `primary` — navy phải sáng lên ở chế độ tối vì navy đậm chìm vào nền
-   * tối. Cam thì không: nó đã nổi sẵn trên cả nền trắng lẫn nền tối (7.16:1
-   * trên nền trang tối). Đổi màu nó theo chế độ chỉ làm nút chính mỗi chế độ
-   * một kiểu, trong khi nó là thứ người dùng nhớ mặt nhất.
+   * Khác `primary` — navy phải sáng lên ở chế độ tối vì navy đậm chìm vào
+   * nền tối. Be thì không cần: nó sáng sẵn nên trên nền tối còn nổi hơn cả
+   * trên nền sáng (12,24:1 trên nền trang tối, 10,66:1 trên nền thẻ). Đổi
+   * màu nó theo chế độ chỉ làm nút chính mỗi chế độ một kiểu, trong khi nó
+   * là thứ người dùng nhớ mặt nhất.
    *
-   * Riêng trạng thái trỏ vào thì SÁNG lên chứ không tối đi, theo đúng quy ước
-   * của bảng tối — tối đi trên nền tối là nút như lùi ra sau.
+   * Riêng trạng thái trỏ vào thì SÁNG lên chứ không tối đi, theo đúng quy
+   * ước của bảng tối — tối đi trên nền tối là nút như lùi ra sau.
    */
-  action: brand.orange,
-  'action-dark': '#F2A44A', // trỏ vào: 7.21:1
+  action: '#E3CDA8',
+  'action-dark': '#F2E3CC', // trỏ vào: sáng hơn, chữ 11,78:1
   'action-border': '#A45E0F', // 3.52:1 trên nền trang, 3.15:1 trên nền thẻ
   'on-action': '#16293A',
 
+  // Đường kẻ phân cách: ở chế độ tối thì ĐẬM hơn nền chứ không nhạt hơn.
+  // 2,22:1 trên nền trang tối, ngang tầm nhìn thấy với bản sáng.
+  divider: '#3B4F5C',
   // Giống hệt bảng sáng, xem lý do ở bảng sáng.
   band: '#D5D46A',
   'on-band': '#16293A',
-  story: '#0D1212',
+  story: '#F9F0E3',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
   'on-brand': '#16293A',
@@ -513,6 +563,8 @@ export default {
 
         story: M.story,
 
+        divider: M.divider,
+
         'on-brand': M['on-brand'],
 
         lost: {
@@ -573,7 +625,15 @@ export default {
         Object.entries(bang).map(([ten, hex]) => ['--m-' + ten, kenh(hex)]),
       );
       addBase({
-        ':root': doi(bangSang),
+        /*
+         * `.lp-nen-sang` doi xung voi `.lp-nen-toi` ben duoi: mot mang LUON
+         * SANG, du web dang o che do nao. Ba khung kể chuyện cần nó, vì nền
+         * của chúng do tranh quyết định mà tranh thì vẽ sẵn trên nền kem.
+         *
+         * Khai cùng `:root` chứ không viết thành khối riêng: cùng một bảng
+         * màu thì khai một lần, khỏi có hai nguồn lệch nhau.
+         */
+        ':root, .lp-nen-sang': doi(bangSang),
         /*
          * Hai nơi dùng chung một bảng tối.
          *

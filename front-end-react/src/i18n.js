@@ -43,7 +43,6 @@ const translations = {
     'story.safe.p1': 'Mã xác nhận mười ký tự: chỉ người giữ mã mới sửa, xoá hay đánh dấu được tin — kể cả khi mở từ máy khác',
     'story.safe.p2': 'Hẹn ở nơi đông người; ai đòi chuyển tiền trước khi cho gặp bé thì báo cáo ngay trong tin, quản trị viên sẽ xem lại',
     'story.safe.p3': 'Đánh dấu “đã đoàn tụ” là tin mang nhãn đoàn tụ, rồi tự xoá sau 30 ngày kèm cả ảnh — muốn giữ ảnh thì tải về trước',
-    'story.safe.cta': 'Cần người xem giúp? Liên hệ',
     // Slogan lấy đúng của app di động (mobile/src/word.ts) — hai client cùng
     // một câu, không ai tự nghĩ ra câu riêng.
     'brand.slogan': 'Đăng một tin, mở một lối về',
@@ -51,6 +50,10 @@ const translations = {
     'nav.post': 'Đăng tin',
     'nav.privacy': 'Chính sách bảo mật',
     'nav.contact': 'Liên hệ',
+    // Tên gọi của nút menu tài khoản. Nút chỉ có chữ đầu của tên người dùng
+    // trong một vòng tròn, không có chữ nào khác, nên nhãn này là tất cả
+    // những gì trình đọc màn hình có để đọc.
+    'nav.account': 'Tài khoản',
     'card.away': 'cách bạn {d}',
     'card.posted': 'Đăng {time}',
     'home.showDistance': 'Hiện khoảng cách',
@@ -399,12 +402,12 @@ const translations = {
     'story.safe.p1': 'A ten-character claim code: only whoever holds it can edit, delete or mark the notice — from any device',
     'story.safe.p2': 'Meet somewhere public; if anyone asks for money before letting you see your pet, report the notice and an admin will look at it',
     'story.safe.p3': 'Mark it reunited and the notice carries a reunited badge, then deletes itself after 30 days, photos included — save the photos first if you want them',
-    'story.safe.cta': 'Need a person to look? Get in touch',
     'brand.slogan': 'One post, one way home',
     'nav.found': 'Found Pets',
     'nav.post': 'New Post',
     'nav.privacy': 'Privacy Policy',
     'nav.contact': 'Contact',
+    'nav.account': 'Account',
     'card.away': '{d} away',
     'card.posted': 'Posted {time}',
     'home.showDistance': 'Show distance',
