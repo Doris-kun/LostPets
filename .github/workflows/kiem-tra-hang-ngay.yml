@@ -1,0 +1,27 @@
+name: Kiểm tra web thật
+
+# Mỗi sáng gọi vào web và back-end đang chạy trên Render, kiểm những thứ mà
+# CI không thấy được vì CI chỉ build và test code: cấu hình trên Render, bản
+# deploy thật, biến môi trường lúc build. Lỗi localhost:3000 ngày 03/12/2026
+# đi qua CI xanh hoàn toàn.
+#
+# Hỏng một mục là workflow đỏ, GitHub gửi email cho người sửa dòng cron gần
+# nhất. Danh sách mục kiểm tra nằm trong scripts/kiem-tra-web.sh.
+on:
+  schedule:
+    # 00:00 UTC = 07:00 giờ Việt Nam, để sáng ra đã thấy kết quả.
+    - cron: '0 0 * * *'
+  # Bấm chạy tay ở tab Actions, ví dụ ngay sau một lần deploy.
+  workflow_dispatch:
+
+jobs:
+  kiem-tra:
+    name: kiem-tra
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kiểm tra web và back-end
+        run: bash scripts/kiem-tra-web.sh
