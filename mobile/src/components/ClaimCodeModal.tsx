@@ -155,14 +155,14 @@ export default function ClaimCodeModal({
               )}
 
               <TouchableOpacity
-                className={`mt-lg min-h-11 items-center justify-center rounded-md bg-primary ${
+                className={`mt-lg min-h-11 items-center justify-center rounded-md border border-action-border bg-action ${
                   !typed.trim() ? 'opacity-45' : ''
                 }`}
                 onPress={() => onSubmit?.(typed.trim())}
                 disabled={!typed.trim()}
                 activeOpacity={0.85}
               >
-                <Text className="text-[14px] font-bold text-on-primary">{t('claim.submit')}</Text>
+                <Text className="text-[14px] font-bold text-on-action">{t('claim.submit')}</Text>
               </TouchableOpacity>
             </>
           )}

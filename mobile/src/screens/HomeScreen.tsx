@@ -734,12 +734,12 @@ export default function HomeScreen({ navigation }: Props) {
       */}
       {view === 'list' && (
         <TouchableOpacity
-          className="absolute bottom-xl right-xl h-[58px] w-[58px] items-center justify-center rounded-full bg-primary"
+          className="absolute bottom-xl right-xl h-[58px] w-[58px] items-center justify-center rounded-full border border-action-border bg-action"
           style={shadow.float}
           onPress={() => navigation.navigate('Form', { mode: 'create' })}
           activeOpacity={0.85}
         >
-          <Text className="text-[30px] font-light leading-[34px] text-on-primary">+</Text>
+          <Text className="text-[30px] font-light leading-[34px] text-on-action">+</Text>
         </TouchableOpacity>
       )}
 

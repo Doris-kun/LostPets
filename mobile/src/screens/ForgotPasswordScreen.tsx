@@ -160,11 +160,11 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
           </Text>
 
           <TouchableOpacity
-            className="mt-lg min-h-11 items-center justify-center rounded-md bg-primary px-lg"
+            className="mt-lg min-h-11 items-center justify-center rounded-md border border-action-border bg-action px-lg"
             onPress={() => navigation.navigate('Login')}
             activeOpacity={0.85}
           >
-            <Text className="text-[14px] font-bold text-on-primary">{t('auth.loginAction')}</Text>
+            <Text className="text-[14px] font-bold text-on-action">{t('auth.loginAction')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -257,7 +257,7 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
         {!!error && <Text className="mt-sm text-[12.5px] text-danger">{error}</Text>}
 
         <TouchableOpacity
-          className={`mt-lg min-h-11 items-center justify-center rounded-md bg-primary py-3 ${
+          className={`mt-lg min-h-11 items-center justify-center rounded-md border border-action-border bg-action py-3 ${
             busy ? 'opacity-50' : ''
           }`}
           onPress={isReset ? savePassword : askLink}
@@ -265,9 +265,9 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
           activeOpacity={0.85}
         >
           {busy ? (
-            <ActivityIndicator color={colors.onPrimary} size="small" />
+            <ActivityIndicator color={colors.onAction} size="small" />
           ) : (
-            <Text className="text-[14px] font-bold text-on-primary">
+            <Text className="text-[14px] font-bold text-on-action">
               {t(isReset ? 'forgot.saveAction' : 'forgot.sendAction')}
             </Text>
           )}

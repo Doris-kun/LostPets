@@ -163,14 +163,14 @@ export function VerifyNotice({ email }: { email: string }) {
       </Text>
 
       <TouchableOpacity
-        className={`mt-md min-h-11 items-center justify-center rounded-md bg-primary ${
+        className={`mt-md min-h-11 items-center justify-center rounded-md border border-action-border bg-action ${
           resending ? 'opacity-50' : ''
         }`}
         onPress={resend}
         disabled={resending}
         activeOpacity={0.85}
       >
-        <Text className="text-[13px] font-bold text-on-primary">
+        <Text className="text-[13px] font-bold text-on-action">
           {t(resending ? 'verify.sending' : 'verify.resend')}
         </Text>
       </TouchableOpacity>

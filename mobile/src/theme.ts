@@ -44,6 +44,26 @@ export const lightColors = {
   onPrimary: '#FFFFFF', // chữ nằm TRÊN nền primary
 
   /*
+   * NỀN NÚT ĐẶC — màu be, lấy đúng ba mã của web.
+   *
+   * Tách hẳn khỏi `primary` chứ không đổi `primary` thành be, vì trên app
+   * `primary` gánh HAI vai: nền nút (25 chỗ) và màu CHỮ cho liên kết (12
+   * chỗ). Be làm màu chữ trên nền sáng chỉ được 1,55:1 — đổi thẳng là 12
+   * chỗ kia thành không đọc nổi. Web cũng tách y như vậy: `action` be lo
+   * nền nút, `primary` navy vẫn lo chữ liên kết và chip lọc đang chọn.
+   *
+   * VIỀN LÀ THỨ VẼ RA HÌNH NÚT, không phải trang trí. Be sáng gần bằng
+   * nền nên tự nó không bao giờ qua nổi ngưỡng 3:1 cho đường bao: 1,44:1
+   * trên nền trang, 1,55:1 trên nền thẻ. Bỏ viền đi là nút tan vào nền.
+   * Nâu #A05C0E được 4,67:1 trên nền trang nên đường bao rõ hẳn.
+   *
+   * Chữ mực đậm trên nền be được 9,60:1 — rộng rãi.
+   */
+  action: '#E3CDA8',
+  actionBorder: '#A45E0F', // 4,67:1 trên nền trang, 3,24:1 trên nền nút
+  onAction: '#16293A',
+
+  /*
    * Màu CHỮ trên nhãn trạng thái.
    *
    * Trước đây là trắng cho cả ba nhãn. Đo ra thì chữ trắng trên nền cam chỉ
@@ -62,7 +82,12 @@ export const lightColors = {
   onFound: '#16293A',
   onResolved: '#FFFFFF', // nền navy đậm -> chữ trắng, 7.32:1
 
-  danger: '#D92F2F', // nút xoá — đậm hơn bản cũ #E05252 để đạt 4.77:1
+  // #D22E2E chứ không #D92F2F như web: trên app màu này gánh HAI vai — nền
+  // nút xoá (3 chỗ) và CHỮ đỏ báo lỗi (16 chỗ). Web tách đôi, chữ đỏ dùng
+  // riêng `danger-dark` #B91C1C nên `danger` của web không phải đạt ngưỡng
+  // chữ. Ở đây phải đạt, mà nền trang đổi sang #F7F7F3 thì mã cũ chỉ còn
+  // 4,45:1. Đậm thêm 3% độ sáng là đủ: 4,69:1 trên nền trang.
+  danger: '#D22E2E',
 
   // Nhãn trạng thái tin
   lost: brand.orange,
@@ -85,7 +110,7 @@ export const lightColors = {
  * tương phản. Nhìn vẫn ra đúng màu đó, chỉ là đọc được.
  */
   brandTitle: brand.navy, // tên app ở đầu trang
-  accentText: '#A86212', // cam đậm lại, 4.75:1
+  accentText: '#A05C0E', // lấy đúng `accent` của web — 4,85:1 trên nền trang
   tealText: '#237A7E', // xanh ngọc đậm lại, 5.05:1
 
   text: '#16293A',
@@ -112,9 +137,25 @@ export const lightColors = {
 
   border: '#E3E9ED',
   borderLight: '#F1F5F7',
-  background: '#FFFFFF',
-  surface: '#F7FAFB',
-  surfaceTint: '#EDF6F8', // nền nhạt pha xanh, dùng cho khung ảnh trống
+  /*
+   * BA MỨC NỀN, lấy đúng của web để hai bên đặt cạnh nhau là một bộ.
+   *
+   * Trước đây app xếp ngược web: nền trang trắng tinh rồi thẻ TỐI hơn nền.
+   * Web thì nền trang hơi ngà rồi thẻ TRẮNG nổi lên trên. Đổi nền mà không
+   * đổi thẻ thì thẻ tan vào nền — #F7F7F3 với #F7FAFB gần như cùng một màu
+   * — nên phải đổi cả cụm, và đẩy surfaceTint lên một bậc theo.
+   *
+   *   background   #F7F7F3   web gọi là `page`
+   *   surface      #FFFFFF   web gọi là `card`  — nổi lên trên nền trang
+   *   surfaceTint  #F7FAFB   web gọi là `gray-50` — lớp nổi nhất
+   *
+   * Thang xám (border, borderLight, borderStrong, textMuted) KHÔNG đụng
+   * tới: đối chiếu rồi, hai bên đã trùng nhau từng mã một, vì thang `gray`
+   * của web vốn lấy từ chính app này.
+   */
+  background: '#F7F7F3',
+  surface: '#FFFFFF',
+  surfaceTint: '#F7FAFB',
 
   // Khung "Liên hệ" ở màn chi tiết — tông ấm để tách khỏi phần còn lại
   contactBg: '#FFF7ED',
@@ -192,6 +233,16 @@ export const darkColors: Colors = {
   primaryDark: '#2E7093',
   onPrimary: '#0B1620',
 
+  // Be giữ NGUYÊN một mã ở cả hai chế độ, giống hệt web. Khác `primary` —
+  // navy phải sáng lên ở chế độ tối vì navy đậm chìm vào nền tối; be thì
+  // sáng sẵn nên trên nền tối còn nổi hơn cả trên nền sáng.
+  //
+  // Riêng trạng thái nhấn vào thì SÁNG lên chứ không tối đi, theo đúng quy
+  // ước của bảng tối.
+  action: '#E3CDA8',
+  actionBorder: '#A45E0F',
+  onAction: '#16293A',
+
   // Nền hai nhãn đầu giống hệt chế độ sáng nên màu chữ cũng giữ nguyên.
   onLost: '#16293A',
   onFound: '#16293A',
@@ -221,8 +272,9 @@ export const darkColors: Colors = {
 
   border: '#243845',
   borderLight: '#1B2B36',
-  background: '#0E1A23',
-  surface: '#16242F',
+  // Cùng ba mức như bảng sáng, lấy đúng của web. surfaceTint vốn đã trùng.
+  background: '#09111C',
+  surface: '#14202C',
   surfaceTint: '#1C303D',
 
   contactBg: '#2A2017',

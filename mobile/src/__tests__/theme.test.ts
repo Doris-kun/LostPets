@@ -78,6 +78,14 @@ const CAP: [string, keyof Colors, keyof Colors, number][] = [
   ['Viền nút bấm so với nền', 'borderStrong', 'background', 3],
   ['Viền nút bấm so với thẻ', 'borderStrong', 'surface', 3],
   ['Viền nút bấm trên lớp nổi', 'borderStrong', 'surfaceTint', 3],
+
+  // NÚT BE. Viền của nó không phải trang trí — be sáng gần bằng nền nên tự nó
+  // không bao giờ qua nổi 3:1, đường bao mới là thứ vẽ ra hình nút. Nếu một
+  // trong ba dòng dưới đây đỏ lên thì nút đã tan vào nền ở đâu đó.
+  ['Chữ trên nút be', 'onAction', 'action', 4.5],
+  ['Viền nút be so với nền trang', 'actionBorder', 'background', 3],
+  ['Viền nút be so với nền thẻ', 'actionBorder', 'surface', 3],
+  ['Viền nút be so với nền nút', 'actionBorder', 'action', 3],
 ];
 
 describe.each([

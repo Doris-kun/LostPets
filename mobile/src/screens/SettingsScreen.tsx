@@ -208,14 +208,14 @@ export default function SettingsScreen({ navigation }: Props) {
               </Text>
 
               <TouchableOpacity
-                className={`mt-md min-h-11 items-center justify-center rounded-md bg-primary ${
+                className={`mt-md min-h-11 items-center justify-center rounded-md border border-action-border bg-action ${
                   resending ? 'opacity-50' : ''
                 }`}
                 onPress={resendVerify}
                 disabled={resending}
                 activeOpacity={0.85}
               >
-                <Text className="text-[13px] font-bold text-on-primary">
+                <Text className="text-[13px] font-bold text-on-action">
                   {t(resending ? 'verify.sending' : 'verify.resend')}
                 </Text>
               </TouchableOpacity>
@@ -253,11 +253,11 @@ export default function SettingsScreen({ navigation }: Props) {
           </Text>
 
           <TouchableOpacity
-            className="mt-lg min-h-11 items-center justify-center rounded-md bg-primary"
+            className="mt-lg min-h-11 items-center justify-center rounded-md border border-action-border bg-action"
             onPress={() => navigation.navigate('Login')}
             activeOpacity={0.85}
           >
-            <Text className="text-[14px] font-bold text-on-primary">{t('auth.login')}</Text>
+            <Text className="text-[14px] font-bold text-on-action">{t('auth.login')}</Text>
           </TouchableOpacity>
         </View>
       )}

@@ -135,11 +135,11 @@ export default function ReportModal({
               </Text>
 
               <TouchableOpacity
-                className="mt-lg min-h-12 items-center justify-center rounded-md bg-primary"
+                className="mt-lg min-h-12 items-center justify-center rounded-md border border-action-border bg-action"
                 onPress={onClose}
                 activeOpacity={0.85}
               >
-                <Text className="text-[14px] font-bold text-on-primary">{t('report.done')}</Text>
+                <Text className="text-[14px] font-bold text-on-action">{t('report.done')}</Text>
               </TouchableOpacity>
             </>
           ) : (
@@ -219,14 +219,14 @@ export default function ReportModal({
                 bấm rồi để máy chủ trả về "Lý do báo cáo không hợp lệ".
               */}
               <TouchableOpacity
-                className={`mt-lg min-h-12 items-center justify-center rounded-md bg-primary ${
+                className={`mt-lg min-h-12 items-center justify-center rounded-md border border-action-border bg-action ${
                   !reason || sending ? 'opacity-45' : ''
                 }`}
                 onPress={() => reason && onSubmit(reason, note.trim())}
                 disabled={!reason || sending}
                 activeOpacity={0.85}
               >
-                <Text className="text-[14px] font-bold text-on-primary">
+                <Text className="text-[14px] font-bold text-on-action">
                   {t(sending ? 'report.sending' : 'report.send')}
                 </Text>
               </TouchableOpacity>

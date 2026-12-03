@@ -449,12 +449,12 @@ export default function PrivacyScreen({ navigation }: Props) {
         <Text className="mt-sm text-[13.5px] leading-[21px] text-text-soft">{c.contactP}</Text>
 
         <TouchableOpacity
-          className="mt-md min-h-[46px] flex-row items-center justify-center gap-1.5 rounded-md border-[1.5px] border-primary bg-primary"
+          className="mt-md min-h-[46px] flex-row items-center justify-center gap-1.5 rounded-md border-[1.5px] border-action-border bg-action"
           onPress={() => navigation.navigate('Contact')}
           activeOpacity={0.85}
         >
-          <Ionicons name="chatbubbles-outline" size={iconSize.md} color={colors.onPrimary} />
-          <Text className="text-[13px] font-bold text-on-primary">{c.contactBtn}</Text>
+          <Ionicons name="chatbubbles-outline" size={iconSize.md} color={colors.onAction} />
+          <Text className="text-[13px] font-bold text-on-action">{c.contactBtn}</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

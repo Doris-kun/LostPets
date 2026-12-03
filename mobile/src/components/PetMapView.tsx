@@ -235,18 +235,18 @@ export default function PetMapView({ params, onOpenPet }: PetMapViewProps) {
       */}
       {!selected && (
       <TouchableOpacity
-        className="absolute bottom-md right-md min-h-12 flex-row items-center justify-center gap-sm rounded-full bg-primary px-lg"
+        className="absolute bottom-md right-md min-h-12 flex-row items-center justify-center gap-sm rounded-full border border-action-border bg-action px-lg"
         style={shadow.card}
         onPress={goToMe}
         disabled={locating}
         activeOpacity={0.85}
       >
         {locating ? (
-          <ActivityIndicator size="small" color={colors.onPrimary} />
+          <ActivityIndicator size="small" color={colors.onAction} />
         ) : (
-          <Ionicons name="navigate" size={iconSize.md} color={colors.onPrimary} />
+          <Ionicons name="navigate" size={iconSize.md} color={colors.onAction} />
         )}
-        <Text className="text-[13px] font-bold text-on-primary">
+        <Text className="text-[13px] font-bold text-on-action">
           {t(locating ? 'map.locating' : 'map.nearMe')}
         </Text>
       </TouchableOpacity>
@@ -339,11 +339,11 @@ function SelectedCard({
       </View>
 
       <TouchableOpacity
-        className="mt-md min-h-11 items-center justify-center rounded-md bg-primary"
+        className="mt-md min-h-11 items-center justify-center rounded-md border border-action-border bg-action"
         onPress={() => onOpen(pet._id)}
         activeOpacity={0.85}
       >
-        <Text className="text-[13.5px] font-bold text-on-primary">{t('map.viewPost')}</Text>
+        <Text className="text-[13.5px] font-bold text-on-action">{t('map.viewPost')}</Text>
       </TouchableOpacity>
     </View>
   );

@@ -180,7 +180,7 @@ export default function RegisterScreen({ navigation }: Props) {
         {!!error && <Text className="mb-md text-[13px] leading-[19px] text-danger">{error}</Text>}
 
         <TouchableOpacity
-          className={`min-h-[54px] items-center justify-center rounded-md bg-primary py-4 ${
+          className={`min-h-[54px] items-center justify-center rounded-md border border-action-border bg-action py-4 ${
             sending ? 'opacity-60' : ''
           }`}
           onPress={handleSubmit}
@@ -190,11 +190,11 @@ export default function RegisterScreen({ navigation }: Props) {
           {/* Kèm chữ bên cạnh vòng quay — xem giải thích ở LoginScreen. */}
           {sending ? (
             <View className="flex-row items-center gap-sm">
-              <ActivityIndicator color={colors.onPrimary} />
-              <Text className="text-[15px] font-bold text-on-primary">{t('auth.registering')}</Text>
+              <ActivityIndicator color={colors.onAction} />
+              <Text className="text-[15px] font-bold text-on-action">{t('auth.registering')}</Text>
             </View>
           ) : (
-            <Text className="text-[15px] font-bold text-on-primary">{t('auth.register')}</Text>
+            <Text className="text-[15px] font-bold text-on-action">{t('auth.register')}</Text>
           )}
         </TouchableOpacity>
 

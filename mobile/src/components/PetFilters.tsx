@@ -316,11 +316,11 @@ export default function PetFilters({
             </TouchableOpacity>
 
             <TouchableOpacity
-              className="min-h-11 flex-1 items-center justify-center rounded-md bg-primary"
+              className="min-h-11 flex-1 items-center justify-center rounded-md border border-action-border bg-action"
               onPress={() => slideDownThen(() => onApply(draft))}
               activeOpacity={0.85}
             >
-              <Text className="text-[14px] font-bold text-on-primary">{t('filter.apply')}</Text>
+              <Text className="text-[14px] font-bold text-on-action">{t('filter.apply')}</Text>
             </TouchableOpacity>
           </View>
         </Animated.View>

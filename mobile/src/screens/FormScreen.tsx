@@ -903,14 +903,14 @@ export default function FormScreen({ route, navigation }: Props) {
 
 
         <TouchableOpacity
-          className={`mt-xl items-center rounded-md bg-primary py-4 ${
+          className={`mt-xl items-center rounded-md border border-action-border bg-action py-4 ${
             saving ? 'opacity-50' : ''
           }`}
           onPress={handleSubmit}
           disabled={saving}
           activeOpacity={0.85}
         >
-          <Text className="text-[15px] font-bold text-on-primary">
+          <Text className="text-[15px] font-bold text-on-action">
             {t(saving ? 'form.saving' : isEdit ? 'form.save' : 'form.submit')}
           </Text>
         </TouchableOpacity>
