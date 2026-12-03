@@ -26,8 +26,9 @@ import { useTheme } from '../context/theme';
  *
  *        lớp 1  chạy trước cả JavaScript, trước cả khi app kịp sống. Nó chỉ
  *               đọc được tài nguyên của hệ điều hành, tức là cài đặt sáng/tối
- *               của ĐIỆN THOẠI. app.json khai cả bản sáng lẫn bản dark, hệ
- *               điều hành tự chọn.
+ *               của ĐIỆN THOẠI — không bao giờ đọc được lựa chọn trong app.
+ *               Nên app.json CỐ Ý chỉ khai một nền trắng, không khai khối
+ *               `dark`. Xem đoạn "Vì sao lớp 1 ghim trắng" bên dưới.
  *
  *        lớp 2  là React, đọc được lựa chọn trong app — thứ lớp 1 không với
  *               tới, vì nó nằm trong ổ đĩa của app mà lúc đó app chưa chạy.
@@ -37,14 +38,8 @@ import { useTheme } from '../context/theme';
  *      định trắng thì người để app TỐI bị chào bằng màn trắng — chói mắt, và
  *      đó chính là lỗi vừa báo.
  *
- *      Nên lớp 2 đi theo lựa chọn trong app, đúng thứ nó đọc được. Hai lớp
- *      khớp nhau khi cài đặt máy và lựa chọn trong app cùng chiều — là trường
- *      hợp của gần như mọi người, vì ai để máy tối thường cũng để app tối.
- *
- *      Ai cố ý để ngược chiều nhau thì thấy một bước đổi màu ở chỗ giao giữa
- *      hai lớp. Không xoá được bước đó bằng mã JavaScript: muốn xoá phải viết
- *      mã native đọc ổ đĩa của app trước khi cửa sổ mở, mà cửa sổ thì do hệ
- *      điều hành dựng lúc app còn chưa khởi động.
+ *      Nên lớp 2 đi theo lựa chọn trong app, đúng thứ nó đọc được, còn lớp 1
+ *      thì GHIM TRẮNG — xem đoạn ngay dưới.
  *
  *   b. Logo ở lớp 2 phải hiện SẴN, không được mờ dần hay nở ra. Trước đây nó
  *      bắt đầu từ opacity 0 và scale 0.88: lớp 1 tắt là logo biến mất một
@@ -76,8 +71,25 @@ import { useTheme } from '../context/theme';
  * tối. Nền xám than của ảnh gốc đã được tách thành trong suốt nên nó ăn theo
  * nền màn hình, không để lại khối chữ nhật.
  *
- * Lớp 1 cũng vậy: app.json khai logo-mark.png cho nền sáng và
- * logo-mark-dark.png cho nền tối.
+ * ----------------------------------------------------------------------
+ * Vì sao LỚP 1 GHIM TRẮNG, không khai khối `dark`
+ *
+ * Đã từng khai. Khối `dark` trong app.json làm prebuild đẻ ra
+ * values-night/colors.xml, và Android chọn tệp đó theo cài đặt của MÁY.
+ * Hậu quả: lớp 1 đi theo máy trong khi lớp 2 đi theo app — hai lớp nghe hai
+ * người khác nhau, nên ai để máy tối mà chưa vào Cài đặt của app (app mặc
+ * định SÁNG) sẽ thấy navy rồi mới sang trắng.
+ *
+ * Đó là trường hợp ĐÔNG NHẤT, vì app không đọc cài đặt máy nên người dùng
+ * phải tự vào chọn thì app mới tối. Ghim trắng thì mọi người để app ở mặc
+ * định đều thấy liền mạch, bất kể máy để gì.
+ *
+ * Cái giá: ai đã cố ý chọn chế độ tối TRONG app sẽ thấy một nháy trắng ở
+ * đầu rồi mới vào nền tối. Đổi một cú flip hiếm lấy một cú flip hiếm hơn —
+ * và cú này kết thúc ĐÚNG màu người dùng chọn, còn cú kia thì không.
+ *
+ * Xoá hẳn cả hai cú thì phải cho app mặc định đi theo cài đặt máy, mà đó là
+ * điều yêu cầu ban đầu đã loại: app chỉ dùng màu người dùng chọn trong app.
  *
  * -----------------------------------------------------------------------
  * Vì sao bọc trong Modal?
