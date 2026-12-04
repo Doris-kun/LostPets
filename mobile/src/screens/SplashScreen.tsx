@@ -15,20 +15,31 @@ import { useTheme } from '../context/theme';
  *
  *   2. Màn này — do app tự vẽ, chạy NGAY SAU lớp 1, nên làm hiệu ứng thoải mái.
  *
- * Hai lớp dùng chung ảnh và chung nền nên lúc chuyển từ lớp 1 sang lớp 2,
- * logo đứng y nguyên một chỗ — người dùng không thấy giật.
+ * LỚP 1 KHÔNG CÒN LOGO. app.json chỉ khai `backgroundColor`, không khai
+ * `image` — expo-splash-screen khi đó sinh ra một drawable TRONG SUỐT, nên
+ * lớp gốc còn mỗi màu nền. Logo chỉ hiện một lần duy nhất, ở lớp 2.
  *
- * Giữ được điều đó phải trả giá bằng ba luật, phá luật nào cũng ra đúng cái
- * lỗi "logo hiện hai lần":
+ * Đó là cách thứ ba, sau khi hai cách trước đều bị người dùng đọc ra thành
+ * "logo hiện hai lần":
  *
- *   a. Cùng MÀU NỀN. Đây là luật khó nhất, vì hai lớp đọc được hai thứ
- *      KHÁC NHAU và không lớp nào đọc được thứ của lớp kia:
+ *   lần 1  hai lớp dùng chung ảnh, lớp 2 chạy tiếp từ đúng cỡ và đúng chỗ
+ *          của icon lớp 1 (START_SCALE 0.655, START_SHIFT 52 — hai số ĐO
+ *          được từ tài nguyên prebuild). Về hình học thì khớp, nhưng mắt
+ *          vẫn bắt được khoảnh khắc đổi tay giữa hai lớp.
+ *   lần 2  ghim nền lớp 1 lại một màu để hết nháy màu. Hết nháy màu thật,
+ *          nhưng logo vẫn hiện hai lần vì icon lớp 1 vẫn còn đó.
+ *   lần 3  gỡ hẳn icon lớp 1. Không còn gì để nối thì không còn mối nối.
+ *
+ * Hai luật dưới đây vẫn còn hiệu lực:
+ *
+ *   a. Cùng MÀU NỀN. Vẫn là luật khó nhất dù logo đã bỏ, vì hai lớp đọc
+ *      được hai thứ KHÁC NHAU và không lớp nào đọc được thứ của lớp kia:
  *
  *        lớp 1  chạy trước cả JavaScript, trước cả khi app kịp sống. Nó chỉ
  *               đọc được tài nguyên của hệ điều hành, tức là cài đặt sáng/tối
  *               của ĐIỆN THOẠI — không bao giờ đọc được lựa chọn trong app.
- *               Nên app.json CỐ Ý chỉ khai một nền trắng, không khai khối
- *               `dark`. Xem đoạn "Vì sao lớp 1 ghim trắng" bên dưới.
+ *               Nên app.json CỐ Ý chỉ khai MỘT màu nền, không khai khối
+ *               `dark`. Xem đoạn "Vì sao lớp 1 ghim một màu" bên dưới.
  *
  *        lớp 2  là React, đọc được lựa chọn trong app — thứ lớp 1 không với
  *               tới, vì nó nằm trong ổ đĩa của app mà lúc đó app chưa chạy.
@@ -39,26 +50,21 @@ import { useTheme } from '../context/theme';
  *      đó chính là lỗi vừa báo.
  *
  *      Nên lớp 2 đi theo lựa chọn trong app, đúng thứ nó đọc được, còn lớp 1
- *      thì GHIM TRẮNG — xem đoạn ngay dưới.
+ *      thì GHIM MỘT MÀU — xem đoạn ngay dưới.
  *
  *   b. Logo ở lớp 2 phải hiện SẴN, không được mờ dần hay nở ra. Trước đây nó
  *      bắt đầu từ opacity 0 và scale 0.88: lớp 1 tắt là logo biến mất một
  *      nhịp rồi mới bung trở lại — người dùng đọc ra thành hai lần hiện.
  *      Giờ chỉ slogan và hai gạch màu là hiện dần.
  *
- *   c. Ảnh của lớp 1 phải là ảnh CHỈ CÓ VÒNG TRÒN (logo-mark.png), không có
- *      chữ. Từ Android 12, màn chào của hệ điều hành cắt ảnh theo một mặt nạ
- *      HÌNH TRÒN — expo-splash-screen 58 dựng theme kế thừa
- *      Theme.SplashScreen, đúng API đó. Đưa logo-full.png vào thì vòng tròn
- *      sống sót còn chữ "LostPets" bên dưới bị cắt cụt, nhìn như ảnh hỏng.
- *      Ảnh chỉ có vòng tròn thì mặt nạ không còn gì để cắt.
+ *   LUẬT CŨ ĐÃ BỎ, ghi lại để đừng ai khai `image` lại:
  *
- *   d. Vòng tròn của lớp 2 phải CHẠY TỪ chỗ lớp 1 để nó về. Android tự quyết
- *      cỡ icon màn chào, không cho đặt, nên hai vòng tròn không thể bằng nhau
- *      sẵn — lớp 1 nhỏ hơn và nằm giữa màn hình, lớp 2 to hơn và nằm cao hơn
- *      vì còn chừa chỗ cho chữ với slogan bên dưới. Cắt phụt một cái là mắt
- *      đọc ra "hai tấm ảnh". Cho nó phóng và trượt lên trong 320ms thì mắt
- *      đọc ra "một vòng tròn đang nở" — vẫn một vật, không phải hai.
+ *      Hồi lớp 1 còn ảnh, ảnh đó BẮT BUỘC chỉ được có vòng tròn, không có
+ *      chữ. Từ Android 12 màn chào của hệ điều hành cắt ảnh theo mặt nạ
+ *      HÌNH TRÒN chỉ để lộ 2/3 tấm — đưa logo-full.png vào thì vòng tròn
+ *      sống sót còn chữ "LostPets" bên dưới bị cắt cụt, nhìn như ảnh hỏng.
+ *      Luật đó vẫn đúng với Android, chỉ là app không còn đưa ảnh nào vào
+ *      lớp 1 nữa nên không phải tuân theo.
  *
  * ----------------------------------------------------------------------
  * Vì sao chế độ tối dùng ẢNH KHÁC
@@ -72,19 +78,36 @@ import { useTheme } from '../context/theme';
  * nền màn hình, không để lại khối chữ nhật.
  *
  * ----------------------------------------------------------------------
- * Vì sao LỚP 1 GHIM TRẮNG, không khai khối `dark`
+ * MÀU NỀN LỚP 1 PHẢI BẰNG `background` CỦA BẢNG SÁNG
+ *
+ * app.json khai #F7F7F3 — đúng mã `background` trong theme.ts, và cũng đúng
+ * nền trang của web. Ba chặng liền một mạch, không chặng nào lệch:
+ *
+ *   lớp gốc #F7F7F3  ->  lớp React colors.background #F7F7F3  ->  app #F7F7F3
+ *
+ * Trước đây lớp gốc để #FFFFFF trong khi nền app là #F7F7F3, nên có một bậc
+ * nhảy nhỏ lúc bàn giao. Nhỏ thật, nhưng nhỏ mới là vấn đề: một bước nhảy hơn
+ * một nấc kéo ngang hết màn hình thì mắt đọc ra đường nối bị hở chứ không đọc
+ * ra "sang lớp khác" — đúng cái bẫy đã gặp ở mép dưới ba khung kể chuyện bên
+ * web. ĐỔI `background` trong theme.ts thì phải đổi cả app.json theo.
+ *
+ * KHÔNG dùng #F9F0E3. Đó là kem của ba khung kể chuyện bên web, không phải
+ * nền trang; lấy nó thì màn chào kem mà app lại #F7F7F3, lại sinh ra đúng cái
+ * bậc nhảy vừa bỏ.
+ *
+ * Vì sao LỚP 1 GHIM MỘT MÀU, không khai khối `dark`
  *
  * Đã từng khai. Khối `dark` trong app.json làm prebuild đẻ ra
  * values-night/colors.xml, và Android chọn tệp đó theo cài đặt của MÁY.
  * Hậu quả: lớp 1 đi theo máy trong khi lớp 2 đi theo app — hai lớp nghe hai
  * người khác nhau, nên ai để máy tối mà chưa vào Cài đặt của app (app mặc
- * định SÁNG) sẽ thấy navy rồi mới sang trắng.
+ * định SÁNG) sẽ thấy navy rồi mới sang màu nền sáng.
  *
  * Đó là trường hợp ĐÔNG NHẤT, vì app không đọc cài đặt máy nên người dùng
- * phải tự vào chọn thì app mới tối. Ghim trắng thì mọi người để app ở mặc
+ * phải tự vào chọn thì app mới tối. Ghim một màu thì mọi người để app ở mặc
  * định đều thấy liền mạch, bất kể máy để gì.
  *
- * Cái giá: ai đã cố ý chọn chế độ tối TRONG app sẽ thấy một nháy trắng ở
+ * Cái giá: ai đã cố ý chọn chế độ tối TRONG app sẽ thấy một nháy sáng ở
  * đầu rồi mới vào nền tối. Đổi một cú flip hiếm lấy một cú flip hiếm hơn —
  * và cú này kết thúc ĐÚNG màu người dùng chọn, còn cú kia thì không.
  *
@@ -122,38 +145,25 @@ const LOGO_WIDTH = 220;
 const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 590) / 471);
 
 /*
- * Hai số để nối liền lớp 1 với lớp 2 — xem luật (d) ở đầu file.
+ * Hai số cho HIỆU ỨNG VÀO của logo.
  *
- * START_SCALE: vòng tròn của lớp 1 nhỏ hơn, và nhỏ hơn đúng HAI PHẦN BA.
+ * Trước đây đây là hai số ĐO ĐƯỢC: 0.655 và 52dp, tính ra từ đúng cỡ và đúng
+ * chỗ mà Android đặt icon ở lớp chào gốc, để vòng tròn của lớp này chạy tiếp
+ * từ icon đó thành một mạch liền. Người dùng vẫn đọc ra "logo hiện hai lần",
+ * nên nay ICON CỦA LỚP GỐC ĐÃ BỊ GỠ HẲN — app.json không khai `image` nữa,
+ * expo-splash-screen sinh ra một drawable trong suốt, lớp gốc còn mỗi nền
+ * nền. Xem đoạn "Vì sao lớp gốc không còn logo" ở đầu file.
  *
- * Con số này ĐO ĐƯỢC chứ không phỏng đoán. expo-splash-screen dựng ảnh cho
- * lớp 1 trong một tấm 288x288dp rồi đặt logo 220dp vào giữa — xem
- * android/app/src/main/res/drawable-mdpi/splashscreen_logo.png sau khi
- * prebuild, khung bao của phần không trong suốt là 216x220dp.
+ * Không còn icon nào để chạy tiếp, nên hai số cũ mất hết căn cứ: giữ 0.655
+ * với 52dp thì logo bắt đầu nhỏ xíu ở thấp rồi trượt lên — chạy tiếp từ một
+ * thứ không tồn tại, nhìn còn lạ hơn.
  *
- * Nhưng Android chỉ để lộ ra VÒNG TRÒN GIỮA bằng 2/3 tấm ảnh, tức 192dp;
- * phần ngoài bị mặt nạ cắt. Nên logo hiện ra trên màn hình chỉ còn
- *
- *     216 * 192/288 = 144dp,  so với 220dp của lớp 2 là 0.655
- *
- * Lần đầu tôi đặt 0.87 vì tưởng cả tấm ảnh hiện ra. Lệch 30% — đủ để mắt
- * thấy logo nhảy một cái, đúng thứ đang cố bỏ. Đo rồi mới đúng.
- *
- * Tỉ lệ 2/3 là hằng số trong đặc tả màn chào Android 12, không phải thứ
- * riêng của máy nào, nên nó đúng trên mọi máy Android 12 trở lên.
- *
- * START_SHIFT: lớp 1 đặt vòng tròn ngay giữa màn hình. Lớp 2 thì xếp cả cụm
- * (logo + hai gạch + slogan) vào giữa, nên riêng vòng tròn bị đẩy lên cao hơn.
- * Tính ra khoảng cách đó:
- *
- *   vòng tròn chiếm 479/590 chiều cao ảnh -> tâm vòng tròn cách đỉnh ảnh
- *     LOGO_HEIGHT * 479/590 / 2 ~ 112dp
- *   cả cụm cao  = 276 (ảnh) + 16 (mt-lg) + 4 (gạch) + 12 (mt-md) + 20 (slogan)
- *               = 328dp, đặt giữa nên nửa trên là 164dp
- *   lệch = 164 - 112 = 52dp  -> bắt đầu thấp hơn 52dp rồi trượt lên 0
+ * Hai số dưới đây KHÔNG đo được từ đâu cả, vì không còn gì để đo. Chúng là
+ * lựa chọn thẩm mỹ: nở nhẹ và nhích lên một chút cho logo "vào" chứ không
+ * bật ra. Đổi chúng không làm hỏng gì — chỉ đổi cảm giác lúc mở app.
  */
-const START_SCALE = 0.655;
-const START_SHIFT = 52;
+const START_SCALE = 0.92;
+const START_SHIFT = 12;
 
 export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
   const { t } = useLanguage();
