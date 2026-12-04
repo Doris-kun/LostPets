@@ -59,6 +59,10 @@ const CAP: [string, keyof Colors, keyof Colors, number][] = [
   ['Chữ AI trên nền AI', 'aiText', 'aiBg', 4.5],
   ['Chữ trên nút AI', 'onPrimary', 'aiAccent', 4.5],
   ['Chữ trên khung liên hệ', 'text', 'contactBg', 4.5],
+  // Trang Liên hệ lấy đúng dáng của web: ô icon kem, icon và nút viền màu
+  // accent. Hai dòng này khoá cặp đó lại.
+  ['Icon trên ô kem trang Liên hệ', 'accentText', 'contactBg', 4.5],
+  ['Viền nút Soạn thư trên nền thẻ', 'accentText', 'background', 3],
 
   // Màu chữ riêng cho từng chế độ. Bốn màu thương hiệu giống hệt nhau ở cả
   // hai chế độ nên dùng thẳng làm màu chữ thì chỉ đúng được một bên.

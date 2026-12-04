@@ -136,20 +136,29 @@ export default function ContactScreen({ navigation }: Props) {
       <Text className="mt-sm text-[13.5px] leading-[21px] text-text-soft">{c.intro}</Text>
 
       {/* ---- Trợ lý ---- */}
-      <View className="mt-lg rounded-md border border-ai-border bg-ai-bg p-lg">
-        <View className="h-11 w-11 items-center justify-center rounded-md bg-ai-accent">
-          <Ionicons name="chatbubble-ellipses" size={iconSize.xl} color={colors.onPrimary} />
+      {/*
+        HAI THẺ GIỐNG HỆT NHAU, đúng như web: nền thẻ trắng, viền nhạt, ô icon
+        kem với icon nâu-cam. Khác nhau chỉ ở cái nút bên dưới.
+
+        Trước đây thẻ trợ lý tô TÍM (bộ màu `ai-*`) còn thẻ email tô kem với
+        icon xanh ngọc — ba tông màu cho một trang hai thẻ. Bộ `ai-*` sinh ra
+        cho khối gợi ý ghép đôi bằng AI ở màn chi tiết, mượn sang đây thì trang
+        Liên hệ trông như của một app khác.
+      */}
+      <View className="mt-lg rounded-md border border-border-light bg-background p-lg">
+        <View className="h-11 w-11 items-center justify-center rounded-md bg-contact-bg">
+          <Ionicons name="chatbubble-ellipses" size={iconSize.xl} color={colors.accentText} />
         </View>
 
-        <Text className="mt-md text-[15px] font-extrabold text-ai-text">{c.chatH}</Text>
+        <Text className="mt-md text-[15px] font-extrabold text-text">{c.chatH}</Text>
         <Text className="mt-sm text-[12.5px] leading-[19px] text-text-soft">{c.chatP}</Text>
 
         <TouchableOpacity
-          className="mt-md min-h-11 items-center justify-center rounded-md bg-ai-accent"
+          className="mt-md min-h-11 items-center justify-center rounded-md border border-action-border bg-action"
           onPress={() => navigation.navigate('Chat')}
           activeOpacity={0.85}
         >
-          <Text className="text-[14px] font-bold text-on-primary">{c.chatBtn}</Text>
+          <Text className="text-[14px] font-bold text-on-action">{c.chatBtn}</Text>
         </TouchableOpacity>
       </View>
 
@@ -158,12 +167,12 @@ export default function ContactScreen({ navigation }: Props) {
         không gửi đi đâu còn tệ hơn là không có nút nào.
       */}
       {!!CONTACT_EMAIL && (
-        <View className="mt-md rounded-md border border-contact-border bg-contact-bg p-lg">
-          <View className="h-11 w-11 items-center justify-center rounded-md bg-primary">
-            <Ionicons name="mail-outline" size={iconSize.xl} color={colors.onPrimary} />
+        <View className="mt-md rounded-md border border-border-light bg-background p-lg">
+          <View className="h-11 w-11 items-center justify-center rounded-md bg-contact-bg">
+            <Ionicons name="mail-outline" size={iconSize.xl} color={colors.accentText} />
           </View>
 
-          <Text className="mt-md text-[15px] font-extrabold text-teal-text">{c.mailH}</Text>
+          <Text className="mt-md text-[15px] font-extrabold text-text">{c.mailH}</Text>
           <Text className="mt-sm text-[12.5px] leading-[19px] text-text-soft">{c.mailP}</Text>
 
           {/*
@@ -172,16 +181,24 @@ export default function ContactScreen({ navigation }: Props) {
             được — đổi nhãn chỉ chặn loại quét hời hợt.
           */}
           <TouchableOpacity
-            className="mt-md min-h-11 flex-row items-center justify-center gap-1.5 rounded-md border-[1.5px] border-border-strong bg-surface"
+            /*
+              Nút VIỀN, màu `accent-text` — đúng như web, nơi nút này là
+              `border-2 border-accent text-accent`.
+
+              Nền để trong suốt chứ không `bg-surface`: `surface` nay là màu
+              NỀN TRANG, mà nút này nằm trên thẻ trắng — tô nền trang lên thẻ
+              trắng thì ra một mảng ngà lạc lõng.
+            */
+            className="mt-md min-h-11 flex-row items-center justify-center gap-1.5 rounded-md border-[1.5px] border-accent-text"
             onPress={sendMail}
             activeOpacity={0.85}
           >
             <Ionicons
               name={copied ? 'checkmark' : 'mail-outline'}
               size={iconSize.md}
-              color={colors.textSoft}
+              color={colors.accentText}
             />
-            <Text className="text-[14px] font-bold text-text-soft">
+            <Text className="text-[14px] font-bold text-accent-text">
               {copied ? c.copied : c.mailBtn}
             </Text>
           </TouchableOpacity>
