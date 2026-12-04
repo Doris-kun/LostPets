@@ -31,7 +31,7 @@ gì.
 
 | Biến | Dùng ở đâu |
 |---|---|
-| `VITE_API_URL` | `src/api.js` — địa chỉ back-end. `.env.production` và `Dockerfile` cùng khai `https://lostpets-kz3s.onrender.com`; chỉ rơi về `http://localhost:3000` khi chạy `npm run dev` |
+| `VITE_API_URL` | `src/api.js` — địa chỉ back-end. Bản production đọc từ `.env.production` (`https://lostpets-kz3s.onrender.com`); chỉ rơi về `http://localhost:3000` khi chạy `npm run dev`. Đừng khai lại biến này ở Dockerfile hay Render — biến môi trường thật đè lên tệp .env |
 | `VITE_GOOGLE_CLIENT_ID` | `src/components/SocialLogin.jsx` |
 | `VITE_FACEBOOK_APP_ID` | `src/components/SocialLogin.jsx` |
 
