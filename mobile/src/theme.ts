@@ -140,6 +140,23 @@ export const lightColors = {
   /*
    * BA MỨC NỀN, lấy đúng của web để hai bên đặt cạnh nhau là một bộ.
    *
+   * ĐỌC KỸ TÊN — HAI KHOÁ ĐẦU NGHE NGƯỢC VỚI VAI CỦA CHÚNG:
+   *
+   *   background   màu THẺ: PetCard, bảng lọc, hộp thoại, khối trong Cài đặt
+   *   surface      màu NỀN TRANG của các màn chính: Home, Bài của tôi,
+   *                Cài đặt, Chat — chúng viết `flex-1 bg-surface`
+   *
+   * Đây là bẫy đã sập một lần, ghi lại để đừng sập lần nữa. Lúc đồng bộ màu
+   * với web, tôi đọc TÊN rồi gán `background` = nền trang và `surface` = thẻ,
+   * không soi chỗ dùng. Toàn app lật ngược: trang trắng tinh, thẻ ngà — đúng
+   * ngược với web, và người dùng nhận ra ngay khi đặt hai ảnh cạnh nhau.
+   *
+   * Trước đợt đó hai giá trị gần nhau (#FFFFFF với #F7FAFB) nên gán ngược
+   * cũng không ai thấy. Kéo chúng xa nhau ra thì cái tên sai mới lộ.
+   *
+   * Vì sao không đổi tên cho đúng: tên này nằm ở hơn 40 chỗ trong 13 màn và
+   * 7 component. Đổi tên là một đợt sửa riêng, không gộp vào đợt đổi màu.
+   *
    * Trước đây app xếp ngược web: nền trang trắng tinh rồi thẻ TỐI hơn nền.
    * Web thì nền trang hơi ngà rồi thẻ TRẮNG nổi lên trên. Đổi nền mà không
    * đổi thẻ thì thẻ tan vào nền — #F7F7F3 với #F7FAFB gần như cùng một màu
@@ -153,8 +170,8 @@ export const lightColors = {
    * tới: đối chiếu rồi, hai bên đã trùng nhau từng mã một, vì thang `gray`
    * của web vốn lấy từ chính app này.
    */
-  background: '#F7F7F3',
-  surface: '#FFFFFF',
+  background: '#FFFFFF',
+  surface: '#F7F7F3',
   surfaceTint: '#F7FAFB',
 
   // Khung "Liên hệ" ở màn chi tiết — tông ấm để tách khỏi phần còn lại
@@ -273,8 +290,8 @@ export const darkColors: Colors = {
   border: '#243845',
   borderLight: '#1B2B36',
   // Cùng ba mức như bảng sáng, lấy đúng của web. surfaceTint vốn đã trùng.
-  background: '#09111C',
-  surface: '#14202C',
+  background: '#14202C',
+  surface: '#09111C',
   surfaceTint: '#1C303D',
 
   contactBg: '#2A2017',

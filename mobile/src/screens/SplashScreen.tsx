@@ -80,10 +80,15 @@ import { useTheme } from '../context/theme';
  * ----------------------------------------------------------------------
  * MÀU NỀN LỚP 1 PHẢI BẰNG `background` CỦA BẢNG SÁNG
  *
- * app.json khai #F7F7F3 — đúng mã `background` trong theme.ts, và cũng đúng
- * nền trang của web. Ba chặng liền một mạch, không chặng nào lệch:
+ * app.json khai #F7F7F3 — đúng mã `surface` trong theme.ts, và cũng đúng nền
+ * trang của web. Ba chặng liền một mạch, không chặng nào lệch:
  *
- *   lớp gốc #F7F7F3  ->  lớp React colors.background #F7F7F3  ->  app #F7F7F3
+ *   lớp gốc #F7F7F3  ->  lớp React colors.surface #F7F7F3  ->  nền trang #F7F7F3
+ *
+ * LẤY `surface` CHỨ KHÔNG `background`, dù cái tên nghe ngược. Trong app này
+ * `background` là màu THẺ (PetCard, bảng lọc, hộp thoại đều dùng nó), còn
+ * `surface` mới là nền trang của các màn chính. Xem khối ghi chú về hai khoá
+ * đó trong theme.ts.
  *
  * Trước đây lớp gốc để #FFFFFF trong khi nền app là #F7F7F3, nên có một bậc
  * nhảy nhỏ lúc bàn giao. Nhỏ thật, nhưng nhỏ mới là vấn đề: một bước nhảy hơn
@@ -310,7 +315,7 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
       */}
       <View
         className="flex-1 items-center justify-center"
-        style={{ backgroundColor: colors.background }}
+        style={{ backgroundColor: colors.surface }}
       >
         {/* opacity do Animated giữ, đổi từng khung hình -> phải ở style */}
         <Animated.View className="items-center" style={{ opacity: contentOpacity }}>

@@ -50,8 +50,8 @@
     --color-border-strong: 115 145 165;
     --color-border: 227 233 237;
     --color-border-light: 241 245 247;
-    --color-background: 247 247 243;
-    --color-surface: 255 255 255;
+    --color-background: 255 255 255;
+    --color-surface: 247 247 243;
     --color-surface-tint: 247 250 251;
     --color-contact-bg: 255 247 237;
     --color-contact-border: 254 215 170;
@@ -103,8 +103,8 @@
     --color-border-strong: 80 124 152;
     --color-border: 36 56 69;
     --color-border-light: 27 43 54;
-    --color-background: 9 17 28;
-    --color-surface: 20 32 44;
+    --color-background: 20 32 44;
+    --color-surface: 9 17 28;
     --color-surface-tint: 28 48 61;
     --color-contact-bg: 42 32 23;
     --color-contact-border: 107 74 30;
