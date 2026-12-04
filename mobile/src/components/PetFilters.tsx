@@ -3,7 +3,6 @@ import {
   Animated,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Text,
   TextInput,
   TouchableOpacity,
@@ -218,14 +217,25 @@ export default function PetFilters({
         dưới đáy đúng bằng chiều cao bàn phím. Khung này đã có
         justifyContent: flex-end nên bảng lọc tự bị đẩy lên theo.
 
-        Android để undefined, KHÔNG đặt behavior: hệ điều hành đã xử lý rồi,
-        đặt thêm là đẩy hai lần, bảng lọc bay lên lưng chừng màn hình.
+        ANDROID CŨNG PHẢI ĐẶT behavior. Trước đây để undefined, với lý do
+        "hệ điều hành đã xử lý rồi, đặt thêm là đẩy hai lần". Lý do đó
+        đúng với màn hình THƯỜNG, sai với bảng này.
+
+        Bảng lọc nằm trong <Modal>, mà Modal của React Native mở hẳn một
+        CỬA SỔ RIÊNG ở tầng hệ điều hành. `windowSoftInputMode=adjustResize`
+        khai trong AndroidManifest chỉ áp cho cửa sổ chính của app, không
+        với tới cửa sổ của Modal. Nên không ai đẩy cả: bàn phím trượt lên
+        đè thẳng lên ô Khu vực, gõ xong không thấy mình gõ gì — đúng ảnh
+        chụp người dùng gửi.
+
+        Không còn lo "đẩy hai lần" vì ở trong Modal thì hệ điều hành đẩy
+        KHÔNG lần nào.
       */}
       <KeyboardAvoidingView
         className="flex-1 justify-end"
         // scrim không class hoá được: lưu dạng rgba() đã kèm sẵn độ trong suốt
         style={{ backgroundColor: colors.scrim }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <Animated.View
           className="rounded-t-[24px] bg-background px-lg pt-lg"

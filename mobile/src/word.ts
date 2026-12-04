@@ -16,10 +16,10 @@ const vi = {
   'brand.slogan': 'Đăng một tin, mở một lối về',
 
   'tab.home': 'Trang chủ',
-  'tab.mine': 'Bài của tôi',
+  'tab.mine': 'Tin của tôi',
   'tab.settings': 'Cài đặt',
 
-  'mine.title': 'Bài của tôi',
+  'mine.title': 'Tin của tôi',
   'mine.emptyTitle': 'Bạn chưa đăng bài nào',
   'mine.emptyText': 'Bấm nút + ở trang chủ để đăng bài đầu tiên',
   'mine.count': '{n} bài',

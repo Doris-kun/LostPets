@@ -321,19 +321,39 @@ export default function SocialLogin() {
       </View>
 
       {dungDuocGoogle && (
-        /* Nền trắng, viền xám: đúng bản sáng trong hướng dẫn nút của Google */
+        /*
+          Nền trắng, viền xám: đúng bản sáng trong hướng dẫn nút của Google.
+          Hình dáng thì lấy đúng của web — người dùng đặt hai bên cạnh nhau và
+          chỉ ra là khác:
+
+            viên thuốc  rounded-full, không phải rounded-md
+            viền 1px    không phải 1.5px
+            icon NEO TRÁI, chữ căn giữa cả bề ngang — không phải icon với chữ
+                        đứng cạnh nhau rồi cùng căn giữa
+            chữ 14px    font-medium, không phải 15px font-bold
+
+          Icon đặt tuyệt đối nên nó KHÔNG đẩy chữ lệch: chữ căn giữa theo cả
+          nút, đúng như web. Để icon trong luồng rồi căn giữa cả cụm thì chữ bị
+          đẩy sang phải một nửa bề rộng icon, và hai nút dài ngắn khác nhau sẽ
+          lệch chữ khác nhau.
+        */
         <TouchableOpacity
-          className="mb-md min-h-12 flex-row items-center justify-center gap-sm rounded-md border-[1.5px] border-google-border bg-google-bg px-lg"
+          className="mb-md min-h-12 flex-row items-center rounded-full border border-google-border bg-google-bg px-lg"
           onPress={() => start('google')}
           disabled={busy !== null}
           activeOpacity={0.8}
         >
-          {busy === 'google' ? (
-            <ActivityIndicator size="small" color={colors.onGoogle} />
-          ) : (
-            <Ionicons name="logo-google" size={iconSize.xl} color={colors.googleIcon} />
-          )}
-          <Text className="text-[15px] font-bold text-on-google">
+          <View className="absolute left-lg">
+            {busy === 'google' ? (
+              <ActivityIndicator size="small" color={colors.onGoogle} />
+            ) : (
+              <Ionicons name="logo-google" size={iconSize.xl} color={colors.googleIcon} />
+            )}
+          </View>
+          <Text
+            className="w-full text-center text-[14px] font-medium text-on-google"
+            numberOfLines={1}
+          >
             {t(busy === 'google' ? 'social.working' : 'social.google')}
           </Text>
         </TouchableOpacity>

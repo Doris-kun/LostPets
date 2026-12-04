@@ -61,8 +61,8 @@ const CONTENT: Record<'vi' | 'en', Content> = {
     mailH: 'Gửi email',
     mailP:
       'Dành cho việc cần người xem: yêu cầu xoá tài khoản, hỏi về dữ liệu của bạn, hoặc báo lỗi. Nhớ nói rõ email hoặc mã tin liên quan để tra cho nhanh.',
-    mailBtn: 'Gửi email',
-    copied: 'Đã chép địa chỉ',
+    mailBtn: 'Soạn thư',
+    copied: 'Đã sao chép địa chỉ email.',
     note: 'App là đồ án của sinh viên, không có tổng đài. Email thường được trả lời trong vài ngày.',
     mailSubject: 'LostPets — liên hệ',
   },
@@ -76,8 +76,8 @@ const CONTENT: Record<'vi' | 'en', Content> = {
     mailH: 'Send an email',
     mailP:
       'For anything that needs a person: deleting your account, questions about your data, or reporting a bug. Mention the email address or listing code involved so it can be found quickly.',
-    mailBtn: 'Send email',
-    copied: 'Address copied',
+    mailBtn: 'Write an email',
+    copied: 'Email address copied.',
     note: 'This app is a student project and has no phone support. Email is usually answered within a few days.',
     mailSubject: 'LostPets — contact',
   },
