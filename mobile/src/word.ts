@@ -23,6 +23,13 @@ const vi = {
   'mine.emptyTitle': 'Bạn chưa đăng bài nào',
   'mine.emptyText': 'Bấm nút + ở trang chủ để đăng bài đầu tiên',
   'mine.count': '{n} bài',
+  // Ba con số hoạt động trong mục Tài khoản — lấy đúng chữ của trang
+  // /profile bên web để hai bên đọc như một.
+  'mine.total': 'Tổng số tin',
+  'mine.open': 'Đang tìm',
+  'mine.resolved': 'Đã đoàn tụ',
+  'profile.stats': 'Hoạt động',
+  'profile.statsError': 'Không tải được số tin.',
 
   'settings.account': 'TÀI KHOẢN',
   'settings.display': 'HIỂN THỊ',
@@ -165,7 +172,11 @@ const vi = {
   'settings.contact': 'Liên hệ',
   'settings.contactSub': 'Hỏi trợ lý, hoặc gửi email cho nhóm',
   'home.results': '{n} bài đăng',
-  'home.featured': 'TIN MỚI NHẤT',
+  // Hai nhãn ghép lại thành huy hiệu "Tin mới nhất • Nổi bật", đúng như web.
+  // Chữ thường chứ không IN HOA: lớp vẽ đã có `uppercase` rồi, để in hoa sẵn
+  // trong từ điển thì bản tiếng Anh ở chỗ khác lại không in hoa theo.
+  'home.featured': 'Tin mới nhất',
+  'home.featuredTag': 'Nổi bật',
   'home.more': 'Các bài đăng khác',
   'home.view': 'Xem chi tiết',
   'home.emptyTitle': 'Chưa có bài nào',
@@ -462,6 +473,11 @@ const en: Record<WordKey, string> = {
   'mine.emptyTitle': 'You have not posted yet',
   'mine.emptyText': 'Tap + on the home screen to post your first one',
   'mine.count': '{n} posts',
+  'mine.total': 'Total posts',
+  'mine.open': 'Still looking',
+  'mine.resolved': 'Reunited',
+  'profile.stats': 'Activity',
+  'profile.statsError': 'Could not load your posts.',
 
   'settings.account': 'ACCOUNT',
   'settings.display': 'DISPLAY',
@@ -601,7 +617,8 @@ const en: Record<WordKey, string> = {
   'settings.contact': 'Contact',
   'settings.contactSub': 'Ask the assistant, or email us',
   'home.results': '{n} posts shown',
-  'home.featured': 'LATEST POST',
+  'home.featured': 'Latest Post',
+  'home.featuredTag': 'Featured',
   'home.more': 'More posts',
   'home.view': 'View details',
   'home.emptyTitle': 'No posts yet',

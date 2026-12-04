@@ -843,16 +843,16 @@ function Featured({
   const away =
     me && hasPoint(pet) ? formatDistanceKm(distanceKm(me, { lat: pet.lat, lng: pet.lng })) : '';
 
-  const facts: { key: WordKey; value: string }[] = [];
-  if (pet.color) facts.push({ key: 'detail.color', value: pet.color });
-  if (away) facts.push({ key: 'detail.distance', value: away });
-  if (pet.area) facts.push({ key: 'detail.area', value: pet.area });
-
-  const shown = facts.slice(0, 2);
-
-  // Khu vực đã nằm trong ô thì bỏ dòng khu vực riêng đi, không ai muốn đọc
-  // cùng một chỗ hai lần cách nhau ba dòng.
-  const areaInBox = shown.some((f) => f.key === 'detail.area');
+  /*
+   * Màu lông và khoảng cách KHÔNG còn xếp vào ô có nhãn nữa.
+   *
+   * Màu lông nay là một chip, đứng cạnh loài và giống — đúng như web. Khoảng
+   * cách thì web không có (web chỉ có nút "Hiện khoảng cách"), nhưng trên điện
+   * thoại nó hữu ích hơn hẳn nên giữ lại, cho xuống dòng khu vực.
+   *
+   * Khoảng cách cần CẢ HAI điều kiện: tin có ghim toạ độ, và máy đã biết vị
+   * trí người xem. Thiếu một trong hai thì chuỗi rỗng và dòng đó không hiện.
+   */
 
   return (
     <View>
@@ -873,7 +873,19 @@ function Featured({
 
       <TouchableOpacity
         // Luật 44pt: cao theo tỉ lệ ảnh
-        className="mb-lg overflow-hidden rounded-lg border border-border-light bg-surface"
+        /*
+          VIỀN NÂU + NỀN KEM, lấy đúng của web.
+
+          Trước đây là `border-border-light bg-surface`. Hai chỗ đều sai:
+          viền nhạt quá nên thẻ không tách khỏi nền, còn `surface` sau đợt
+          đổi màu chính là MÀU NỀN TRANG — thẻ nổi bật tô đúng màu nền thì
+          nó tan vào nền, hết "nổi bật".
+
+          `contact-bg` (#FFF7ED) là màu web gọi là `accent-soft` và dùng cho
+          đúng thẻ này. Tên bên app hẹp hơn vai nó gánh — xem ghi chú trong
+          theme.ts.
+        */
+        className="mb-lg overflow-hidden rounded-[18px] border-2 border-action-border bg-contact-bg"
         style={shadow.card}
         onPress={onPress}
         activeOpacity={0.9}
@@ -907,32 +919,66 @@ function Featured({
         </View>
 
         <View className="p-lg">
-          <Text className="mb-sm text-[10px] font-extrabold tracking-[1.2px] text-accent-text">
-            {t('home.featured')}
-          </Text>
-          <Text className="text-[20px] font-extrabold text-text" numberOfLines={1}>
+          {/*
+            HUY HIỆU CAM ĐẶC, ghép hai nhãn — đúng như web: "Tin mới nhất •
+            Nổi bật". Trước đây chỉ là một dòng chữ cam nhạt, không ai đọc ra
+            là tin này được ưu tiên.
+
+            Nền `brand-orange` chứ không `action`: `action` nay là màu be của
+            nút, còn đây là huy hiệu phải đập vào mắt.
+
+            self-start để huy hiệu chỉ rộng bằng chữ, không kéo hết hàng.
+          */}
+          <View className="mb-sm flex-row items-center self-start rounded-full bg-brand-orange px-md py-[5px]">
+            <Text className="text-[10.5px] font-extrabold uppercase tracking-[0.8px] text-on-brand">
+              {t('home.featured')}
+            </Text>
+            {/*
+              Chấm ngăn giữa hai nhãn VẼ BẰNG MỘT Ô TRÒN, không gõ ký tự "•".
+              Luật của source.test.ts: không mượn glyph làm hình trang trí —
+              trình đọc màn hình sẽ đọc nó ra thành một từ, và cỡ với vị trí
+              của nó đổi theo từng bộ phông.
+            */}
+            <View className="mx-1.5 h-[3px] w-[3px] rounded-full bg-on-brand opacity-70" />
+            <Text className="text-[10.5px] font-extrabold uppercase tracking-[0.8px] text-on-brand">
+              {t('home.featuredTag')}
+            </Text>
+          </View>
+
+          <Text className="text-[26px] font-extrabold leading-[31px] text-text" numberOfLines={2}>
             {pet.name || pet.breed}
           </Text>
-          <Text className="mt-0.5 text-[13px] text-text-muted" numberOfLines={1}>
-            {pet.species} · {pet.breed}
-          </Text>
-          {/* flex-1 cho mỗi ô: một ô thì chiếm cả hàng, hai ô thì chia đôi */}
-          <View className="mt-md flex-row gap-sm">
-            {shown.map((f) => (
-              <View key={f.key} className="flex-1 rounded-md bg-surface-tint px-md py-sm">
-                <Text className="text-[10px] font-extrabold tracking-[0.5px] text-text-muted">
-                  {t(f.key)}
-                </Text>
-                <Text className="mt-px text-[13px] font-semibold text-text" numberOfLines={1}>
-                  {f.value}
-                </Text>
+          {/*
+            BA CHIP thay cho hai ô xám có nhãn, đúng như web: loài tô đặc, còn
+            giống và màu lông thì viền.
+
+            Ô có nhãn ("MÀU LÔNG" bên trên, giá trị bên dưới) tốn hai dòng cho
+            một mẩu tin ngắn, mà nhãn thì ai nhìn cũng đoán ra. Chip gọn hơn và
+            xếp được cả ba lên một hàng.
+
+            `flex-wrap`: ba chip dài gặp màn hẹp thì xuống dòng, không bị bóp.
+          */}
+          <View className="mt-md flex-row flex-wrap items-center gap-sm">
+            {!!pet.species && (
+              <View className="rounded-full bg-text px-md py-[5px]">
+                <Text className="text-[11.5px] font-bold text-background">{pet.species}</Text>
+              </View>
+            )}
+            {[pet.breed, pet.color].filter(Boolean).map((v) => (
+              <View
+                key={v}
+                className="rounded-full border border-border bg-background px-md py-[5px]"
+              >
+                <Text className="text-[11.5px] font-medium text-text-soft">{v}</Text>
               </View>
             ))}
           </View>
 
-          {!areaInBox && (
+          {(!!pet.area || !!away) && (
             <Text className="mt-sm text-[13px] text-text-soft" numberOfLines={1}>
               {pet.area}
+              {!!pet.area && !!away && ' — '}
+              {away}
             </Text>
           )}
 

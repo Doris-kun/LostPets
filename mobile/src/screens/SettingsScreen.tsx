@@ -9,7 +9,7 @@ import { useAuth } from '../context/auth';
 import api from '../api';
 import { clearPets } from '../cache';
 import { forgetPushToken, getLastPushReason } from '../notify';
-import type { MainTabParamList, RootStackParamList } from '../types';
+import type { MainTabParamList, Pet, RootStackParamList } from '../types';
 import { useLanguage } from '../context/language';
 import { useTheme } from '../context/theme';
 import { iconSize, spacing } from '../theme';
@@ -40,6 +40,46 @@ export default function SettingsScreen({ navigation }: Props) {
   const { t, lang, setLang } = useLanguage();
   const { colors, isDark, scheme, setScheme } = useTheme();
   const { user, isLoggedIn, isAdmin, logout } = useAuth();
+
+  /*
+   * Tin của chính mình, chỉ để đếm ba con số trong mục Tài khoản.
+   *
+   * null = CHƯA BIẾT (đang tải, hoặc chưa đăng nhập). Phân biệt với mảng rỗng
+   * là "đã tải xong, không có tin nào" — hai thứ đó phải hiện khác nhau: chưa
+   * biết thì gạch ngang, không có tin thì số 0.
+   */
+  const [tinCuaToi, setTinCuaToi] = useState<Pet[] | null>(null);
+  const [loiThongKe, setLoiThongKe] = useState(false);
+
+  /*
+   * useFocusEffect chứ không useEffect: quay lại màn này sau khi đăng tin hay
+   * đánh dấu đoàn tụ thì ba con số phải đúng ngay, không đợi mở lại app.
+   *
+   * Cờ `bo` chặn việc ghi vào state của một màn đã rời đi — rời màn giữa lúc
+   * đang gọi mạng là chuyện thường.
+   */
+  useFocusEffect(
+    useCallback(() => {
+      if (!isLoggedIn) {
+        setTinCuaToi(null);
+        setLoiThongKe(false);
+        return undefined;
+      }
+      let bo = false;
+      setLoiThongKe(false);
+      api
+        .myPets()
+        .then(({ data }) => {
+          if (!bo) setTinCuaToi(data.pets || []);
+        })
+        .catch(() => {
+          if (!bo) setLoiThongKe(true);
+        });
+      return () => {
+        bo = true;
+      };
+    }, [isLoggedIn]),
+  );
 
   /*
    * Đang gửi lại thư xác minh. Chỉ để đổi chữ trên nút — back-end có bộ đếm
@@ -163,6 +203,38 @@ export default function SettingsScreen({ navigation }: Props) {
               </View>
             )}
           </View>
+
+          {/*
+            BA CON SỐ HOẠT ĐỘNG, lấy đúng của trang /profile bên web.
+
+            Tính tại chỗ từ danh sách tin của chính mình chứ không gọi một
+            API đếm riêng: back-end không có endpoint đếm, mà `/pets/mine`
+            thì đã trả về đủ danh sách rồi. Web cũng làm đúng vậy.
+
+            CHƯA TẢI XONG thì hiện dấu gạch, KHÔNG hiện số 0. Hiện 0 là nói
+            sai sự thật — người dùng tưởng tin của mình mất hết.
+          */}
+          <Text className="mt-lg mb-sm text-[11px] font-bold tracking-[0.6px] text-text-muted">
+            {t('profile.stats')}
+          </Text>
+
+          {loiThongKe ? (
+            <Text className="text-[12.5px] text-text-muted">{t('profile.statsError')}</Text>
+          ) : (
+            <View className="flex-row">
+              <ConSo nhan={t('mine.total')} so={tinCuaToi ? tinCuaToi.length : null} mau="text-text" />
+              <ConSo
+                nhan={t('mine.open')}
+                so={tinCuaToi ? tinCuaToi.filter((p) => !p.resolved).length : null}
+                mau="text-accent-text"
+              />
+              <ConSo
+                nhan={t('mine.resolved')}
+                so={tinCuaToi ? tinCuaToi.filter((p) => p.resolved).length : null}
+                mau="text-primary"
+              />
+            </View>
+          )}
 
           {/*
             Lối vào trang quản trị. Giấu với người thường CHỈ để cho gọn mắt —
@@ -390,5 +462,23 @@ function Choice({ label, active, onPress }: { label: string; active: boolean; on
         {label}
       </Text>
     </TouchableOpacity>
+  );
+}
+
+/*
+ * Một con số hoạt động, kèm nhãn dưới chân.
+ *
+ * `so` nhận null nghĩa là CHƯA BIẾT — hiện dấu gạch chứ không hiện 0. Hiện 0
+ * lúc chưa tải xong là nói sai sự thật: người dùng đang có tin mà nhìn thấy
+ * "0 tin" sẽ tưởng tin của mình mất hết.
+ *
+ * Ba ô chia đều bằng flex-1 nên chúng thẳng hàng dù con số dài ngắn khác nhau.
+ */
+function ConSo({ nhan, so, mau }: { nhan: string; so: number | null; mau: string }) {
+  return (
+    <View className="flex-1">
+      <Text className={`text-[22px] font-extrabold ${mau}`}>{so === null ? '–' : so}</Text>
+      <Text className="mt-0.5 text-[11.5px] text-text-muted">{nhan}</Text>
+    </View>
   );
 }
