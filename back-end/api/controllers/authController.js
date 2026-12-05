@@ -257,6 +257,34 @@ const vaiTro = (user) =>
 const RESET_TTL_MS = 60 * 60 * 1000; // một giờ
 const hashResetToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
+// Mã 6 số để gõ tay. Hạn NGẮN hơn đường dẫn và có trần số lần sai, vì không
+// gian mã nhỏ: đường dẫn mang 64 ký tự ngẫu nhiên, không ai đoán nổi; mã 6 số
+// thì chỉ một triệu khả năng. 5 lần sai mỗi mã nghĩa là mỗi lá thư cho kẻ
+// đoán mò cơ hội 5 phần triệu, và mỗi lá thư mới lại bị forgotLimit chặn.
+const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+const RESET_CODE_MAX_TRIES = 5;
+const RESET_CODE_INVALID = 'Mã không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.';
+
+// crypto.randomInt chứ không Math.random: Math.random đoán trước được.
+const taoMaDatLai = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+
+// HMAC có khoá, gắn với tài khoản — KHÔNG dùng SHA-256 trần như đường dẫn.
+//
+// SHA-256 trần của mã 6 số thì ai đọc được database thử một triệu số trong
+// chưa tới một giây là ra mã. Có khoá JWT_SECRET (không nằm trong database)
+// thì phải lấy được cả khoá mới thử được. Gắn _id để cùng một mã của hai người
+// không ra cùng một chuỗi băm.
+const hashResetCode = (userId, code) =>
+  crypto.createHmac('sha256', process.env.JWT_SECRET).update(`${userId}:${code}`).digest('hex');
+
+// So hai chuỗi băm trong thời gian không đổi, để không ai dò từng ký tự qua
+// việc đo thời gian trả lời.
+const khopBam = (a, b) => {
+  const x = Buffer.from(String(a || ''), 'hex');
+  const y = Buffer.from(String(b || ''), 'hex');
+  return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y);
+};
+
 const appUrl = () => (process.env.APP_URL || 'http://localhost:8080').replace(/\/+$/, '');
 
 // Scheme của ứng dụng điện thoại, để thư đặt lại mật khẩu mở thẳng app thay vì
@@ -330,6 +358,12 @@ exports.forgotPassword = async (req, res) => {
     const token = crypto.randomBytes(32).toString('hex');
     user.resetHash = hashResetToken(token);
     user.resetExpires = new Date(Date.now() + RESET_TTL_MS);
+    // Mã 6 số đi kèm cùng lá thư. Yêu cầu mới thì mã cũ mất hiệu lực và số
+    // lần sai đếm lại từ đầu.
+    const code = taoMaDatLai();
+    user.resetCodeHash = hashResetCode(user._id, code);
+    user.resetCodeExpires = new Date(Date.now() + RESET_CODE_TTL_MS);
+    user.resetCodeTries = 0;
     await user.save();
 
     const webLink = `${appUrl()}/reset-password?token=${token}`;
@@ -346,11 +380,19 @@ exports.forgotPassword = async (req, res) => {
     // cả tiến trình. sendMail tự nuốt lỗi rồi, đây là lớp chặn cuối.
     sendMail({
       to: email,
-      subject: 'LostPets — đặt lại mật khẩu',
+      // KHÔNG đưa mã vào tiêu đề: tiêu đề hiện nguyên văn trong nhật ký gửi
+      // thư của Brevo, ai vào được trang quản lý Brevo cũng đọc được.
+      subject: 'LostPets — mã đặt lại mật khẩu',
       text: [
         `Chào ${user.name},`,
         '',
-        'Bấm vào đường dẫn dưới đây để đặt mật khẩu mới. Đường dẫn có hiệu lực trong một giờ.',
+        // Mã đứng ĐẦU thư: người đang mở trang quên mật khẩu chỉ cần đúng
+        // dòng này, và nhiều ứng dụng thư hiện vài dòng đầu ngay ở thông báo.
+        `Mã đặt lại mật khẩu của bạn: ${code}`,
+        '',
+        'Nhập mã này ở trang quên mật khẩu. Mã có hiệu lực trong 15 phút.',
+        '',
+        'Hoặc bấm vào đường dẫn dưới đây để đặt mật khẩu mới. Đường dẫn có hiệu lực trong một giờ.',
         '',
         // Đường web đứng TRƯỚC vì nó chạy được với mọi người. Đường app chỉ
         // chạy khi đã cài ứng dụng, mà ứng dụng thì chưa phát hành — để nó
@@ -377,20 +419,61 @@ exports.forgotPassword = async (req, res) => {
 exports.resetPassword = async (req, res) => {
   if (secretMissing(res)) return;
 
-  const { token, password } = req.body || {};
-  if (!token || !password) return res.status(400).json({ message: 'Thiếu thông tin' });
+  // Hai cách đặt lại: { token } từ đường dẫn trong thư, hoặc { email, code }
+  // khi người dùng gõ tay mã 6 số.
+  const { token, email, code, password } = req.body || {};
+  const dungMa = !token && Boolean(code);
+  if ((!token && !(email && code)) || !password) {
+    return res.status(400).json({ message: 'Thiếu thông tin' });
+  }
+  // Kiểm độ dài mật khẩu TRƯỚC khi đụng tới mã: gõ mật khẩu quá ngắn không
+  // được tính là một lần nhập sai mã.
   if (String(password).length < MIN_PASSWORD_LENGTH) {
     return res.status(400).json({ message: `Mật khẩu tối thiểu ${MIN_PASSWORD_LENGTH} ký tự` });
   }
 
   try {
-    const user = await User.findOne({
-      resetHash: hashResetToken(String(token)),
-      resetExpires: { $gt: new Date() },
-    }).select('+resetHash +resetExpires');
+    let user;
 
-    if (!user) {
-      return res.status(400).json({ message: 'Đường dẫn không còn hiệu lực. Hãy yêu cầu lại.' });
+    if (dungMa) {
+      user = await User.findOne({ email: String(email).trim().toLowerCase() })
+        .select('+resetCodeHash +resetCodeExpires +resetCodeTries');
+
+      // Email không có tài khoản, chưa từng xin mã, hay mã hết hạn: cùng MỘT
+      // câu trả lời, để chỗ này không thành công cụ dò email như RESET_SENT.
+      if (!user || !user.resetCodeHash || !user.resetCodeExpires || user.resetCodeExpires <= new Date()) {
+        return res.status(400).json({ message: RESET_CODE_INVALID });
+      }
+
+      /*
+       * Tính lượt thử TRƯỚC khi so mã, và tăng bằng một lệnh nguyên tử.
+       *
+       * Đọc số lần sai lên, so, rồi mới ghi lại thì kẻ đoán mò bắn 100 request
+       * cùng lúc: cả 100 đều đọc thấy "mới sai 0 lần" và đều được so. Lệnh
+       * dưới đây chỉ tăng khi số lần còn dưới trần, và database làm việc đó
+       * từng lượt một — hết lượt thì modifiedCount = 0, không so gì cả.
+       */
+      const luot = await User.updateOne(
+        { _id: user._id, resetCodeTries: { $lt: RESET_CODE_MAX_TRIES } },
+        { $inc: { resetCodeTries: 1 } },
+      );
+      if (luot.modifiedCount === 0) {
+        return res.status(400).json({ message: RESET_CODE_INVALID });
+      }
+
+      const maGo = String(code).replace(/\s/g, '');
+      if (!/^\d{6}$/.test(maGo) || !khopBam(hashResetCode(user._id, maGo), user.resetCodeHash)) {
+        return res.status(400).json({ message: RESET_CODE_INVALID });
+      }
+    } else {
+      user = await User.findOne({
+        resetHash: hashResetToken(String(token)),
+        resetExpires: { $gt: new Date() },
+      }).select('+resetHash +resetExpires');
+
+      if (!user) {
+        return res.status(400).json({ message: 'Đường dẫn không còn hiệu lực. Hãy yêu cầu lại.' });
+      }
     }
 
     user.passwordHash = await bcrypt.hash(String(password), SALT_ROUNDS);
@@ -406,6 +489,11 @@ exports.resetPassword = async (req, res) => {
     // và ai đọc được hộp thư cũ vẫn chiếm được tài khoản.
     user.resetHash = undefined;
     user.resetExpires = undefined;
+    // Dùng đường dẫn thì mã 6 số trong cùng lá thư cũng phải chết theo, và
+    // ngược lại — nếu không, lá thư đó vẫn còn một nửa dùng được.
+    user.resetCodeHash = undefined;
+    user.resetCodeExpires = undefined;
+    user.resetCodeTries = undefined;
     await user.save();
 
     res.json({ message: 'Đã đổi mật khẩu. Hãy đăng nhập lại.' });

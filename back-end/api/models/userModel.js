@@ -52,6 +52,13 @@ const UserSchema = new Schema({
   // select: false để mã băm không vô tình lọt vào phản hồi API nào.
   resetHash:    { type: String, select: false },
   resetExpires: { type: Date, select: false },
+  // Mã 6 số trong thư đặt lại, cho người gõ tay thay vì bấm đường dẫn. Gửi
+  // CÙNG lá thư với đường dẫn ở trên, nhưng sống riêng: hạn ngắn hơn và giới
+  // hạn số lần nhập sai — 6 số chỉ có một triệu tổ hợp, không chặn số lần thì
+  // đoán thử là ra. Lưu HMAC chứ không lưu mã, xem hashResetCode.
+  resetCodeHash:    { type: String, select: false },
+  resetCodeExpires: { type: Date, select: false },
+  resetCodeTries:   { type: Number, select: false },
   // Quản trị viên được xác định bằng biến môi trường ADMIN_EMAILS, không phải
   // bằng cách tự sửa trong database — đổi người quản trị chỉ cần sửa cấu hình.
   role:         { type: String, enum: ['user', 'admin'], default: 'user' },

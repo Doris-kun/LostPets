@@ -308,3 +308,180 @@ describe('không đứng đợi máy chủ thư', () => {
     expect(Math.abs(co - khongCo)).toBeLessThan(500);
   });
 });
+
+describe('đặt lại bằng mã 6 số gõ tay', () => {
+  const EMAIL = 'nguoidung@example.com';
+  const resetCode = (code, password = 'matkhaumoi', email = EMAIL) =>
+    request(app).post('/auth/reset-password').send({ email, code, password });
+  const codeFromMail = () => {
+    const m = /Mã đặt lại mật khẩu của bạn: (\d{6})/.exec(mockSent[mockSent.length - 1].text);
+    return m && m[1];
+  };
+  // Một mã 6 số chắc chắn KHÁC mã thật.
+  const maSai = (that) => String((Number(that) + 1) % 1000000).padStart(6, '0');
+  const dangNhap = (password) => request(app).post('/auth/login').send({ email: EMAIL, password });
+
+  it('thư có mã 6 số, nằm trước đường dẫn, và tiêu đề KHÔNG chứa mã', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+
+    const code = codeFromMail();
+    expect(code).toMatch(/^\d{6}$/);
+    const { text, subject } = mockSent[0];
+    expect(text.indexOf(code)).toBeLessThan(text.indexOf('reset-password?token='));
+    expect(subject).not.toContain(code);
+  });
+
+  it('nhập đúng mã thì đổi được mật khẩu và đăng nhập bằng mật khẩu mới', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+
+    const res = await resetCode(codeFromMail());
+    expect(res.status).toBe(200);
+    expect((await dangNhap('matkhaucu')).status).toBe(401);
+    expect((await dangNhap('matkhaumoi')).status).toBe(200);
+  });
+
+  it('email gõ hoa thường lẫn lộn, có khoảng trắng vẫn nhận', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+
+    const res = await resetCode(codeFromMail(), 'matkhaumoi', '  NguoiDung@Example.com ');
+    expect(res.status).toBe(200);
+  });
+
+  it('mã sai thì từ chối, mật khẩu cũ vẫn nguyên', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+
+    const res = await resetCode(maSai(codeFromMail()));
+    expect(res.status).toBe(400);
+    expect((await dangNhap('matkhaucu')).status).toBe(200);
+  });
+
+  it('sai 5 lần thì mã chết hẳn, kể cả lần sau nhập ĐÚNG', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    const code = codeFromMail();
+
+    for (let i = 0; i < 5; i += 1) {
+      expect((await resetCode(maSai(code))).status).toBe(400);
+    }
+    expect((await resetCode(code)).status).toBe(400);
+    expect((await dangNhap('matkhaucu')).status).toBe(200);
+  });
+
+  it('đoán dồn dập CÙNG LÚC cũng không vượt quá 5 lượt so mã', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    const code = codeFromMail();
+
+    // Nới bộ chặn tần suất (mặc định 20 lượt / 15 phút) để test đo đúng cái
+    // trần 5 lượt của mã, chứ không đo bộ chặn kia. Kẻ đoán mò thật dùng nhiều
+    // IP thì bộ chặn theo IP cũng không cứu được — chỉ còn cái trần này.
+    const cu = process.env.LOGIN_RATE_LIMIT;
+    process.env.LOGIN_RATE_LIMIT = '1000';
+    try {
+      // 20 lượt sai bắn song song, rồi mã đúng: nếu đếm lượt bằng đọc-rồi-ghi
+      // thì nhiều lượt cùng thấy "mới sai 0 lần" và mã đúng vẫn lọt qua.
+      await Promise.all(Array.from({ length: 20 }, () => resetCode(maSai(code))));
+      expect((await resetCode(code)).status).toBe(400);
+    } finally {
+      if (cu === undefined) delete process.env.LOGIN_RATE_LIMIT;
+      else process.env.LOGIN_RATE_LIMIT = cu;
+    }
+
+    const u = await User.findOne({ email: EMAIL }).select('+resetCodeTries');
+    expect(u.resetCodeTries).toBe(5);
+  });
+
+  it('yêu cầu mã mới thì mã cũ hết hiệu lực và đếm lại số lần sai', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    const cu = codeFromMail();
+    for (let i = 0; i < 4; i += 1) await resetCode(maSai(cu));
+
+    await forgot(EMAIL);
+    const moi = codeFromMail();
+
+    if (cu !== moi) expect((await resetCode(cu)).status).toBe(400);
+    expect((await resetCode(moi)).status).toBe(200);
+  });
+
+  it('mã quá 15 phút thì từ chối', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    await User.updateOne({ email: EMAIL }, { resetCodeExpires: new Date(Date.now() - 1000) });
+
+    expect((await resetCode(codeFromMail())).status).toBe(400);
+  });
+
+  it('mã chỉ dùng MỘT lần', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    const code = codeFromMail();
+
+    expect((await resetCode(code)).status).toBe(200);
+    expect((await resetCode(code, 'matkhaukhac')).status).toBe(400);
+  });
+
+  it('dùng mã rồi thì đường dẫn trong cùng lá thư cũng chết, và ngược lại', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    const token = tokenFromMail();
+    expect((await resetCode(codeFromMail())).status).toBe(200);
+    expect((await reset(token, 'matkhaukhac')).status).toBe(400);
+
+    await forgot(EMAIL);
+    const code = codeFromMail();
+    expect((await reset(tokenFromMail(), 'matkhauthu3')).status).toBe(200);
+    expect((await resetCode(code, 'matkhauthu4')).status).toBe(400);
+  });
+
+  it('mật khẩu quá ngắn thì từ chối và KHÔNG tính là một lần sai mã', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+
+    expect((await resetCode(codeFromMail(), '123')).status).toBe(400);
+    const u = await User.findOne({ email: EMAIL }).select('+resetCodeTries');
+    expect(u.resetCodeTries).toBe(0);
+  });
+
+  it('email không có tài khoản trả về đúng câu của mã sai, không lộ gì', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    const sai = await resetCode(maSai(codeFromMail()));
+    const khongCo = await resetCode('123456', 'matkhaumoi', 'khongco@example.com');
+
+    expect(khongCo.status).toBe(sai.status);
+    expect(khongCo.body).toEqual(sai.body);
+  });
+
+  it('tài khoản Google không nhận mã nên không đặt lại được', async () => {
+    await seedGoogleOnly();
+    await forgot('google@example.com');
+
+    expect(mockSent[0].text).not.toMatch(/Mã đặt lại mật khẩu của bạn: \d{6}/);
+    expect((await resetCode('000000', 'matkhaumoi', 'google@example.com')).status).toBe(400);
+  });
+
+  it('database lưu HMAC chứ không lưu mã', async () => {
+    await seedWithPassword();
+    await forgot(EMAIL);
+    const code = codeFromMail();
+
+    const u = await User.findOne({ email: EMAIL }).select('+resetCodeHash').lean();
+    expect(u.resetCodeHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(JSON.stringify(u)).not.toContain(code);
+  });
+
+  it('đặt lại bằng mã cũng đuổi mọi phiên đang đăng nhập', async () => {
+    await seedWithPassword();
+    const truoc = await dangNhap('matkhaucu');
+    await forgot(EMAIL);
+    await resetCode(codeFromMail());
+
+    const me = await request(app).get('/auth/me').set('Authorization', `Bearer ${truoc.body.token}`);
+    expect(me.status).toBe(401);
+  });
+});
