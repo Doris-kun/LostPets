@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const router = express.Router();
 const petController = require('../controllers/petController');
 const reportController = require('../controllers/reportController');
+const savedController = require('../controllers/savedController');
 const { optionalAuth, requireAuth } = require('../middleware/auth');
 const rateLimit = require('../middleware/rateLimit');
 
@@ -42,6 +43,12 @@ router.route('/')
   .post(petController.upload, petController.create_a_pet);
 
 router.get('/mine', requireAuth, petController.list_my_pets);
+
+// Tin đã lưu. '/saved' phải đứng trên '/:petId', cùng lý do với '/map' dưới.
+router.get('/saved', requireAuth, savedController.list_saved);
+router.route('/:petId/save')
+  .put(requireAuth, savedController.save_pet)
+  .delete(requireAuth, savedController.unsave_pet);
 
 // Phải đứng trên '/:petId', nếu không Express hiểu 'map' là một mã tin.
 // Cùng bộ chặn tần suất với danh sách vì cũng nhận tham số q.

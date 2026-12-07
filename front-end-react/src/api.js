@@ -74,6 +74,11 @@ export default {
   googleLogin:    (data) => http.post('/auth/google', data),
   facebookLogin:  (data) => http.post('/auth/facebook', data),
   myPets:   ()     => http.get('/pets/mine'),
+  // Tin đã lưu (cần đăng nhập). Lưu hai lần hay bỏ lưu tin chưa lưu đều trả
+  // 200; đầy 200 tin thì 409 kèm message.
+  savedPets: ()    => http.get('/pets/saved'),
+  savePet:   (id)  => http.put(`/pets/${id}/save`),
+  unsavePet: (id)  => http.delete(`/pets/${id}/save`),
 
   adminStats:     ()       => http.get('/admin/stats'),
   adminPets:      (params) => http.get('/admin/pets', { params }),

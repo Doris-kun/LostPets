@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api';
 import PetMap from '../components/PetMap.jsx';
 import PetPhoto from '../components/PetPhoto.jsx';
+import SaveButton from '../components/SaveButton.jsx';
 import { readSavedMe, saveMe, distanceKm, formatDistanceKm } from '../map';
 import { useI18n } from '../i18n';
 
@@ -835,6 +836,7 @@ export default function Home() {
                     <span className="inline-flex items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors group-hover:bg-primary-dark">
                       {t('home.view')}
                     </span>
+                    <SaveButton petId={featured._id} className="relative z-10" />
                     <button
                       type="button"
                       onClick={() => chiaSe(featured)}
@@ -857,10 +859,17 @@ export default function Home() {
               <h2 className="text-lg font-bold text-gray-900 mb-4">{t('home.more')}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {rest.map((pet) => (
-                  <Link
+                  /*
+                    Cùng cách dựng với thẻ nổi bật ở trên (xem chú thích "VÌ SAO
+                    KHÔNG CÒN BỌC CẢ THẺ TRONG <Link>"): thẻ giờ có nút Lưu, mà
+                    <button> nằm trong <a> là HTML sai. Thẻ là <article>, tiêu
+                    đề là link thật mang lớp phủ `after:absolute after:inset-0`
+                    nên bấm đâu trong thẻ cũng vào trang chi tiết; nút Lưu nổi
+                    lên trên lớp phủ nhờ `z-10`.
+                  */
+                  <article
                     key={pet._id}
-                    to={`/pet/${pet._id}`}
-                    className="group flex flex-col bg-card rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                    className="group relative flex flex-col bg-card rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
                       <PetPhoto
@@ -874,10 +883,16 @@ export default function Home() {
                       <span className={`absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm ${mauNhan(pet)}`}>
                         {t(khoaNhan(pet))}
                       </span>
+                      <SaveButton petId={pet._id} className="absolute top-3 right-3 z-10" />
                     </div>
                     <div className="p-4 flex flex-col flex-1">
                       <h3 className="font-bold text-gray-900 text-base leading-tight break-words">
-                        {pet.name || pet.breed}
+                        <Link
+                          to={`/pet/${pet._id}`}
+                          className="rounded after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          {pet.name || pet.breed}
+                        </Link>
                       </h3>
                       <p className="text-sm text-gray-500 mt-0.5 break-words">
                         {pet.species} · {pet.breed}
@@ -923,7 +938,7 @@ export default function Home() {
                         )}
                       </div>
                     </div>
-                  </Link>
+                  </article>
                 ))}
               </div>
             </div>

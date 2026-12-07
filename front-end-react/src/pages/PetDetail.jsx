@@ -5,6 +5,7 @@ import auth from '../auth';
 import PetMap from '../components/PetMap.jsx';
 import PetPhoto from '../components/PetPhoto.jsx';
 import ReportDialog from '../components/ReportDialog.jsx';
+import SaveButton from '../components/SaveButton.jsx';
 import { directionsUrl } from '../map';
 import claim from '../claim';
 import report from '../report';
@@ -443,6 +444,7 @@ export default function PetDetail() {
             )}
 
             <div className="flex gap-3 mt-5 flex-wrap">
+              <SaveButton petId={pet._id} kieu="day" />
               <button
                 type="button"
                 onClick={sharePet}
