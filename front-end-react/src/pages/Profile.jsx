@@ -141,6 +141,10 @@ export default function Profile() {
             <span>{t('profile.viewPosts')}</span>
             {muiTen}
           </Link>
+          <Link to="/saved" className={lopLoiTat}>
+            <span>{t('saved.link')}</span>
+            {muiTen}
+          </Link>
           <Link to="/new" className={lopLoiTat}>
             <span>{t('nav.post')}</span>
             {muiTen}

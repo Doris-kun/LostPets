@@ -82,6 +82,15 @@ const UserSchema = new Schema({
   // (Google đã xác minh hộ), hoặc đặt lại mật khẩu thành công (đọc được thư
   // tức là mở được hộp thư).
   emailVerified: { type: Boolean, default: false },
+  // Tin đã lưu để xem lại nhanh. Mã tin, theo thứ tự lưu (cuối mảng = mới
+  // nhất). Không trùng — $push trong savedController có điều kiện $ne.
+  //
+  // select: false để mảng này không đi theo mọi lượt đọc tài khoản — mỗi
+  // request có đăng nhập đều đọc User một lần trong requireAuth.
+  //
+  // Tin bị xoá thì mã còn nằm lại ở đây; danh sách tin đã lưu tự dọn những mã
+  // đó lúc đọc, xem list_saved.
+  savedPets: { type: [{ type: Schema.Types.ObjectId, ref: 'Pet' }], select: false },
   verifyHash:    { type: String, select: false },
   verifyExpires: { type: Date, select: false },
   createdAt:    { type: Date, default: Date.now },
