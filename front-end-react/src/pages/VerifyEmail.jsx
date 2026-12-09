@@ -5,15 +5,34 @@ import auth from '../auth';
 import { useI18n } from '../i18n';
 import { showToast } from '../toast';
 
+const O_NHAP =
+  'w-full border border-gray-400 rounded-xl px-4 py-2.5 text-sm focus:outline-none ' +
+  'focus:ring-2 focus:ring-primary focus:border-transparent';
+
+// Chờ bao lâu mới cho gửi lại thư. Máy chủ chỉ cho 5 lần mỗi giờ.
+const CHO_GUI_LAI_GIAY = 60;
+
+/*
+ * Xác minh email, ba trạng thái:
+ *
+ *   dangChay  mở từ đường dẫn trong thư (?token=...) — tự xác minh.
+ *   nhap      không có token, hoặc token hỏng — nhập mã 6 số trong thư.
+ *   xong      đã xác minh.
+ *
+ * Trang đăng ký và đăng nhập đưa người dùng tới đây với ?email=... ngay sau
+ * khi máy chủ gửi thư. Trước đây không có token là vào thẳng trạng thái HỎNG
+ * và hiện "Đường dẫn không còn hiệu lực" — với người vừa đăng ký xong, chưa
+ * bấm đường dẫn nào, câu đó vừa sai vừa làm họ hoảng. Giờ họ thấy ô nhập mã.
+ */
 export default function VerifyEmail() {
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
 
   const token = searchParams.get('token') || '';
 
-  // Không có mã thì khỏi gọi máy chủ, vào thẳng trạng thái hỏng kèm ô gửi lại.
-  const [trangThai, setTrangThai] = useState(token ? 'dangChay' : 'hong');
-  const [loi, setLoi] = useState('');
+  const [trangThai, setTrangThai] = useState(token ? 'dangChay' : 'nhap');
+  // Câu báo khi đường dẫn hỏng. Rỗng = mới tới, chưa có gì hỏng.
+  const [loiLink, setLoiLink] = useState('');
 
   /*
    * Điền sẵn địa chỉ nếu nơi đưa tới đây biết nó — trang đăng ký và trang
@@ -21,7 +40,11 @@ export default function VerifyEmail() {
    * sai.
    */
   const [email, setEmail] = useState(searchParams.get('email') || '');
+  const [code, setCode] = useState('');
+  const [loiMa, setLoiMa] = useState('');
+  const [dangXacMinh, setDangXacMinh] = useState(false);
   const [dangGui, setDangGui] = useState(false);
+  const [choGiay, setChoGiay] = useState(0);
 
   /*
    * CHỐT CHẶN CHẠY HAI LẦN — bắt buộc, không phải cẩn thận thừa.
@@ -31,11 +54,7 @@ export default function VerifyEmail() {
    *
    * Mà mã xác minh dùng ĐÚNG MỘT LẦN: lượt gọi đầu tiêu mất nó, lượt thứ hai
    * nhận lỗi "mã không hợp lệ". Người dùng bấm đường dẫn trong thư, xác minh
-   * thành công thật, nhưng màn hình hiện ra câu báo hỏng kèm ô gửi lại — rồi
-   * họ gửi lại, bấm tiếp, lại hỏng y như vậy.
-   *
-   * Bản Vue không dính vì created() chỉ chạy một lần. Đây là chỗ khác biệt
-   * giữa hai framework, không phải chỗ chép thiếu.
+   * thành công thật, nhưng màn hình hiện ra câu báo hỏng kèm ô gửi lại.
    *
    * useRef chứ không useState: cờ này phải có hiệu lực NGAY trong cùng một
    * lượt, state thì tới lần vẽ sau mới đổi — mà lúc đó lượt gọi thứ hai đã đi
@@ -43,40 +62,76 @@ export default function VerifyEmail() {
    */
   const daGoi = useRef(false);
 
+  // Xác minh xong thì máy chủ trả token MỚI: vai trò trong token cũ đã lạc
+  // hậu — xác minh xong có thể vừa được cấp quyền quản trị.
+  const nhanKetQua = (data) => {
+    if (data && data.token) auth.login(data.token, data.user);
+    setTrangThai('xong');
+  };
+
   useEffect(() => {
     if (!token || daGoi.current) return;
     daGoi.current = true;
 
     api
       .verifyEmail({ token })
-      .then(({ data }) => {
-        /*
-         * Nhận token MỚI từ máy chủ.
-         *
-         * Vai trò trong token cũ đã lạc hậu — xác minh xong có thể vừa được
-         * cấp quyền quản trị. Không nhận token mới thì người dùng phải tự
-         * đăng xuất rồi đăng nhập lại mới thấy mục Quản trị.
-         */
-        if (data && data.token) auth.login(data.token, data.user);
-        setTrangThai('xong');
-      })
+      .then(({ data }) => nhanKetQua(data))
       .catch((err) => {
         const message = err.response && err.response.data && err.response.data.message;
-        setLoi(message || '');
-        setTrangThai('hong');
+        setLoiLink(message || t('verify.failed'));
+        setTrangThai('nhap');
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  const guiLai = async (e) => {
+  // Đếm ngược nút gửi lại.
+  useEffect(() => {
+    if (choGiay <= 0) return undefined;
+    const id = setTimeout(() => setChoGiay((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [choGiay]);
+
+  const xacMinhBangMa = async (e) => {
     e.preventDefault();
-    if (dangGui) return;
+    if (dangXacMinh) return;
+
+    const ma = code.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(ma)) {
+      setLoiMa(t('forgot.codeFormat'));
+      return;
+    }
+
+    setDangXacMinh(true);
+    setLoiMa('');
+    try {
+      const { data } = await api.verifyEmail({ email: email.trim(), code: ma });
+      nhanKetQua(data);
+    } catch (err) {
+      const status = err.response && err.response.status;
+      const message = err.response && err.response.data && err.response.data.message;
+      if (status === 400) setLoiMa(message || t('auth.failed'));
+      else if (status === 429) setLoiMa(t('auth.tooMany'));
+      else setLoiMa(t('auth.failed'));
+    } finally {
+      setDangXacMinh(false);
+    }
+  };
+
+  const guiLai = async () => {
+    if (dangGui || choGiay > 0) return;
+    if (!email.trim()) {
+      document.getElementById('email')?.focus();
+      return;
+    }
     setDangGui(true);
     try {
       const { data } = await api.resendVerification({ email: email.trim() });
       showToast(data.message);
+      setCode('');
+      setChoGiay(CHO_GUI_LAI_GIAY);
     } catch (err) {
       const status = err.response && err.response.status;
-      showToast(status === 429 ? t('auth.tooMany') : t('auth.failed'));
+      showToast(status === 429 ? t('auth.tooMany') : t('auth.failed'), 'error');
     } finally {
       setDangGui(false);
     }
@@ -86,11 +141,11 @@ export default function VerifyEmail() {
     <div className="max-w-md mx-auto px-4 py-12">
       <h1 className="text-2xl font-bold text-gray-900 text-center">{t('verify.title')}</h1>
 
-      <div className="mt-7 bg-card rounded-2xl border border-gray-100 shadow-sm p-6 text-center">
-        {trangThai === 'dangChay' && <p className="text-gray-600">{t('verify.working')}</p>}
+      <div className="mt-7 bg-card rounded-2xl border border-gray-100 shadow-sm p-6">
+        {trangThai === 'dangChay' && <p className="text-gray-600 text-center">{t('verify.working')}</p>}
 
         {trangThai === 'xong' && (
-          <>
+          <div className="text-center">
             <p className="text-gray-700 leading-relaxed">{t('verify.done')}</p>
             <Link
               to="/"
@@ -98,19 +153,16 @@ export default function VerifyEmail() {
             >
               {t('verify.goHome')}
             </Link>
-          </>
+          </div>
         )}
 
-        {trangThai === 'hong' && (
-          <>
-            <p className="text-gray-700 leading-relaxed">{loi || t('verify.failed')}</p>
+        {trangThai === 'nhap' && (
+          <form onSubmit={xacMinhBangMa} className="space-y-4">
+            <p className="text-sm text-gray-600 leading-relaxed" aria-live="polite">
+              {loiLink || t('verify.codeIntro')}
+            </p>
 
-            {/*
-              Gửi lại đặt ngay đây, vì lý do hỏng hay gặp nhất là đường dẫn đã
-              quá 24 giờ. Bắt người ta đi tìm nút gửi lại ở chỗ khác thì phần
-              lớn sẽ bỏ cuộc.
-            */}
-            <form onSubmit={guiLai} className="mt-5 text-left">
+            <div>
               <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-1.5">
                 {t('verify.resendLabel')}
               </label>
@@ -118,23 +170,60 @@ export default function VerifyEmail() {
                 id="email" name="email" type="email" required autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-gray-400 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className={O_NHAP}
               />
-              <button
-                type="submit"
-                disabled={dangGui}
-                className="w-full mt-3 bg-gray-900 text-gray-50 rounded-xl py-2.5 text-sm font-semibold hover:bg-gray-800 disabled:opacity-50 transition-colors"
-              >
-                {dangGui ? t('verify.sending') : t('verify.resend')}
-              </button>
-            </form>
-          </>
+            </div>
+
+            <div>
+              <label htmlFor="code" className="block text-sm font-semibold text-gray-700 mb-1.5">
+                {t('verify.code')}
+              </label>
+              {/* Cùng cách với ô mã ở trang quên mật khẩu — xem chú thích ở đó. */}
+              <input
+                id="code" name="code" type="text" required
+                inputMode="numeric" autoComplete="one-time-code" maxLength={7}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))}
+                className={O_NHAP + ' text-center text-lg font-bold tracking-[0.4em]'}
+              />
+              <p className="text-xs text-gray-500 mt-1.5">{t('verify.codeHint')}</p>
+            </div>
+
+            {loiMa && <p className="text-sm text-danger" role="alert">{loiMa}</p>}
+
+            <button
+              type="submit"
+              disabled={dangXacMinh}
+              className="w-full bg-action border border-action-border text-on-action rounded-xl py-2.5 text-sm font-bold hover:bg-action-dark disabled:opacity-50 transition-colors"
+            >
+              {dangXacMinh ? t('verify.working') : t('verify.submit')}
+            </button>
+
+            {/*
+              Gửi lại đặt ngay đây, vì lý do hỏng hay gặp nhất là mã hoặc đường
+              dẫn đã quá hạn. Bắt người ta đi tìm nút gửi lại ở chỗ khác thì
+              phần lớn sẽ bỏ cuộc.
+            */}
+            <button
+              type="button"
+              onClick={guiLai}
+              disabled={dangGui || choGiay > 0}
+              className="w-full text-sm font-semibold text-accent hover:underline disabled:text-gray-500 disabled:no-underline"
+            >
+              {dangGui
+                ? t('verify.sending')
+                : choGiay > 0
+                  ? t('verify.resendIn', { s: choGiay })
+                  : t('verify.resend')}
+            </button>
+          </form>
         )}
       </div>
 
       {/*
-        Nói rõ chưa xác minh thì vẫn dùng được, để không ai tưởng tài khoản
-        của mình đang bị khoá.
+        Nói rõ phải xác minh mới đăng nhập được, nhưng đăng tin thì không cần
+        tài khoản — để người đang vội tìm thú cưng không tưởng mình bị chặn
+        hẳn.
       */}
       <p className="text-xs text-gray-500 text-center mt-5 leading-relaxed">{t('verify.note')}</p>
     </div>
