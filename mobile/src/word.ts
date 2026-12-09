@@ -70,11 +70,19 @@ const vi = {
   'auth.loggingIn': 'Đang đăng nhập...',
   'auth.registering': 'Đang tạo tài khoản...',
   'forgot.title': 'Quên mật khẩu',
-  'forgot.intro': 'Nhập email đã đăng ký. Chúng tôi gửi tới đó một đường dẫn để đặt lại mật khẩu.',
-  'forgot.sendAction': 'Gửi đường dẫn',
-  'forgot.sentTitle': 'Đã gửi',
+  'forgot.intro': 'Nhập email đã đăng ký, chúng tôi gửi mã đặt lại mật khẩu vào hộp thư.',
+  'forgot.sendAction': 'Gửi mã',
   'forgot.sentText':
-    'Nếu email đó có tài khoản, một đường dẫn đặt lại mật khẩu vừa được gửi tới. Mở thư rồi bấm vào đường dẫn, app sẽ tự mở ra.',
+    'Nếu email đó có tài khoản, mã đặt lại mật khẩu vừa được gửi tới. Mở thư rồi gõ mã vào đây.',
+  // Đường GÕ MÃ TAY. Lấy đúng chữ của web (PR #121) để hai bên đọc như một.
+  'forgot.code': 'Mã 6 số trong thư',
+  'forgot.codeHint':
+    'Mã có hiệu lực trong 15 phút. Trong thư cũng có đường dẫn, bấm vào đó cũng được.',
+  'forgot.codeFormat': 'Mã gồm đúng 6 chữ số.',
+  'forgot.codePh': '000000',
+  'forgot.resend': 'Gửi lại mã',
+  'forgot.resendIn': 'Gửi lại mã sau {s} giây',
+  'forgot.changeEmail': 'Dùng email khác',
   'forgot.note':
     'Câu trả lời giống nhau dù email có tài khoản hay không — để không ai dùng chỗ này dò xem ai đã đăng ký.',
   'forgot.resetTitle': 'Đặt mật khẩu mới',
@@ -517,11 +525,18 @@ const en: Record<WordKey, string> = {
   'auth.loggingIn': 'Logging in...',
   'auth.registering': 'Creating account...',
   'forgot.title': 'Forgot password',
-  'forgot.intro': 'Enter your registered email. We will send a link there to reset your password.',
-  'forgot.sendAction': 'Send the link',
-  'forgot.sentTitle': 'Sent',
+  'forgot.intro': 'Enter your registered email and we will send a reset code to your inbox.',
+  'forgot.sendAction': 'Send the code',
   'forgot.sentText':
-    'If that email has an account, a reset link has just been sent to it. Open the email and tap the link — the app will open by itself.',
+    'If that email has an account, a reset code has just been sent to it. Open the email and type the code here.',
+  'forgot.code': '6-digit code from the email',
+  'forgot.codeHint':
+    'The code is valid for 15 minutes. The email also has a link you can click instead.',
+  'forgot.codeFormat': 'The code is exactly 6 digits.',
+  'forgot.codePh': '000000',
+  'forgot.resend': 'Send the code again',
+  'forgot.resendIn': 'Send again in {s}s',
+  'forgot.changeEmail': 'Use a different email',
   'forgot.note':
     'The answer is the same whether the email has an account or not — so nobody can use this page to find out who has registered.',
   'forgot.resetTitle': 'Set a new password',

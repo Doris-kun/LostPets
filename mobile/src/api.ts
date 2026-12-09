@@ -133,6 +133,25 @@ export const errorEmail = (err: unknown): string => {
   return typeof email === 'string' ? email : '';
 };
 
+/*
+ * Nguyên văn câu máy chủ trả về trong thân lỗi.
+ *
+ * Dùng khi back-end phân biệt được nhiều tình huống dưới CÙNG một mã
+ * HTTP, mà app thì không phân biệt nổi. Ví dụ ô gõ mã đặt lại mật khẩu:
+ * "Mã không đúng hoặc đã hết hạn" và "Thiếu thông tin" đều là 400, nhưng
+ * người dùng cần biết mình đang gặp cái nào.
+ *
+ * Trả chuỗi rỗng khi không có gì đọc được, để chỗ gọi tự rơi về câu
+ * mặc định của mình chứ không hiện một ô trống.
+ */
+export const errorMessage = (err: unknown): string => {
+  if (!axios.isAxiosError(err)) return '';
+  const data: unknown = err.response?.data;
+  if (!data || typeof data !== 'object') return '';
+  const { message } = data as { message?: unknown };
+  return typeof message === 'string' ? message : '';
+};
+
 export default {
   getPets: (params?: PetQuery) => http.get<PetPage>('/pets', { params }),
 
@@ -197,7 +216,19 @@ export default {
    */
   forgotPassword: (data: { email: string }) =>
     http.post<{ message: string }>('/auth/forgot-password', data),
-  resetPassword: (data: { token: string; password: string }) =>
+  /*
+   * Hai kieu than, dung mot endpoint — back-end tu phan biet:
+   *
+   *   { token, password }        tu duong dan trong thu
+   *   { email, code, password }  khi nguoi dung go tay ma 6 so
+   *
+   * Viet thanh lien hop chu khong de ca ba truong deu tuy chon: de tuy
+   * chon het thi goi thieu truong van qua duoc TypeScript, roi hong luc
+   * chay bang mot cau "Thieu thong tin" tu may chu.
+   */
+  resetPassword: (
+    data: { token: string; password: string } | { email: string; code: string; password: string },
+  ) =>
     http.post<{ message: string }>('/auth/reset-password', data),
 
   /*
