@@ -261,14 +261,30 @@ export default function PetDetail() {
       if (hoiMa === 'edit') navigate(`/pet/${pet._id}/edit`);
     } catch (err) {
       const status = err.response && err.response.status;
-      const loi = err.response && err.response.data && err.response.data.message;
+      const than = (err.response && err.response.data) || {};
       /*
-       * Lấy câu của máy chủ chứ không tự viết một câu chung: "Sai mã xác
-       * nhận" khác hẳn "Tin này không có mã xác nhận nên không sửa được".
-       * Câu thứ hai nói cho người dùng biết GÕ TIẾP CŨNG VÔ ÍCH — tin đăng
-       * từ trước khi có cơ chế mã thì không mã nào mở được.
+       * Dịch theo MÃ, không hiện thẳng câu của máy chủ.
+       *
+       * Ba tình huống 403 nói ba chuyện khác hẳn nhau, nên không gộp thành
+       * một câu chung được: "Sai mã" thì gõ lại là xong, còn "tin không có
+       * mã" nghĩa là GÕ TIẾP CŨNG VÔ ÍCH — tin đăng từ trước khi có cơ chế
+       * mã thì không mã nào mở được.
+       *
+       * Trước đây lấy thẳng `message` của máy chủ. Phân biệt được ba tình
+       * huống thật, nhưng câu đó luôn là tiếng Việt — người để giao diện
+       * tiếng Anh vẫn nhận tiếng Việt.
+       *
+       * Vẫn rót về `message` khi gặp mã lạ: máy chủ cũ chưa cập nhật thì
+       * người dùng đọc được câu tiếng Việt, vẫn hơn một ô trống.
        */
-      setMaLoi((status === 403 && loi) || t('claim.wrong'));
+      const theoMa = {
+        OWNED_BY_OTHER: 'claim.err.ownedByOther',
+        NO_CLAIM_CODE: 'claim.err.noCode',
+        WRONG_CLAIM_CODE: 'claim.wrong',
+      }[than.code];
+      setMaLoi(
+        (theoMa && t(theoMa)) || (status === 403 && than.message) || t('claim.wrong'),
+      );
     } finally {
       setDangKiem(false);
     }
@@ -446,7 +462,7 @@ export default function PetDetail() {
               <button
                 type="button"
                 onClick={sharePet}
-                className="flex items-center gap-1.5 border-2 border-gray-400 text-gray-500 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition-all"
+                className="flex items-center gap-1.5 border-2 border-gray-400 text-gray-500 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-200 transition-all"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -478,7 +494,7 @@ export default function PetDetail() {
               {coQuyen ? (
                 <Link
                   to={`/pet/${pet._id}/edit`}
-                  className="border-2 border-gray-400 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition-all"
+                  className="border-2 border-gray-400 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-200 transition-all"
                 >
                   {t('detail.edit')}
                 </Link>
@@ -486,7 +502,7 @@ export default function PetDetail() {
                 <button
                   type="button"
                   onClick={() => moHoiMa('edit')}
-                  className="border-2 border-gray-400 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition-all"
+                  className="border-2 border-gray-400 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:border-gray-500 hover:bg-gray-200 transition-all"
                 >
                   {t('detail.edit')}
                 </button>

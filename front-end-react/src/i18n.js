@@ -220,6 +220,12 @@ const translations = {
     'claim.askTitle': 'Nhập mã xác nhận',
     'claim.askHint': 'Máy này chưa giữ mã của tin. Mã gồm 10 ký tự, hiện ra lúc bạn đăng tin — mở tin trên máy đã đăng rồi bấm "Xem mã xác nhận" để lấy.',
     'claim.askPh': 'Ví dụ: A1B2C3D4E5',
+    // Ba câu cho ba mã lỗi 403 của back-end. Trước đây client hiện thẳng
+    // câu tiếng Việt máy chủ gửi về, nên người để giao diện tiếng Anh vẫn
+    // nhận tiếng Việt.
+    'claim.err.ownedByOther': 'Tin này thuộc về tài khoản khác.',
+    'claim.err.noCode':
+      'Tin này không có mã xác nhận nên không sửa được. Hãy liên hệ để được hỗ trợ.',
     'claim.wrong': 'Sai mã xác nhận.',
     'claim.checking': 'Đang kiểm...',
     'claim.cancel': 'Huỷ',
@@ -580,6 +586,9 @@ const translations = {
     'claim.askTitle': 'Enter confirmation code',
     'claim.askHint': 'This device does not hold the code for this post. The code is 10 characters and appears when you post — open the post on the device you posted from and tap "View confirmation code".',
     'claim.askPh': 'e.g. A1B2C3D4E5',
+    'claim.err.ownedByOther': 'This notice belongs to another account.',
+    'claim.err.noCode':
+      'This notice has no claim code, so it cannot be edited. Please get in touch for help.',
     'claim.wrong': 'Wrong confirmation code.',
     'claim.checking': 'Checking...',
     'claim.cancel': 'Cancel',

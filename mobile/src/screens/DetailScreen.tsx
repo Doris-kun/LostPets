@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -12,7 +12,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import api, { errorStatus } from '../api';
+import api, { errorCode, errorStatus } from '../api';
 import type { MatchResult, Pet, ReportReason, RootStackParamList } from '../types';
 import claim from '../claim';
 import ClaimCodeModal from '../components/ClaimCodeModal';
@@ -60,6 +60,29 @@ export default function DetailScreen({ route, navigation }: Props) {
   const [codeError, setCodeError] = useState('');
   // Đang kiểm tra quyền sửa, khoá nút để tránh bấm hai lần
   const [checkingEdit, setCheckingEdit] = useState(false);
+
+  /*
+   * Mã lỗi của lần 403 gần nhất, để hộp xin mã hiện đúng câu.
+   *
+   * useRef chứ không useState: chỗ gọi đọc giá trị này NGAY sau khi
+   * `await` xong hàm chạy việc, trong cùng một lượt xử lý. State thì React
+   * gom lại rồi mới vẽ, nên đọc trong cùng lượt sẽ ra giá trị CŨ — hiện
+   * câu của lần lỗi trước đó.
+   */
+  const ma403 = useRef('');
+
+  /*
+   * Lỗi này có phải 403 không — và nếu phải thì nhớ luôn mã.
+   *
+   * Cả ba việc (xoá, sửa, đánh dấu đã tìm được) đều hỏi đúng câu này rồi
+   * trả false để màn hình chuyển sang xin mã, nên gom vào một hàm thay vì
+   * chép ba lần chỗ gán ma403.
+   */
+  const la403 = (err: unknown) => {
+    if (errorStatus(err) !== 403) return false;
+    ma403.current = errorCode(err);
+    return true;
+  };
 
   /*
    * Phần báo cáo tin.
@@ -149,7 +172,7 @@ export default function DetailScreen({ route, navigation }: Props) {
       setAskCode(null);
       return true;
     } catch (err) {
-      if (errorStatus(err) === 403) return false;
+      if (la403(err)) return false;
 
       Alert.alert(t('error.title'), t('error.saveFailed'));
       setAskCode(null);
@@ -253,7 +276,7 @@ export default function DetailScreen({ route, navigation }: Props) {
       if (code) await claim.save(id, code);
       return true;
     } catch (err) {
-      if (errorStatus(err) === 403) return false;
+      if (la403(err)) return false;
       // Lỗi khác (mất mạng, server hỏng) thì cứ cho vào form, để người dùng
       // gặp lỗi thật lúc bấm Lưu thay vì bị chặn ở đây mà không hiểu vì sao.
       return true;
@@ -311,7 +334,7 @@ export default function DetailScreen({ route, navigation }: Props) {
       return true;
     } catch (err) {
       setDeleting(false);
-      if (errorStatus(err) === 403) return false;
+      if (la403(err)) return false;
 
       Alert.alert(t('error.title'), t('error.deleteFailed'));
       setAskCode(null);
@@ -682,8 +705,18 @@ export default function DetailScreen({ route, navigation }: Props) {
             openEditForm();
             return;
           }
-          // Vẫn 403 nghĩa là gõ sai — giữ hộp thoại mở để gõ lại
-          if (!ok) setCodeError(t('claim.wrong'));
+          /*
+            Ba tình huống 403 nói ba chuyện khác hẳn: "sai mã" thì gõ lại là
+            xong, còn "tin không có mã" nghĩa là gõ tiếp cũng vô ích. Gộp
+            chung một câu thì người gặp tình huống thứ hai ngồi gõ mãi.
+          */
+          if (!ok) {
+            const khoa = {
+              OWNED_BY_OTHER: 'claim.err.ownedByOther',
+              NO_CLAIM_CODE: 'claim.err.noCode',
+            }[ma403.current] ?? 'claim.wrong';
+            setCodeError(t(khoa as Parameters<typeof t>[0]));
+          }
         }}
       />
     </ScrollView>

@@ -268,7 +268,7 @@ export default function Admin() {
                 type="button"
                 onClick={chayDonDep}
                 disabled={cleaning}
-                className="text-xs font-medium px-3 py-1.5 rounded-full border border-gray-400 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                className="text-xs font-medium px-3 py-1.5 rounded-full border border-gray-400 text-gray-600 hover:bg-gray-200 disabled:opacity-50"
               >
                 {cleaning ? t('admin.cleanupRunning') : t('admin.cleanupNow')}
               </button>
@@ -333,7 +333,7 @@ export default function Admin() {
                   type="button"
                   onClick={() => boQuaBaoCao(r)}
                   disabled={busyReport === r._id}
-                  className="text-xs font-medium px-3 py-1.5 rounded-full border border-gray-400 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                  className="text-xs font-medium px-3 py-1.5 rounded-full border border-gray-400 text-gray-600 hover:bg-gray-200 disabled:opacity-50"
                 >
                   {t('admin.reportDismiss')}
                 </button>
@@ -437,7 +437,7 @@ export default function Admin() {
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {pets.map((pet) => (
-                  <tr key={pet._id} className="hover:bg-gray-50/60 transition-colors">
+                  <tr key={pet._id} className="hover:bg-gray-200/60 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
@@ -487,7 +487,7 @@ export default function Admin() {
             type="button"
             onClick={loadMore}
             disabled={loadingMore}
-            className="border-2 border-gray-400 text-gray-600 px-5 py-2 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 disabled:opacity-50 transition-all"
+            className="border-2 border-gray-400 text-gray-600 px-5 py-2 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-200 disabled:opacity-50 transition-all"
           >
             {loadingMore ? t('mine.loading') : t('home.loadMore')}
           </button>

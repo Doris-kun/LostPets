@@ -200,7 +200,7 @@ export default function App() {
 
   const lopNutLoc = (dang, mauDang) =>
     'hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition-colors ' +
-    (dang ? mauDang : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50');
+    (dang ? mauDang : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200');
 
   return (
     /*
@@ -370,13 +370,13 @@ export default function App() {
               <>
                 <Link
                   to="/login"
-                  className="px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors"
                 >
                   {t('auth.loginBtn')}
                 </Link>
                 <Link
                   to="/register"
-                  className="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-200 transition-colors"
                 >
                   {t('auth.registerBtn')}
                 </Link>
@@ -388,7 +388,7 @@ export default function App() {
                   onClick={() => setMenuOpen((mo) => !mo)}
                   className={
                     'flex items-center gap-1.5 p-0.5 pr-1.5 rounded-full border-2 transition-all ' +
-                    (menuOpen ? 'border-accent-border bg-accent-soft' : 'border-transparent hover:bg-gray-50')
+                    (menuOpen ? 'border-accent-border bg-accent-soft' : 'border-transparent hover:bg-gray-200')
                   }
                   aria-expanded={menuOpen}
                   aria-haspopup="true"
@@ -426,7 +426,7 @@ export default function App() {
                         'flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ' +
                         (location.pathname === '/profile'
                           ? 'text-accent bg-accent-soft font-semibold'
-                          : 'text-gray-600 hover:bg-gray-50')
+                          : 'text-gray-600 hover:bg-gray-200')
                       }
                     >
                       <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -446,7 +446,7 @@ export default function App() {
                         'flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ' +
                         (location.pathname === '/me'
                           ? 'text-accent bg-accent-soft font-semibold'
-                          : 'text-gray-600 hover:bg-gray-50')
+                          : 'text-gray-600 hover:bg-gray-200')
                       }
                     >
                       <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -467,7 +467,7 @@ export default function App() {
                           'flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ' +
                           (location.pathname === '/admin'
                             ? 'text-ai-text bg-ai-bg font-semibold'
-                            : 'text-gray-600 hover:bg-gray-50')
+                            : 'text-gray-600 hover:bg-gray-200')
                         }
                       >
                         <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

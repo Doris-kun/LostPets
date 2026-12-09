@@ -935,7 +935,7 @@ export default function Home() {
                 type="button"
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="inline-flex items-center gap-2 bg-card border border-gray-400 text-gray-600 px-6 py-2.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition-all disabled:opacity-50"
+                className="inline-flex items-center gap-2 bg-card border border-gray-400 text-gray-600 px-6 py-2.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-200 transition-all disabled:opacity-50"
               >
                 {loadingMore && (
                   <svg className="w-4 h-4 animate-spin text-gray-400" fill="none" viewBox="0 0 24 24" aria-hidden="true">

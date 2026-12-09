@@ -56,7 +56,7 @@ export default function Profile() {
   ];
 
   const lopLoiTat =
-    'flex items-center justify-between gap-3 px-5 py-3.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors';
+    'flex items-center justify-between gap-3 px-5 py-3.5 text-sm text-gray-700 hover:bg-gray-200 transition-colors';
   const muiTen = (
     <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
