@@ -1,0 +1,89 @@
+{
+  "compilerOptions": {
+    /*
+     * strict: true là lý do chính để dùng TypeScript — giống bản mobile.
+     *
+     * Tắt nó đi thì TypeScript chỉ còn là JavaScript thêm vài dòng chú thích.
+     * Bật lên thì nó chặn đúng loại lỗi đã mất công tìm trong dự án này: đọc
+     * một trường mà back-end đặt select:false nên không trả về, hoặc đọc
+     * `pet.location.coordinates` khi tin không có toạ độ.
+     */
+    "strict": true,
+
+    /*
+     * allowJs ĐÃ TẮT — chuyển xong rồi.
+     *
+     * Trong lúc chuyển thì nó phải bật: 48 tệp không đổi hết trong một lần
+     * được, mà đổi tên một tệp trong khi những tệp nhập nó vẫn là .js thì
+     * bản dựng vỡ ngay. Giờ dưới src/ và tests/ không còn tệp .js nào, nên
+     * tắt đi, và việc tắt chính là phần có giá trị: thêm một tệp .js mới
+     * vào src/ từ nay sẽ không được tsc nhìn tới, nên đụng vào thứ gì cũng
+     * đỏ ngay chứ không lặng lẽ nằm ngoài tầm kiểm.
+     *
+     * checkJs cũng bỏ theo: không còn tệp .js nào để mà kiểm hay không kiểm.
+     */
+    "allowJs": false,
+
+    /*
+     * Bắt cả import và biến không ai dùng.
+     *
+     * Đợt chuyển này sinh ra rác loại đó rất dễ: bóc một kiểu ra rồi đổi ý,
+     * import vẫn nằm lại. Bật lên thì nó đỏ ngay chứ không đọng lại dần.
+     */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    // Vite tự biên dịch, tsc ở đây CHỈ để kiểm kiểu
+    "noEmit": true,
+
+    /* --- Nhắm trình duyệt, không nhắm Node --- */
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
+    // React 19 không cần import React ở đầu mỗi tệp
+    "jsx": "react-jsx",
+
+    /*
+     * Bản dựng là Vite (Rolldown): mỗi tệp được biên dịch riêng lẻ, không
+     * nhìn sang tệp khác. Hai cờ này bắt mã nguồn viết theo đúng cách đó —
+     * nếu không, `export { type Foo }` sẽ dịch ra một export rỗng lúc chạy.
+     */
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+
+    /*
+     * jest        — describe / it / expect trong tests/
+     * node        — fs và path cho assets.test, bài test đọc mã nguồn thay vì chạy
+     * vite/client — import.meta.env.VITE_API_URL, do Vite bơm vào lúc dựng
+     */
+    "types": ["jest", "node", "vite/client"],
+
+    /*
+     * Lối tắt `@/` trỏ vào src — khai Ở ĐỦ BA CHỖ.
+     *
+     * vite.config.ts (bản dựng) và jest.config.js (test) đã có. Thiếu ở đây
+     * thì tsc báo "không tìm thấy module", mà bản dựng vẫn xanh — kiểu lỗi
+     * rất dễ đi nhầm hướng.
+     *
+     * Trước có bốn chỗ: jsconfig.json là chỗ thứ tư, dành riêng cho trình
+     * soạn thảo. Tệp đó đã bỏ — tsconfig.json thay hẳn vai trò của nó, và
+     * để cả hai cùng tồn tại thì trình soạn thảo đọc một đằng, tsc đọc một
+     * nẻo, hai bên lệch nhau mà không ai báo.
+     *
+     * Không có baseUrl: TypeScript 6 đã loại bỏ nó, và paths giờ tính theo vị
+     * trí của chính tsconfig.json nên cũng không cần nữa.
+     */
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "tests", "vite.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}
