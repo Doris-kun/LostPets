@@ -639,11 +639,34 @@ mà không hiểu vì sao.
 | Endpoint | Gửi gì | Việc |
 |---|---|---|
 | `POST /auth/verify-email` | `{ token }` — lấy từ query của đường dẫn trong thư | xác minh xong trả về `{ token, user }` MỚI, vì vai trò trong token cũ đã lạc hậu |
+| `POST /auth/verify-email` | `{ email, code }` — mã 6 số gõ tay, cùng lá thư | y hệt trên. Đây là đường CHÍNH của app điện thoại, nơi không có đường dẫn nào để bấm |
 | `POST /auth/resend-verification` | `{ email }` | gửi lại thư, giới hạn tần suất |
 
 Mã xác minh dùng **đúng một lần**. Gọi hai lần thì lượt sau nhận lỗi "mã không
 hợp lệ" — nhớ chặn ở phía giao diện, nhất là với React: effect chạy hai lần ở
 chế độ phát triển, xem ghi chú trong `front-end-react/src/pages/VerifyEmail.jsx`.
+
+#### Mã 6 số gõ tay
+
+Mã **6 số**, hạn **15 phút**, trần **5 lần sai** — cùng luật với mã đặt lại mật
+khẩu, và dùng chung bộ hàm `MA_GO_TAY` trong `authController.js`. Xin thư mới
+thì mã cũ chết và số lần sai đếm lại từ đầu.
+
+Hai đường ĐI CHUNG một lá thư và **chết cùng nhau**: dùng đường dẫn thì mã 6
+số trong cùng thư đó cũng hết hiệu lực, và ngược lại. Nếu không, mỗi lá thư
+còn lại một nửa dùng được, và ai đọc được hộp thư cũ vẫn còn một đường vào.
+
+Ba chỗ dễ sai, đều đã có test canh trong `session.test.js`:
+
+- **Mã xác minh và mã đặt lại mật khẩu băm bằng hai hàm riêng.** `hashVerifyCode`
+  có tiền tố `verify:` trong chuỗi đem băm, `hashResetCode` thì không. Gộp hai
+  hàm đó lại là mã xác minh — thứ dễ xin hơn nhiều — đổi được mật khẩu người ta.
+- **Đường gõ mã kiểm `emailVerified` TRƯỚC khi kiểm mã.** Xác minh thành công
+  thì trả token đăng nhập, nên một mã còn sót trên tài khoản ĐÃ xác minh (xác
+  minh bằng Google, hay bằng đặt lại mật khẩu) sẽ thành lối đăng nhập không cần
+  mật khẩu nếu không kiểm trước.
+- **Email không có tài khoản trả cùng một câu với mã sai.** Báo khác đi là biến
+  endpoint này thành công cụ dò xem ai đã đăng ký.
 
 ### Đăng nhập bằng Google và Facebook
 

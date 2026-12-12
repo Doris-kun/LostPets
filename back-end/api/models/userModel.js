@@ -84,6 +84,11 @@ const UserSchema = new Schema({
   emailVerified: { type: Boolean, default: false },
   verifyHash:    { type: String, select: false },
   verifyExpires: { type: Date, select: false },
+  // Mã 6 số trong thư xác minh, cùng luật với resetCode* ở trên: hạn 15 phút,
+  // sai 5 lần là chết, lưu HMAC. Xem MA_GO_TAY trong authController.
+  verifyCodeHash:    { type: String, select: false },
+  verifyCodeExpires: { type: Date, select: false },
+  verifyCodeTries:   { type: Number, select: false },
   createdAt:    { type: Date, default: Date.now },
 }, { collection: 'users' });
 
