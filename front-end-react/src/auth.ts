@@ -8,6 +8,44 @@
 // Tự giữ store trong chính file này chứ không dựng một module store dùng
 // chung: bản Vue cũng vậy — mỗi file một observable riêng — và mỗi store ở
 // đây chỉ vài dòng, gom lại một chỗ chỉ thêm một lớp phải đi qua.
+
+/*
+ * ----------------------------------------------------------------------
+ * localStorage là LỰA CHỌN CÓ Ý THỨC, không phải chỗ sót.
+ *
+ * Nhược điểm thì rõ và không bào chữa được: JavaScript trên trang đọc được
+ * localStorage, nên một lỗ XSS ở bất cứ đâu trong web này là lấy được token.
+ * Cách chặn triệt để là để token trong cookie `httpOnly` — JavaScript không
+ * với tới được cookie đó.
+ *
+ * Vì sao vẫn chưa làm, ba lý do, theo thứ tự nặng dần:
+ *
+ *   1. Cookie thì trình duyệt TỰ gửi kèm mọi request sang miền đó, nên phải
+ *      dựng thêm hàng rào CSRF (token chống giả mạo, hoặc SameSite đủ chặt)
+ *      — thứ mà kiểu Authorization: Bearer hiện nay không cần tới.
+ *   2. Front-end và back-end nằm ở HAI MIỀN khác nhau (Vercel và Render).
+ *      Cookie qua miền khác phải SameSite=None, tức là bắt buộc Secure, và
+ *      CORS phải bật credentials ở cả hai đầu. Sai một mắt là phiên đăng
+ *      nhập im lặng không giữ được — mà chỉ trên bản deploy, còn ở máy phát
+ *      triển (cùng localhost) thì vẫn chạy ngon.
+ *   3. App điện thoại gửi token bằng Bearer và giữ nó trong SecureStore —
+ *      nó không dựng quanh cookie, nên back-end vẫn phải nhận Bearer dù web
+ *      có đổi hay không. Đổi riêng web là nuôi HAI cơ chế xác thực song song
+ *      thay vì một.
+ *
+ * Thiệt hại đã bị chặn bớt bằng ba thứ có sẵn:
+ *
+ *   - Token sống 7 ngày, KHÔNG phải vĩnh viễn.
+ *   - `tokenVersion` bên back-end: đổi hoặc đặt lại mật khẩu là mọi token đã
+ *     phát chết ngay, nên người bị chiếm tài khoản có đường tự cứu.
+ *   - Mọi request có đăng nhập đều đọc lại tài khoản từ database rồi đối
+ *     chiếu, nên thu hồi quyền có tác dụng tức thì chứ không đợi token hết
+ *     hạn. Xem back-end/api/middleware/auth.js.
+ *
+ * Nói cách khác: chỗ này đánh đổi "chịu được XSS" lấy "một cơ chế xác thực
+ * cho cả web lẫn app". Ai định đổi sang cookie thì phải đổi CẢ BA chỗ —
+ * back-end, web, app — và làm CSRF cùng lúc, chứ không đổi riêng file này.
+ */
 import { useSyncExternalStore } from 'react';
 import type { User } from './types';
 
