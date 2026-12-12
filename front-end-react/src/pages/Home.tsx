@@ -410,13 +410,17 @@ export default function Home() {
       */}
       <div className="relative overflow-hidden bg-band">
         {/*
-          Ảnh minh hoạ, và `bg-band` phía trên vẫn giữ nguyên làm nền lót:
-          lúc ảnh chưa tải về thì dải vẫn ra màu navy chứ không trắng hoác.
+          Ảnh minh hoạ: bản đồ phố vẽ nét trắng trên nền cam. Hợp với việc
+          của trang — tìm thú đi lạc là việc của bản đồ.
 
-          `object-left` chứ không để giữa hay neo phải: con mèo ở giữa ảnh,
-          con chó bên phải, còn nửa trái là dải màu trống dành cho chữ. Màn
-          càng hẹp thì `object-cover` càng cắt mạnh hai bên — neo về trái thì
-          phần giữ lại là chỗ trống đó.
+          `bg-band` phía trên vẫn giữ nguyên làm nền lót: lúc ảnh chưa tải về
+          thì dải vẫn ra đúng màu cam đó chứ không trắng hoác, nên ảnh về
+          cũng không nhảy tông.
+
+          `object-left` chứ không để giữa hay neo phải: nửa phải của ảnh là
+          chỗ có mấy vệt dấu chân, còn phía trái thoáng hơn — đúng chỗ đặt
+          chữ. Màn càng hẹp thì `object-cover` càng cắt mạnh hai bên, neo về
+          trái thì phần giữ lại là phía thoáng đó.
         */}
         <img
           src="/band.jpg"
@@ -429,30 +433,35 @@ export default function Home() {
         />
 
         {/*
-          KHÔNG CÓ LỚP PHỦ NÀO, và cũng không có hình vẽ nào nằm trong ảnh
-          nền ngoài vệt dấu chân.
+          KHÔNG CÓ LỚP PHỦ NÀO. Chữ đặt thẳng lên ảnh, nên ảnh phải tự đủ
+          tương phản — mọi con số dưới đây đo trên ĐÚNG tệp JPEG trong
+          `public/`, không phải trên ảnh gốc: phép nén làm sẫm vài chỗ, và
+          lần đổi ảnh này chính chỗ sẫm đó kéo tương phản từ đạt xuống trượt.
 
-          Vệt dấu chân vẽ bằng màu TRẮNG mờ chứ không phải màu đen của hình
-          gốc. Đây không phải chuyện thẩm mỹ thuần tuý: chữ trên dải là chữ
-          đậm, nên dấu chân tối làm nền tối đi và ăn mất tương phản, còn dấu
-          chân sáng thì làm nền sáng lên.
+          Chạy `node scripts/do-mau-band.mjs` để đo lại. Chỗ chặt nhất là
+          dòng phụ ở dưới chứ không phải tiêu đề — xem chú thích ở đó.
 
-          Đo ở 13 cỡ màn từ 320px tới 2560px, mỗi cỡ tính riêng chỗ chữ chạm
-          tới xa nhất theo phép cắt của trình duyệt:
+          HAI THỨ PHẢI SỬA CÙNG LÚC khi đổi ảnh dải, cả hai nằm trong
+          `tailwind.config.ts`: `band` (màu lót) và `on-band` (màu chữ). Đổi
+          ảnh mà quên `on-band` thì chữ nhạt dần đi chứ không mất hẳn, nên
+          lỗi này rất dễ lọt.
 
-            không có dấu chân   4.98:1
-            dấu chân TRẮNG      4.92:1   đạt
-            dấu chân ĐEN        3.25:1   trượt
-
-          Trước đây chỗ này từng có con mèo và con chó đặt ở hai mép. Bỏ đi
-          theo yêu cầu — và cũng bớt được hai tệp ảnh.
+          Trước đây chỗ này từng có con mèo và con chó đặt ở hai mép, rồi
+          từng là một dải chuyển màu vàng–xanh. Cả hai đều đã bỏ.
         */}
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-32 sm:pt-14 sm:pb-40">
           <h1 className="text-3xl sm:text-4xl font-bold text-on-band tracking-tight">{pageTitle}</h1>
           {/*
             `/90` chứ không phải `text-gray-500`: chữ xám đó sinh ra để nằm
-            trên nền sáng, đặt lên navy thì chìm.
+            trên nền sáng, đặt lên màu dải thì chìm.
+
+            Dòng này mới là chỗ chặt nhất trên cả dải, vì hai lẽ cộng lại:
+            `text-sm` nên phải đạt 4,5:1 (tiêu đề là chữ lớn, chỉ cần 3:1),
+            mà `/90` lại pha màu chữ 10% với nền nên tương phản tụt thêm.
+            Bỏ `/90` đi thì được một chút tương phản, nhưng mất phân cấp
+            giữa tiêu đề với dòng phụ — nên giữ `/90` và làm `on-band` đậm
+            lên, xem `tailwind.config.ts`.
           */}
           <p className="text-sm text-on-band/90 mt-1.5">
             {loading ? t('home.loading') : `${total} ${t('home.results')}`}

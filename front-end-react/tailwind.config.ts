@@ -170,8 +170,7 @@ const bangSang = {
    * Giống `action`, cặp này CỐ Ý giống nhau ở cả hai bảng. Không lấy
    * `primary` được: ở bảng tối `primary` là màu SÁNG (#4EA0CC), mà một dải
    * xanh nhạt chạy ngang đầu trang ở chế độ tối thì chói mắt — ngược hẳn ý
-   * đồ. Một dải navy thì ở nền sáng lẫn nền tối đều đọc ra là "một mảng màu
-   * có chủ ý".
+   * đồ. Màu dải là màu của ẢNH, mà ảnh thì không đổi theo chế độ sáng tối.
    */
   /*
    * Màu này LẤY ĐÚNG TỪ ẢNH dải nền, tại chỗ đặt tiêu đề.
@@ -179,12 +178,29 @@ const bangSang = {
    * Hai việc nó làm: nền lót lúc ảnh chưa tải về, và lớp phủ ở màn hẹp. Lấy
    * từ chính ảnh nên lúc ảnh về chỗ đó không nhảy tông.
    *
-   * Ảnh mới sáng, nên chữ trên dải là chữ ĐẬM chứ không còn là chữ trắng —
-   * 7.81:1. Đây là chỗ dễ quên khi đổi ảnh dải: đổi ảnh sáng tối ngược nhau
-   * mà quên đổi `on-band` là chữ biến mất.
+   * Ảnh dải là ảnh SÁNG (nền cam, đường bản đồ trắng), nên chữ trên dải là
+   * chữ ĐẬM chứ không phải chữ trắng. Đây là chỗ dễ quên khi đổi ảnh dải:
+   * đổi sang ảnh tối mà quên đổi `on-band` là chữ biến mất.
+   *
+   * ĐỔI ẢNH THÌ CHẠY LẠI `node scripts/do-mau-band.mjs`, đừng chấm màu
+   * bằng mắt: `object-cover` cắt ảnh khác nhau ở mỗi bề ngang màn, nên chỗ
+   * chữ rơi vào không cố định. Script duyệt từ 320px tới 2560px và lấy điểm
+   * TỆ NHẤT. Chấm bằng mắt ở một cỡ màn là bỏ sót đúng cỡ màn hỏng.
    */
-  band: '#D5D46A',
-  'on-band': '#16293A', // 7.81:1 trên chỗ đặt chữ của ảnh
+  band: '#D19228',
+  /*
+   * Đậm hơn #16293A của các cặp `on-*` khác, và đó là CỐ Ý.
+   *
+   * Chỗ chặt nhất trên dải là dòng phụ: nó `text-sm` nên phải đạt 4,5:1
+   * (tiêu đề là chữ lớn, chỉ cần 3:1), lại còn đặt `/90` nên màu chữ thật
+   * là màu đã pha 90% với nền cam. Tính cả hai khoản đó thì #16293A chỉ
+   * được 3,79:1 ở điểm tệ nhất — trượt. Màu này được 6,88:1 ở chỗ nền
+   * phẳng và 4,75:1 ở điểm tệ nhất (màn 1104px, chỗ ảnh sẫm nhất).
+   *
+   * Không điểm nào trong ô chữ tối hơn chữ, nên chữ đậm không bao giờ bị
+   * đảo nền.
+   */
+  'on-band': '#0A1520',
 
   /*
    * ĐƯỜNG KẺ PHÂN CÁCH giữa các lớp lớn: giữa ba khung kể chuyện với nhau,
@@ -401,8 +417,8 @@ const bangToi = {
   // 2,22:1 trên nền trang tối, ngang tầm nhìn thấy với bản sáng.
   divider: '#3B4F5C',
   // Giống hệt bảng sáng, xem lý do ở bảng sáng.
-  band: '#D5D46A',
-  'on-band': '#16293A',
+  band: '#D19228',
+  'on-band': '#0A1520',
   story: '#F9F0E3',
 
   // Nền hai nhãn Bị mất / Tìm thấy giống hệt chế độ sáng nên chữ giữ nguyên.
