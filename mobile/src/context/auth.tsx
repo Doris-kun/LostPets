@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import { useLanguage } from './language';
 import type { User } from '../types';
 
@@ -18,7 +19,7 @@ import type { User } from '../types';
  *
  * Tương đương front-end/src/auth.js bên web, nhưng khác hai chỗ:
  *
- *   1. Web đọc localStorage ra kết quả NGAY. Mobile dùng AsyncStorage phải
+ *   1. Web đọc localStorage ra kết quả NGAY. Mobile dùng SecureStore phải
  *      CHỜ, nên lúc app vừa mở chưa biết đã đăng nhập hay chưa. Có thêm cờ
  *      `loading` để màn hình biết mà đừng vội kết luận là khách vãng lai.
  *
@@ -26,8 +27,118 @@ import type { User } from '../types';
  *      context/language.js và context/theme.js đang làm.
  */
 
-const TOKEN_KEY = 'auth:token';
-const USER_KEY = 'auth:user';
+/*
+ * ----------------------------------------------------------------------
+ * Token nằm trong SecureStore, KHÔNG phải AsyncStorage.
+ *
+ * AsyncStorage không mã hoá gì cả: trên Android nó là một tệp
+ * SharedPreferences đọc được bằng `adb backup` hoặc trên máy đã root, trên
+ * iOS là một tệp trong hộp cát của app. Token thì sống bảy ngày và không có
+ * cách nào rút lại trừ khi chủ tài khoản tự đổi mật khẩu — ai lấy được nó là
+ * đăng được tin, sửa được tin, và đọc được đặc điểm bí mật của mọi tin họ.
+ *
+ * SecureStore đẩy xuống Keystore của Android và Keychain của iOS, nên giá
+ * trị nằm trên ổ đĩa ở dạng đã mã hoá bằng khoá của chính thiết bị.
+ *
+ * Giá phải trả: không có multiGet/multiSet, nên mỗi lần là hai lượt chạm ổ
+ * đĩa thay vì một. Chạy song song bằng Promise.all cho đỡ.
+ *
+ * Thứ KHÔNG đổi: mã xác nhận tin của khách vãng lai vẫn ở AsyncStorage
+ * (claim.ts). Việc đó nên làm, nhưng là một đợt riêng — mã xác nhận có
+ * đường đọc đồng bộ ở nhiều chỗ hơn.
+ */
+
+/*
+ * Dấu hai chấm KHÔNG dùng được làm khoá của SecureStore.
+ *
+ * Tài liệu Expo nói rõ khoá chỉ nhận chữ, số, và ba dấu . - _ — nên khoá cũ
+ * `auth:token` phải đổi thành `auth.token`. Giữ nguyên dấu hai chấm thì
+ * SecureStore ném lỗi lúc ghi, mà chỗ ghi lại .catch(() => {}) để giao diện
+ * không bị chặn, nên hỏng sẽ IM LẶNG: đăng nhập xong vẫn dùng được cả
+ * phiên, chỉ là mở lại app thì mất phiên, và không một dòng lỗi nào.
+ */
+const TOKEN_KEY = 'auth.token';
+const USER_KEY = 'auth.user';
+
+// Khoá cũ trong AsyncStorage. Chỉ còn dùng để chuyển phiên sang một lần,
+// xem docPhien() bên dưới.
+const TOKEN_KEY_CU = 'auth:token';
+const USER_KEY_CU = 'auth:user';
+
+/*
+ * SecureStore có dùng được trên máy này không.
+ *
+ * isAvailableAsync chỉ trả true trên Android và iOS. Trên web nó không có
+ * (expo-secure-store không hỗ trợ web), mà app này có khai mục `web` trong
+ * app.json nên vẫn chạy được bằng `expo start --web` lúc phát triển. Không
+ * hỏi trước thì mở bản web là nổ ngay ở màn đầu tiên.
+ *
+ * Hỏi một lần rồi nhớ: câu trả lời không đổi giữa chừng một lần chạy.
+ *
+ * Nhớ LỜI HỨA chứ không nhớ kết quả. Hai chỗ đọc đầu tiên chạy song song
+ * (Promise.all trong docPhien), nên nhớ kết quả thì cả hai đều thấy "chưa có"
+ * và cùng đi hỏi — đúng một lần thừa, không sai nhưng cũng không cần.
+ */
+let khoAnHoi: Promise<boolean> | null = null;
+
+const dungDuocKhoAn = (): Promise<boolean> => {
+  if (!khoAnHoi) khoAnHoi = SecureStore.isAvailableAsync().catch(() => false);
+  return khoAnHoi;
+};
+
+/*
+ * Một lớp mỏng: SecureStore nếu có, không thì AsyncStorage.
+ *
+ * Đường lui về AsyncStorage CHỈ chạy ở chỗ SecureStore không tồn tại, tức
+ * là bản web lúc phát triển. Trên điện thoại thật thì nó không bao giờ được
+ * dùng tới — nếu không, đổi cả file này thành vô nghĩa.
+ */
+const kho = {
+  async doc(key: string): Promise<string | null> {
+    if (await dungDuocKhoAn()) return SecureStore.getItemAsync(key);
+    return AsyncStorage.getItem(key);
+  },
+  async ghi(key: string, value: string): Promise<void> {
+    if (await dungDuocKhoAn()) return SecureStore.setItemAsync(key, value);
+    return AsyncStorage.setItem(key, value);
+  },
+  async xoa(key: string): Promise<void> {
+    if (await dungDuocKhoAn()) return SecureStore.deleteItemAsync(key);
+    return AsyncStorage.removeItem(key);
+  },
+};
+
+/*
+ * Đọc phiên của lần chạy trước, và chuyển phiên cũ sang nếu cần.
+ *
+ * Bước chuyển KHÔNG phải để cho đẹp. Thiếu nó thì bản cập nhật này đẩy mọi
+ * người đang đăng nhập ra ngoài: token của họ nằm ở AsyncStorage dưới khoá
+ * cũ, mà chỗ đọc mới thì tìm trong SecureStore dưới khoá mới. Họ sẽ thấy app
+ * tự đăng xuất sau khi cập nhật và tưởng là lỗi.
+ *
+ * Xoá khoá cũ ngay sau khi chuyển. Để lại thì bản sao KHÔNG mã hoá vẫn nằm
+ * nguyên đó, và cả việc làm này thành bằng không.
+ */
+async function docPhien(): Promise<{ token: string | null; user: string | null }> {
+  const [token, user] = await Promise.all([kho.doc(TOKEN_KEY), kho.doc(USER_KEY)]);
+  if (token) return { token, user };
+
+  const cu = Object.fromEntries(await AsyncStorage.multiGet([TOKEN_KEY_CU, USER_KEY_CU]));
+  const tokenCu = cu[TOKEN_KEY_CU];
+  const userCu = cu[USER_KEY_CU] ?? null;
+  if (!tokenCu) return { token: null, user: null };
+
+  try {
+    await kho.ghi(TOKEN_KEY, tokenCu);
+    if (userCu) await kho.ghi(USER_KEY, userCu);
+    await AsyncStorage.multiRemove([TOKEN_KEY_CU, USER_KEY_CU]);
+  } catch {
+    // Chuyển không xong thì cứ để khoá cũ nằm đó và thử lại lần mở sau.
+    // Vẫn trả token ra: đẩy người ta ra ngoài là cái giá đắt hơn nhiều.
+  }
+
+  return { token: tokenCu, user: userCu };
+}
 
 /*
  * ----------------------------------------------------------------------
@@ -76,20 +187,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let ignore = false;
 
-    // multiGet lấy nhiều khoá trong một lần chạm ổ đĩa, nhanh hơn gọi hai lần.
-    AsyncStorage.multiGet([TOKEN_KEY, USER_KEY])
-      .then((pairs) => {
+    docPhien()
+      .then((saved) => {
         if (ignore) return;
+        if (!saved.token) return;
 
-        const saved = Object.fromEntries(pairs);
-        const savedToken = saved[TOKEN_KEY];
-        if (!savedToken) return;
-
-        currentToken = savedToken;
-        setToken(savedToken);
+        currentToken = saved.token;
+        setToken(saved.token);
 
         try {
-          setUser(JSON.parse(saved[USER_KEY] || 'null'));
+          setUser(JSON.parse(saved.user || 'null'));
         } catch {
           // Dữ liệu hỏng thì bỏ qua phần thông tin, token vẫn dùng được.
           // Màn hình nào cần tên thì gọi /auth/me lấy lại.
@@ -122,9 +229,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Không await: giao diện phải đổi ngay, ghi ổ đĩa chậm vài mili giây
     // cũng không ai chờ.
-    AsyncStorage.multiSet([
-      [TOKEN_KEY, nextToken],
-      [USER_KEY, JSON.stringify(nextUser)],
+    //
+    // SecureStore không có multiSet nên đây là hai lượt ghi, chạy song song.
+    Promise.all([
+      kho.ghi(TOKEN_KEY, nextToken),
+      kho.ghi(USER_KEY, JSON.stringify(nextUser)),
     ]).catch(() => {});
   }, []);
 
@@ -132,7 +241,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     currentToken = null;
     setToken(null);
     setUser(null);
-    AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]).catch(() => {});
+    /*
+     * Xoá CẢ khoá cũ trong AsyncStorage.
+     *
+     * Bình thường docPhien() đã xoá chúng lúc mở app. Nhưng nếu lượt chuyển
+     * đó hỏng giữa đường — ghi được vào SecureStore mà xoá khoá cũ thì
+     * không — thì token cũ vẫn nằm đó, và đăng xuất xong mở lại app là
+     * docPhien() tìm thấy nó rồi ĐĂNG NHẬP LẠI cho người vừa bấm đăng xuất.
+     */
+    Promise.all([
+      kho.xoa(TOKEN_KEY),
+      kho.xoa(USER_KEY),
+      AsyncStorage.multiRemove([TOKEN_KEY_CU, USER_KEY_CU]),
+    ]).catch(() => {});
   }, []);
 
   // Nối hàm đăng xuất vào cái móc mà api.js sẽ giật khi gặp 401.
