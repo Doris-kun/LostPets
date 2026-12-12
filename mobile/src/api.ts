@@ -207,7 +207,22 @@ export default {
    * token, mà xác minh xong mới là lúc quyền quản trị được cấp (nếu email có
    * trong ADMIN_EMAILS). Token cũ đang mang vai trò lạc hậu, nên phải thay.
    */
-  verifyEmail: (data: { token: string }) =>
+  /*
+   * Hai kiểu thân, dùng một endpoint — back-end tự phân biệt:
+   *
+   *   { token }        từ đường dẫn trong thư
+   *   { email, code }  khi người dùng gõ tay mã 6 số
+   *
+   * Đường gõ tay là đường CHÍNH của app. Đường dẫn trong thư mở được app
+   * qua scheme riêng, nhưng chỉ khi app đã cài và máy chịu mở — còn người
+   * vừa đăng ký ngay trong app thì đi vòng qua trình duyệt là một bước vô
+   * nghĩa, và phần lớn sẽ bỏ dở ở đó.
+   *
+   * Viết thành liên hợp chứ không để cả ba trường đều tuỳ chọn: để tuỳ chọn
+   * hết thì gọi thiếu trường vẫn qua được TypeScript, rồi hỏng lúc chạy
+   * bằng một câu "Thiếu mã xác minh" từ máy chủ.
+   */
+  verifyEmail: (data: { token: string } | { email: string; code: string }) =>
     http.post<AuthResult>('/auth/verify-email', data),
 
   /*

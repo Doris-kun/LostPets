@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import type { ComponentProps } from 'react';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import api from '../api';
+import api, { errorStatus } from '../api';
 import type { RootStackParamList } from '../types';
 import { useAuth } from '../context/auth';
 import { useLanguage } from '../context/language';
@@ -19,7 +19,7 @@ import { useTheme } from '../context/theme';
  * chép hai lần, mà chép hai lần thì sửa một bên quên bên kia:
  *
  *   Field          ô nhập kèm nhãn
- *   VerifyNotice   khối "cần xác minh email" + nút gửi lại thư
+ *   VerifyNotice   khối "cần xác minh email": ô gõ mã + nút gửi lại thư
  *   loiTheoMa      tra câu lỗi theo mã HTTP
  *   useVeTrangChu  đăng nhập xong thì về trang chủ
  */
@@ -139,10 +139,61 @@ export function Field({
  */
 export function VerifyNotice({ email }: { email: string }) {
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const { login } = useAuth();
   const [resending, setResending] = useState(false);
+  const [code, setCode] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState('');
+
+  /*
+   * Gõ mã rồi bấm Xác minh.
+   *
+   * Xác minh xong là ĐĂNG NHẬP LUÔN, không bắt quay lại gõ mật khẩu: máy
+   * chủ trả kèm token mới ở chính phản hồi này (vai trò nằm trong token, mà
+   * xác minh xong mới là lúc quyền quản trị được cấp). Bỏ token đó đi rồi
+   * bắt người ta đăng nhập lại là thêm một bước không để làm gì.
+   *
+   * login() đổi trạng thái phiên, và useVeTrangChu ở màn gọi sẽ tự đưa họ
+   * về trang chủ — không gọi chuyển màn ở đây.
+   */
+  const xacMinh = async () => {
+    // Nút đã disabled khi chưa đủ 6 số, nên câu này không bao giờ chạy tới.
+    // Giữ lại vì nó là thứ duy nhất còn đứng nếu ai gỡ `disabled` đi; và im
+    // lặng chứ không hiện lỗi, vì "mới gõ 4 số" không phải một cái sai để báo.
+    if (code.length !== 6) return;
+
+    setChecking(true);
+    setError('');
+    try {
+      const { data } = await api.verifyEmail({ email, code });
+      /*
+       * Hỏi lại cho chắc có cả token lẫn user.
+       *
+       * Hai trường này khai TUỲ CHỌN trong AuthResult, vì cùng một kiểu đó
+       * dùng cho cả phản hồi đăng ký — nơi chỉ có verifyRequired và email.
+       * Không hỏi thì login(undefined, undefined) chạy qua, và phiên dựng ra
+       * là một phiên rỗng: isLoggedIn true mà mọi request đều 401.
+       */
+      if (!data.token || !data.user) {
+        setError(t('verify.errCode'));
+        return;
+      }
+      login(data.token, data.user);
+    } catch (err) {
+      // 400 là mã sai hoặc hết hạn; mọi mã khác là lỗi mạng hay máy chủ.
+      setError(errorStatus(err) === 400 ? t('verify.errCode') : t('auth.err.network'));
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const resend = async () => {
     setResending(true);
+    // Mã cũ chết ngay khi thư mới được gửi, nên xoá luôn ô gõ và câu lỗi —
+    // để lại là người dùng bấm Xác minh với một mã đã hết hiệu lực.
+    setCode('');
+    setError('');
     try {
       await api.resendVerification({ email });
     } catch {
@@ -161,6 +212,54 @@ export function VerifyNotice({ email }: { email: string }) {
       <Text className="mt-sm text-[12px] leading-[18px] text-text-soft">
         {t('verify.blockText', { email })}
       </Text>
+
+      {/*
+        Ô gõ mã, nằm TRƯỚC nút gửi lại thư.
+
+        Người đọc khối này vừa nhận thư xong và đang có mã trong tay —
+        việc tiếp theo của họ là gõ nó vào. Nút gửi lại là đường lui cho
+        người KHÔNG thấy thư, nên nó đứng sau.
+      */}
+      <View className="mt-md">
+        <Text className="mb-1.5 text-[12px] font-semibold text-text">
+          {t('verify.codeLabel')}
+        </Text>
+        <TextInput
+          className="min-h-11 rounded-md border border-border-strong bg-surface px-3 text-[16px] tracking-[4px] text-text"
+          value={code}
+          onChangeText={(v) => {
+            // Chỉ nhận chữ số: người ta hay chép mã kèm khoảng trắng từ ứng
+            // dụng thư, và gạch hay dấu cách lẫn vào là mã trông đúng mà sai.
+            setCode(v.replace(/\D/g, '').slice(0, 6));
+            setError('');
+          }}
+          placeholder={t('verify.codePlaceholder')}
+          placeholderTextColor={colors.textMuted}
+          keyboardType="number-pad"
+          // Android tự điền mã từ tin nhắn/thư nếu khai đúng loại.
+          autoComplete="one-time-code"
+          textContentType="oneTimeCode"
+          maxLength={6}
+          accessibilityLabel={t('verify.codeLabel')}
+        />
+
+        {!!error && (
+          <Text className="mt-sm text-[12px] leading-[18px] text-danger">{error}</Text>
+        )}
+
+        <TouchableOpacity
+          className={`mt-md min-h-11 items-center justify-center rounded-md bg-primary ${
+            checking || code.length !== 6 ? 'opacity-50' : ''
+          }`}
+          onPress={xacMinh}
+          disabled={checking || code.length !== 6}
+          activeOpacity={0.85}
+        >
+          <Text className="text-[14px] font-bold text-on-primary">
+            {t(checking ? 'verify.checking' : 'verify.submit')}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       <TouchableOpacity
         className={`mt-md min-h-11 items-center justify-center rounded-md border border-action-border bg-action ${

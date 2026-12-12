@@ -100,7 +100,7 @@ const vi = {
   'push.failed': 'Không lấy được mã thiết bị. Kiểm tra mạng rồi mở lại app.',
   'verify.blockTitle': 'Cần xác minh email trước',
   'verify.blockText':
-    'Thư xác minh đã gửi tới {email}. Bấm đường dẫn trong thư rồi quay lại đăng nhập. Nhớ kiểm cả hộp thư rác.',
+    'Thư xác minh đã gửi tới {email}. Nhập mã 6 số trong thư vào ô dưới đây. Nhớ kiểm cả hộp thư rác.',
   'verify.needTitle': 'Chưa xác minh email',
   'verify.needText':
     'Bấm đường dẫn trong thư đã gửi tới hộp thư của bạn. Không thấy thư thì kiểm cả hộp thư rác.',
@@ -114,6 +114,11 @@ const vi = {
   'verify.doneText': 'Tài khoản của bạn đã được xác minh và đăng nhập xong.',
   'verify.failTitle': 'Không xác minh được',
   'verify.failText': 'Đường dẫn không còn hiệu lực. Hãy đăng nhập rồi yêu cầu gửi lại thư.',
+  'verify.codeLabel': 'Mã 6 số trong thư',
+  'verify.codePlaceholder': '123456',
+  'verify.submit': 'Xác minh',
+  'verify.checking': 'Đang xác minh...',
+  'verify.errCode': 'Mã không đúng hoặc đã hết hạn. Hãy bấm Gửi lại thư để lấy mã mới.',
   'auth.err.missing': 'Vui lòng điền đủ các ô.',
   'auth.err.noName': 'Bạn chưa nhập tên của bạn.',
   'auth.err.noEmail': 'Bạn chưa nhập tên đăng nhập.',
@@ -547,7 +552,7 @@ const en: Record<WordKey, string> = {
   'push.failed': 'Could not get a device token. Check your connection and reopen the app.',
   'verify.blockTitle': 'Verify your email first',
   'verify.blockText':
-    'A verification email was sent to {email}. Tap the link in it, then come back and sign in. Check your spam folder too.',
+    'A verification email was sent to {email}. Enter the 6-digit code from it below. Check your spam folder too.',
   'verify.needTitle': 'Email not verified',
   'verify.needText':
     'Tap the link in the email we sent you. If it is not there, check your spam folder.',
@@ -561,6 +566,11 @@ const en: Record<WordKey, string> = {
   'verify.doneText': 'Your account has been verified and you are now signed in.',
   'verify.failTitle': 'Could not verify',
   'verify.failText': 'That link is no longer valid. Sign in and ask for a new email.',
+  'verify.codeLabel': '6-digit code from the email',
+  'verify.codePlaceholder': '123456',
+  'verify.submit': 'Verify',
+  'verify.checking': 'Verifying...',
+  'verify.errCode': 'That code is wrong or has expired. Tap Send again to get a new one.',
   'auth.err.missing': 'Please fill in every field.',
   'auth.err.noName': 'Please enter your name.',
   'auth.err.noEmail': 'Please enter your username.',
