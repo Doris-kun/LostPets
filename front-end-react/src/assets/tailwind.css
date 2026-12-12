@@ -27,7 +27,7 @@
    * trên điện thoại) lấy màu từ <body> — để trống thì ở chế độ tối lộ ra một
    * dải trắng ngay trên thanh menu.
    *
-   * Biến --m-page do tailwind.config.js sinh ra, xem phần plugin ở cuối file
+   * Biến --m-page do tailwind.config.ts sinh ra, xem phần plugin ở cuối file
    * đó. Ba số kênh nên phải bọc rgb().
    */
   body {
@@ -306,7 +306,7 @@
  *
  * Không phải chuyện tiết kiệm pin suông: một vòng lặp vô hạn nằm ngoài tầm
  * nhìn vẫn bắt trình duyệt vẽ lại đều đặn, và trang này còn ba khung như vậy.
- * Lớp `lp-chay` do IntersectionObserver trong Landing.jsx gắn vào.
+ * Lớp `lp-chay` do IntersectionObserver trong Landing.tsx gắn vào.
  */
 .lp-chuyen .lp-dong {
   animation-play-state: paused;
@@ -475,7 +475,7 @@
  *
  * Viết bằng CSS chứ không bằng `bg-gradient-to-b from-story to-page`: lớp
  * tiện ích thì không nói được "chế độ tối thì thôi", mà thêm biến thể `dark:`
- * vào dự án này là đi ngược cả bảng màu (xem đầu tailwind.config.js — đổi chế
+ * vào dự án này là đi ngược cả bảng màu (xem đầu tailwind.config.ts — đổi chế
  * độ ở đây chỉ là đổi `data-theme`, không phải rắc `dark:` khắp nơi).
  * ========================================================================== */
 
