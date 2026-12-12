@@ -106,7 +106,17 @@ async function assertMayModify(req, res) {
   if (!pet.claimHash) {
     // Tin có chủ nhưng người gọi không phải chủ: không cho dựa vào kẽ hở này.
     if (pet.owner) {
-      res.status(403).json({ message: 'Tin này thuộc về tài khoản khác' });
+      /*
+       * `code` LÀ THỨ CLIENT ĐỌC, `message` chỉ là bản lùi.
+       *
+       * Trước đây chỉ có `message`, và cả web lẫn app đều hiện thẳng câu
+       * đó ra màn hình — nên người dùng đang để giao diện tiếng Anh gõ sai
+       * mã vẫn nhận một câu tiếng Việt. Câu chữ là việc của client, máy
+       * chủ chỉ nên nói chuyện gì đã xảy ra.
+       *
+       * Giữ `message` lại: client cũ chưa cập nhật vẫn chạy như trước.
+       */
+      res.status(403).json({ code: 'OWNED_BY_OTHER', message: 'Tin này thuộc về tài khoản khác' });
       return null;
     }
     // Tin không chủ mà cũng không mã xác nhận: KHOÁ LẠI.
@@ -116,6 +126,7 @@ async function assertMayModify(req, res) {
     // quyền sở hữu, nên thực tế là mở cho BẤT KỲ AI xoá — tệ hơn hẳn so với
     // khoá lại. Quản trị viên vẫn xử lý được qua /admin/pets/:petId.
     res.status(403).json({
+      code: 'NO_CLAIM_CODE',
       message: 'Tin này không có mã xác nhận nên không sửa được. Hãy liên hệ để được hỗ trợ.',
     });
     return null;
@@ -123,7 +134,7 @@ async function assertMayModify(req, res) {
 
   const provided = req.get('x-claim-code') || (req.body && req.body.claimCode);
   if (!provided || hashClaimCode(String(provided).trim().toUpperCase()) !== pet.claimHash) {
-    res.status(403).json({ message: 'Sai mã xác nhận' });
+    res.status(403).json({ code: 'WRONG_CLAIM_CODE', message: 'Sai mã xác nhận' });
     return null;
   }
   return pet;
