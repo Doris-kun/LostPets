@@ -332,3 +332,121 @@ describe('xác minh địa chỉ email', () => {
     expect(co.body.message).toBe(khong.body.message);
   });
 });
+
+describe('xác minh email bằng mã 6 số gõ tay', () => {
+  const EMAIL = 'nguoidung@example.com';
+  const maXacMinh = () => maTrongThu(/Mã xác minh email của bạn: (\d{6})/);
+  const xacMinhMa = (code, email = EMAIL) =>
+    request(app).post('/auth/verify-email').send({ email, code });
+  const maSai = (that) => String((Number(that) + 1) % 1000000).padStart(6, '0');
+  const dangNhap = () => request(app).post('/auth/login').send({ email: EMAIL, password: 'matkhaucu' });
+
+  it('thư xác minh có mã 6 số đứng trước đường dẫn, tiêu đề không chứa mã', async () => {
+    await dangKyThoi();
+    const code = maXacMinh();
+    const thu = mockSent.find((m) => m.text.includes(code));
+    expect(thu.text.indexOf(code)).toBeLessThan(thu.text.indexOf('verify-email?token='));
+    expect(thu.subject).not.toContain(code);
+  });
+
+  it('thư KHÔNG còn nói "chưa xác minh vẫn dùng bình thường"', async () => {
+    await dangKyThoi();
+    const thu = mockSent.find((m) => /verify-email\?token=/.test(m.text));
+    expect(thu.text).not.toMatch(/vẫn đăng tin và dùng web bình thường/);
+  });
+
+  it('nhập đúng mã thì xác minh xong, nhận token và đăng nhập được', async () => {
+    await dangKyThoi();
+    expect((await dangNhap()).status).toBe(403);
+
+    const res = await xacMinhMa(maXacMinh());
+    expect(res.status).toBe(200);
+    expect(res.body.token).toBeTruthy();
+    expect(res.body.user.emailVerified).toBe(true);
+    expect((await dangNhap()).status).toBe(200);
+  });
+
+  it('mã sai thì từ chối, tài khoản vẫn chưa xác minh', async () => {
+    await dangKyThoi();
+    expect((await xacMinhMa(maSai(maXacMinh()))).status).toBe(400);
+    expect((await dangNhap()).status).toBe(403);
+  });
+
+  it('sai 5 lần thì mã chết hẳn, kể cả lần sau nhập ĐÚNG', async () => {
+    await dangKyThoi();
+    const code = maXacMinh();
+    for (let i = 0; i < 5; i += 1) await xacMinhMa(maSai(code));
+    expect((await xacMinhMa(code)).status).toBe(400);
+  });
+
+  it('gửi lại thư thì mã cũ hết hiệu lực, mã mới dùng được', async () => {
+    await dangKyThoi();
+    const cu = maXacMinh();
+    await request(app).post('/auth/resend-verification').send({ email: EMAIL });
+    const moi = maXacMinh();
+
+    if (cu !== moi) expect((await xacMinhMa(cu)).status).toBe(400);
+    expect((await xacMinhMa(moi)).status).toBe(200);
+  });
+
+  it('mã quá 15 phút thì từ chối', async () => {
+    await dangKyThoi();
+    const code = maXacMinh();
+    await User.updateOne({ email: EMAIL }, { verifyCodeExpires: new Date(Date.now() - 1000) });
+    expect((await xacMinhMa(code)).status).toBe(400);
+  });
+
+  it('dùng mã rồi thì đường dẫn trong cùng thư chết, và ngược lại', async () => {
+    await dangKyThoi();
+    const token = maTrongThu(/verify-email\?token=([a-f0-9]+)/);
+    expect((await xacMinhMa(maXacMinh())).status).toBe(200);
+    expect((await request(app).post('/auth/verify-email').send({ token })).status).toBe(400);
+
+    await dangKyThoi('nguoi2@example.com');
+    const code2 = maXacMinh();
+    const token2 = maTrongThu(/verify-email\?token=([a-f0-9]+)/);
+    expect((await request(app).post('/auth/verify-email').send({ token: token2 })).status).toBe(200);
+    expect((await xacMinhMa(code2, 'nguoi2@example.com')).status).toBe(400);
+  });
+
+  it('mã đặt lại mật khẩu KHÔNG dùng để xác minh email được', async () => {
+    await dangKyThoi();
+    await request(app).post('/auth/forgot-password').send({ email: EMAIL });
+    const maDatLai = maTrongThu(/Mã đặt lại mật khẩu của bạn: (\d{6})/);
+    // Cùng tài khoản, nhưng ép mã xác minh trùng sáu chữ số với mã đặt lại
+    // cũng không được: băm có tiền tố riêng.
+    expect((await xacMinhMa(maDatLai)).status).toBe(400);
+  });
+
+  it('tài khoản ĐÃ xác minh thì mã sót lại không thành lối đăng nhập không mật khẩu', async () => {
+    await dangKyThoi();
+    const code = maXacMinh();
+    // Xác minh bằng đường khác (ở đây: đặt lại mật khẩu), mã xác minh còn sót.
+    await User.updateOne({ email: EMAIL }, { emailVerified: true });
+
+    const res = await xacMinhMa(code);
+    expect(res.status).toBe(400);
+    expect(res.body.token).toBeUndefined();
+  });
+
+  it('email không có tài khoản trả đúng câu của mã sai', async () => {
+    await dangKyThoi();
+    const sai = await xacMinhMa(maSai(maXacMinh()));
+    const khongCo = await xacMinhMa('123456', 'khongco@example.com');
+    expect(khongCo.status).toBe(sai.status);
+    expect(khongCo.body).toEqual(sai.body);
+  });
+
+  it('database lưu HMAC chứ không lưu mã', async () => {
+    await dangKyThoi();
+    const code = maXacMinh();
+    const u = await User.findOne({ email: EMAIL }).select('+verifyCodeHash').lean();
+    expect(u.verifyCodeHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(JSON.stringify(u)).not.toContain(code);
+  });
+
+  it('thiếu cả token lẫn email+mã thì 400', async () => {
+    expect((await request(app).post('/auth/verify-email').send({ email: EMAIL })).status).toBe(400);
+    expect((await request(app).post('/auth/verify-email').send({ code: '123456' })).status).toBe(400);
+  });
+});

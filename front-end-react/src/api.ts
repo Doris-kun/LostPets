@@ -170,7 +170,9 @@ export default {
       | { token: string; password: string }
       | { email: string; code: string; password: string },
   ) => http.post<{ message: string }>('/auth/reset-password', data),
-  verifyEmail: (data: { token: string }) =>
+  // Hai dạng, cùng một lẽ với resetPassword ở trên: đường dẫn trong thư mang
+  // token, còn mã 6 số gõ tay thì đi kèm email để máy chủ biết hỏi ai.
+  verifyEmail: (data: { token: string } | { email: string; code: string }) =>
     http.post<AuthResult>('/auth/verify-email', data),
   resendVerification: (data: { email: string }) =>
     http.post<{ message: string }>('/auth/resend-verification', data),

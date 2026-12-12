@@ -276,6 +276,11 @@ const taoMaDatLai = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 // không ra cùng một chuỗi băm.
 const hashResetCode = (userId, code) =>
   crypto.createHmac('sha256', process.env.JWT_SECRET).update(`${userId}:${code}`).digest('hex');
+// Mã xác minh email băm có TIỀN TỐ RIÊNG: cùng một tài khoản, cùng sáu chữ số
+// thì mã đặt lại mật khẩu và mã xác minh vẫn ra hai chuỗi băm khác nhau — mã
+// của việc này không bao giờ dùng được cho việc kia.
+const hashVerifyCode = (userId, code) =>
+  crypto.createHmac('sha256', process.env.JWT_SECRET).update(`verify:${userId}:${code}`).digest('hex');
 
 // So hai chuỗi băm trong thời gian không đổi, để không ai dò từng ký tự qua
 // việc đo thời gian trả lời.
@@ -284,6 +289,67 @@ const khopBam = (a, b) => {
   const y = Buffer.from(String(b || ''), 'hex');
   return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y);
 };
+
+/*
+ * Mã 6 số gõ tay dùng ở HAI chỗ — đặt lại mật khẩu và xác minh email — với
+ * cùng một bộ luật: hạn 15 phút, sai 5 lần là chết, đếm lượt nguyên tử, lưu
+ * HMAC. Gom về một chỗ để luật không lệch nhau giữa hai nơi.
+ */
+const MA_GO_TAY = {
+  reset:  { hash: 'resetCodeHash',  expires: 'resetCodeExpires',  tries: 'resetCodeTries',  bam: hashResetCode },
+  verify: { hash: 'verifyCodeHash', expires: 'verifyCodeExpires', tries: 'verifyCodeTries', bam: hashVerifyCode },
+};
+
+// Các trường cần select khi đọc tài khoản để kiểm mã loại `loai`.
+const chonMaGoTay = (loai) => {
+  const f = MA_GO_TAY[loai];
+  return `+${f.hash} +${f.expires} +${f.tries}`;
+};
+
+// Sinh mã mới, gắn vào tài khoản (CHƯA lưu), trả về mã để bỏ vào thư. Mã cũ
+// mất hiệu lực và số lần sai đếm lại từ đầu.
+function datMaGoTay(user, loai) {
+  const f = MA_GO_TAY[loai];
+  const code = taoMaDatLai();
+  user[f.hash] = f.bam(user._id, code);
+  user[f.expires] = new Date(Date.now() + RESET_CODE_TTL_MS);
+  user[f.tries] = 0;
+  return code;
+}
+
+function xoaMaGoTay(user, loai) {
+  const f = MA_GO_TAY[loai];
+  user[f.hash] = undefined;
+  user[f.expires] = undefined;
+  user[f.tries] = undefined;
+}
+
+/**
+ * Kiểm mã người dùng gõ. `user` phải đọc kèm chonMaGoTay(loai). Trả true/false,
+ * KHÔNG nói vì sao sai: chưa xin mã, hết hạn, hết lượt hay gõ sai đều là false,
+ * để nơi gọi trả cùng một câu cho mọi trường hợp.
+ */
+async function kiemMaGoTay(user, loai, maGo) {
+  const f = MA_GO_TAY[loai];
+  if (!user || !user[f.hash] || !user[f.expires] || user[f.expires] <= new Date()) return false;
+
+  /*
+   * Tính lượt thử TRƯỚC khi so mã, và tăng bằng một lệnh nguyên tử.
+   *
+   * Đọc số lần sai lên, so, rồi mới ghi lại thì kẻ đoán mò bắn 100 request
+   * cùng lúc: cả 100 đều đọc thấy "mới sai 0 lần" và đều được so. Lệnh dưới
+   * đây chỉ tăng khi số lần còn dưới trần, và database làm việc đó từng lượt
+   * một — hết lượt thì modifiedCount = 0, không so gì cả.
+   */
+  const luot = await User.updateOne(
+    { _id: user._id, [f.tries]: { $lt: RESET_CODE_MAX_TRIES } },
+    { $inc: { [f.tries]: 1 } },
+  );
+  if (luot.modifiedCount === 0) return false;
+
+  const ma = String(maGo).replace(/\s/g, '');
+  return /^\d{6}$/.test(ma) && khopBam(f.bam(user._id, ma), user[f.hash]);
+}
 
 const appUrl = () => (process.env.APP_URL || 'http://localhost:8080').replace(/\/+$/, '');
 
@@ -360,10 +426,7 @@ exports.forgotPassword = async (req, res) => {
     user.resetExpires = new Date(Date.now() + RESET_TTL_MS);
     // Mã 6 số đi kèm cùng lá thư. Yêu cầu mới thì mã cũ mất hiệu lực và số
     // lần sai đếm lại từ đầu.
-    const code = taoMaDatLai();
-    user.resetCodeHash = hashResetCode(user._id, code);
-    user.resetCodeExpires = new Date(Date.now() + RESET_CODE_TTL_MS);
-    user.resetCodeTries = 0;
+    const code = datMaGoTay(user, 'reset');
     await user.save();
 
     const webLink = `${appUrl()}/reset-password?token=${token}`;
@@ -437,32 +500,11 @@ exports.resetPassword = async (req, res) => {
 
     if (dungMa) {
       user = await User.findOne({ email: String(email).trim().toLowerCase() })
-        .select('+resetCodeHash +resetCodeExpires +resetCodeTries');
+        .select(chonMaGoTay('reset'));
 
-      // Email không có tài khoản, chưa từng xin mã, hay mã hết hạn: cùng MỘT
-      // câu trả lời, để chỗ này không thành công cụ dò email như RESET_SENT.
-      if (!user || !user.resetCodeHash || !user.resetCodeExpires || user.resetCodeExpires <= new Date()) {
-        return res.status(400).json({ message: RESET_CODE_INVALID });
-      }
-
-      /*
-       * Tính lượt thử TRƯỚC khi so mã, và tăng bằng một lệnh nguyên tử.
-       *
-       * Đọc số lần sai lên, so, rồi mới ghi lại thì kẻ đoán mò bắn 100 request
-       * cùng lúc: cả 100 đều đọc thấy "mới sai 0 lần" và đều được so. Lệnh
-       * dưới đây chỉ tăng khi số lần còn dưới trần, và database làm việc đó
-       * từng lượt một — hết lượt thì modifiedCount = 0, không so gì cả.
-       */
-      const luot = await User.updateOne(
-        { _id: user._id, resetCodeTries: { $lt: RESET_CODE_MAX_TRIES } },
-        { $inc: { resetCodeTries: 1 } },
-      );
-      if (luot.modifiedCount === 0) {
-        return res.status(400).json({ message: RESET_CODE_INVALID });
-      }
-
-      const maGo = String(code).replace(/\s/g, '');
-      if (!/^\d{6}$/.test(maGo) || !khopBam(hashResetCode(user._id, maGo), user.resetCodeHash)) {
+      // Email không có tài khoản, chưa từng xin mã, hết hạn, hết lượt hay gõ
+      // sai: cùng MỘT câu trả lời, để chỗ này không thành công cụ dò email.
+      if (!(await kiemMaGoTay(user, 'reset', code))) {
         return res.status(400).json({ message: RESET_CODE_INVALID });
       }
     } else {
@@ -491,9 +533,7 @@ exports.resetPassword = async (req, res) => {
     user.resetExpires = undefined;
     // Dùng đường dẫn thì mã 6 số trong cùng lá thư cũng phải chết theo, và
     // ngược lại — nếu không, lá thư đó vẫn còn một nửa dùng được.
-    user.resetCodeHash = undefined;
-    user.resetCodeExpires = undefined;
-    user.resetCodeTries = undefined;
+    xoaMaGoTay(user, 'reset');
     await user.save();
 
     res.json({ message: 'Đã đổi mật khẩu. Hãy đăng nhập lại.' });
@@ -517,17 +557,25 @@ async function guiThuXacMinh(user) {
     const token = crypto.randomBytes(32).toString('hex');
     user.verifyHash = hashVerifyToken(token);
     user.verifyExpires = new Date(Date.now() + VERIFY_TTL_MS);
+    // Mã 6 số đi cùng lá thư, cho người gõ tay — nhất là trên app điện thoại,
+    // nơi đường dẫn lostpets:// trong Gmail không bấm được.
+    const code = datMaGoTay(user, 'verify');
     await user.save();
 
     const webLink = `${appUrl()}/verify-email?token=${token}`;
     const appLink = `${MOBILE_SCHEME}://verify-email?token=${token}`;
     sendMail({
       to: user.email,
-      subject: 'LostPets — xác minh địa chỉ email',
+      // Không đưa mã vào tiêu đề — cùng lý do với thư đặt lại mật khẩu.
+      subject: 'LostPets — mã xác minh email',
       text: [
         `Chào ${user.name},`,
         '',
-        'Bấm vào đường dẫn dưới đây để xác nhận đây đúng là hộp thư của bạn. Đường dẫn có hiệu lực trong 24 giờ.',
+        `Mã xác minh email của bạn: ${code}`,
+        '',
+        'Nhập mã này ở màn hình xác minh. Mã có hiệu lực trong 15 phút.',
+        '',
+        'Hoặc bấm vào đường dẫn dưới đây. Đường dẫn có hiệu lực trong 24 giờ.',
         '',
         'Mở bằng trình duyệt:',
         webLink,
@@ -535,7 +583,9 @@ async function guiThuXacMinh(user) {
         'Hoặc mở thẳng trong ứng dụng LostPets (nếu bạn đã cài):',
         appLink,
         '',
-        'Chưa xác minh thì bạn vẫn đăng tin và dùng web bình thường.',
+        // Từ khi bắt buộc xác minh, tài khoản chưa xác minh KHÔNG đăng nhập
+        // được. Câu cũ "chưa xác minh vẫn dùng bình thường" là nói sai.
+        'Bạn cần xác minh trước khi đăng nhập vào tài khoản này.',
         '',
         'Nếu không phải bạn đăng ký, cứ bỏ qua thư này.',
       ].join('\n'),
@@ -549,23 +599,45 @@ async function guiThuXacMinh(user) {
 
 exports.verifyEmail = async (req, res) => {
   if (secretMissing(res)) return;
-  const { token } = req.body || {};
-  if (!token) return res.status(400).json({ message: 'Thiếu mã xác minh' });
+  // Hai cách xác minh, giống đặt lại mật khẩu: { token } từ đường dẫn trong
+  // thư, hoặc { email, code } khi người dùng gõ tay mã 6 số.
+  const { token, email, code } = req.body || {};
+  if (!token && !(email && code)) return res.status(400).json({ message: 'Thiếu mã xác minh' });
 
   try {
-    const user = await User.findOne({
-      verifyHash: hashVerifyToken(String(token)),
-      verifyExpires: { $gt: new Date() },
-    }).select('+verifyHash +verifyExpires');
+    let user;
 
-    if (!user) {
-      return res.status(400).json({ message: 'Đường dẫn không còn hiệu lực. Hãy yêu cầu gửi lại.' });
+    if (!token) {
+      user = await User.findOne({ email: String(email).trim().toLowerCase() })
+        .select(chonMaGoTay('verify'));
+      // Đã xác minh rồi thì mã đã bị xoá, nên rơi vào cùng câu "mã không
+      // đúng" — không nói riêng "đã xác minh", để không ai dò được tài khoản
+      // nào đã xác minh.
+      //
+      // Kiểm emailVerified TRƯỚC: xác minh thành công thì trả token đăng
+      // nhập, nên một mã còn sót lại trên tài khoản ĐÃ xác minh (xác minh
+      // bằng Google, hay bằng đặt lại mật khẩu) không được thành lối đăng
+      // nhập không cần mật khẩu.
+      if ((user && user.emailVerified) || !(await kiemMaGoTay(user, 'verify', code))) {
+        return res.status(400).json({ message: RESET_CODE_INVALID });
+      }
+    } else {
+      user = await User.findOne({
+        verifyHash: hashVerifyToken(String(token)),
+        verifyExpires: { $gt: new Date() },
+      }).select('+verifyHash +verifyExpires');
+
+      if (!user) {
+        return res.status(400).json({ message: 'Đường dẫn không còn hiệu lực. Hãy yêu cầu gửi lại.' });
+      }
     }
 
     user.emailVerified = true;
-    // Dùng một lần rồi bỏ, giống hệt mã đặt lại mật khẩu.
+    // Dùng một lần rồi bỏ, giống hệt mã đặt lại mật khẩu. Dùng đường dẫn thì
+    // mã trong cùng lá thư chết theo, và ngược lại.
     user.verifyHash = undefined;
     user.verifyExpires = undefined;
+    xoaMaGoTay(user, 'verify');
     // Chỉ tại đây quyền quản trị mới được cấp, nếu email nằm trong ADMIN_EMAILS.
     user.role = vaiTro(user);
     await user.save();
