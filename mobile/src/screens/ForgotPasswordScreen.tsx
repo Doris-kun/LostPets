@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import api, { errorStatus } from '../api';
+import api, { errorMessage, errorStatus } from '../api';
 import type { RootStackParamList } from '../types';
 import { useLanguage } from '../context/language';
 import { useTheme } from '../context/theme';
@@ -50,6 +50,27 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+
+  /*
+   * Đang ở bước nào của đường GÕ MÃ TAY.
+   *
+   *   'email'  ô nhập email, bấm gửi
+   *   'ma'     ô gõ mã 6 số + mật khẩu mới
+   *
+   * Chỉ có nghĩa khi KHÔNG có token. Mở từ đường dẫn trong thư thì đi
+   * thẳng vào ô đặt mật khẩu, không qua bước nào.
+   */
+  const [buoc, setBuoc] = useState<'email' | 'ma'>('email');
+  const [code, setCode] = useState('');
+
+  /*
+   * Còn bao nhiêu giây nữa mới cho gửi lại mã.
+   *
+   * Back-end có bộ đếm chặn gửi quá nhiều. Không khoá nút lại thì người
+   * dùng sốt ruột bấm liên tục, bị khoá, rồi ngồi chờ lâu hơn hẳn so với
+   * việc đợi lá thư đầu tiên.
+   */
+  const [choGiay, setChoGiay] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -78,6 +99,13 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
    * Họ tưởng xong rồi, đi đăng nhập bằng mật khẩu mới — mật khẩu chưa bao giờ
    * được đặt, nên không vào được, và không hiểu vì sao.
    */
+  /* Đồng hồ đếm ngược cho nút gửi lại. Dọn khi rời màn. */
+  useEffect(() => {
+    if (choGiay <= 0) return undefined;
+    const id = setTimeout(() => setChoGiay((n) => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [choGiay]);
+
   useEffect(() => {
     setSent(false);
     setError('');
@@ -96,7 +124,13 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
     setError('');
     try {
       await api.forgotPassword({ email: value });
-      setSent(true);
+      /*
+       * Sang thẳng bước gõ mã, KHÔNG hiện một màn "đã gửi" rồi bắt quay
+       * lại. Mã nằm trong thư, người dùng mở thư ra là gõ được ngay —
+       * chèn thêm một màn ở giữa chỉ tốn một lần bấm.
+       */
+      setBuoc('ma');
+      setChoGiay(60);
     } catch (err) {
       /*
        * 503 = máy chủ chưa khai báo phần gửi thư.
@@ -143,6 +177,57 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
     }
   };
 
+  /*
+   * Đặt lại mật khẩu bằng MÃ GÕ TAY.
+   *
+   * Cùng endpoint với đường dẫn trong thư, chỉ khác thân gửi lên:
+   * { email, code, password } thay cho { token, password }. Back-end tự
+   * phân biệt — xem authController.resetPassword.
+   */
+  const luuBangMa = async () => {
+    const ma = code.replace(/\s/g, '');
+
+    // Kiểm dạng mã TRƯỚC khi gọi máy chủ: gõ thiếu một số mà vẫn gửi đi
+    // thì tốn một lần thử trong bộ đếm chặn của back-end.
+    if (!/^\d{6}$/.test(ma)) {
+      setError(t('forgot.codeFormat'));
+      return;
+    }
+    if (password.length < MIN_PASSWORD) {
+      setError(t('auth.err.short'));
+      return;
+    }
+    if (password !== confirm) {
+      setError(t('forgot.err.mismatch'));
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    try {
+      await api.resetPassword({ email: email.trim(), code: ma, password });
+      setSent(true);
+    } catch (err) {
+      // 400 = mã sai hoặc hết hạn. Máy chủ trả sẵn câu giải thích, lấy
+      // nguyên câu đó vì nó phân biệt được "sai" với "hết hạn".
+      const tuMayChu = errorMessage(err);
+      setError(
+        (errorStatus(err) === 400 && tuMayChu) || t('forgot.err.failed'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /*
+   * Đang ở ô gõ mã. Chỉ đúng khi KHÔNG có token — mở từ đường dẫn trong
+   * thư thì đi thẳng vào ô đặt mật khẩu, không qua bước gõ mã.
+   */
+  const goMa = !isReset && buoc === 'ma';
+
+  /* Hai đường đều kết thúc bằng việc đặt mật khẩu mới. */
+  const dangDatMatKhau = isReset || goMa;
+
   /* ---- Xong việc: thay hẳn form bằng một câu ---- */
   if (sent) {
     return (
@@ -153,10 +238,15 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
           </View>
 
           <Text className="mt-lg text-center text-[16px] font-extrabold text-text">
-            {t(isReset ? 'forgot.doneTitle' : 'forgot.sentTitle')}
+            {/*
+              Luôn là "đã đổi mật khẩu". Trước đây màn này còn gánh thêm vai
+              "đã gửi thư", nhưng nay gửi xong thì sang thẳng ô gõ mã chứ
+              không dừng lại ở một màn thông báo.
+            */}
+            {t('forgot.doneTitle')}
           </Text>
           <Text className="mt-sm text-center text-[13px] leading-[20px] text-text-soft">
-            {t(isReset ? 'forgot.doneText' : 'forgot.sentText')}
+            {t('forgot.doneText')}
           </Text>
 
           <TouchableOpacity
@@ -178,14 +268,45 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
     >
       <ScrollView contentContainerClassName="p-lg" keyboardShouldPersistTaps="handled">
         <Text className="text-[13.5px] leading-[21px] text-text-soft">
-          {t(isReset ? 'forgot.resetIntro' : 'forgot.intro')}
+          {/* eslint-disable-next-line no-nested-ternary */}
+          {t(isReset ? 'forgot.resetIntro' : goMa ? 'forgot.sentText' : 'forgot.intro')}
         </Text>
+
+        {/* Ô GÕ MÃ, chỉ ở bước này. Đặt TRƯỚC ô mật khẩu vì đó là thứ
+            người dùng vừa đi lấy từ hộp thư. */}
+        {goMa && (
+          <>
+            <Text className="mb-1.5 mt-lg text-[13px] font-semibold text-text">
+              {t('forgot.code')}
+            </Text>
+            <TextInput
+              className="rounded-md border border-border-strong px-md py-[11px] text-[18px] tracking-[4px] text-text"
+              value={code}
+              onChangeText={setCode}
+              placeholder={t('forgot.codePh')}
+              accessibilityLabel={t('forgot.code')}
+              placeholderTextColor={colors.textMuted}
+              /* Bàn phím số: mã chỉ có chữ số, bày bàn phím chữ ra là bắt
+                 người dùng tự đi tìm. maxLength chặn gõ thừa ngay tại chỗ. */
+              keyboardType="number-pad"
+              maxLength={6}
+              autoCapitalize="none"
+              autoCorrect={false}
+              /* Android tự điền mã từ tin nhắn/thư nếu khai đúng loại. */
+              autoComplete="one-time-code"
+              textContentType="oneTimeCode"
+            />
+            <Text className="mt-1.5 text-[11.5px] leading-[17px] text-text-muted">
+              {t('forgot.codeHint')}
+            </Text>
+          </>
+        )}
 
         <Text className="mb-1.5 mt-lg text-[13px] font-semibold text-text">
-          {t(isReset ? 'forgot.newLabel' : 'auth.email')}
+          {t(dangDatMatKhau ? 'forgot.newLabel' : 'auth.email')}
         </Text>
 
-        {isReset ? (
+        {dangDatMatKhau ? (
           <>
             <TextInput
               className="rounded-md border border-border-strong px-md py-[11px] text-[14px] text-text"
@@ -260,7 +381,8 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
           className={`mt-lg min-h-11 items-center justify-center rounded-md border border-action-border bg-action py-3 ${
             busy ? 'opacity-50' : ''
           }`}
-          onPress={isReset ? savePassword : askLink}
+          /* eslint-disable-next-line no-nested-ternary */
+          onPress={isReset ? savePassword : goMa ? luuBangMa : askLink}
           disabled={busy}
           activeOpacity={0.85}
         >
@@ -268,7 +390,7 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
             <ActivityIndicator color={colors.onAction} size="small" />
           ) : (
             <Text className="text-[14px] font-bold text-on-action">
-              {t(isReset ? 'forgot.saveAction' : 'forgot.sendAction')}
+              {t(dangDatMatKhau ? 'forgot.saveAction' : 'forgot.sendAction')}
             </Text>
           )}
         </TouchableOpacity>
@@ -279,7 +401,49 @@ export default function ForgotPasswordScreen({ navigation, route }: Props) {
           có tài khoản. Không nói trước thì người gõ nhầm email ngồi chờ mãi
           một lá thư không bao giờ tới mà tưởng mình gõ đúng.
         */}
-        {!isReset && (
+        {/*
+          Hai lối thoát ở bước gõ mã.
+
+          "Gửi lại mã" khoá 60 giây: back-end có bộ đếm chặn gửi quá nhiều,
+          bấm liên tục là bị khoá rồi phải chờ lâu hơn hẳn.
+
+          "Dùng email khác" cho người gõ nhầm địa chỉ — không có lối này thì
+          họ phải thoát màn rồi vào lại từ đầu.
+        */}
+        {goMa && (
+          <View className="mt-md flex-row items-center justify-between">
+            <TouchableOpacity
+              className="min-h-11 justify-center"
+              onPress={askLink}
+              disabled={busy || choGiay > 0}
+              activeOpacity={0.7}
+            >
+              <Text
+                className={`text-[13px] font-semibold ${
+                  choGiay > 0 ? 'text-text-muted' : 'text-primary'
+                }`}
+              >
+                {choGiay > 0 ? t('forgot.resendIn', { s: choGiay }) : t('forgot.resend')}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              className="min-h-11 justify-center"
+              onPress={() => {
+                setBuoc('email');
+                setCode('');
+                setPassword('');
+                setConfirm('');
+                setError('');
+              }}
+              activeOpacity={0.7}
+            >
+              <Text className="text-[13px] font-semibold text-primary">{t('forgot.changeEmail')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {!isReset && !goMa && (
           <Text className="mt-lg text-center text-[11.5px] leading-[17px] text-text-muted">
             {t('forgot.note')}
           </Text>
