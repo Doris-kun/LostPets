@@ -643,7 +643,7 @@ mà không hiểu vì sao.
 
 Mã xác minh dùng **đúng một lần**. Gọi hai lần thì lượt sau nhận lỗi "mã không
 hợp lệ" — nhớ chặn ở phía giao diện, nhất là với React: effect chạy hai lần ở
-chế độ phát triển, xem ghi chú trong `front-end-react/src/pages/VerifyEmail.jsx`.
+chế độ phát triển, xem ghi chú trong `front-end-react/src/pages/VerifyEmail.tsx`.
 
 ### Đăng nhập bằng Google và Facebook
 
@@ -759,7 +759,7 @@ Không đặt `setInterval` hay `node-cron` trong app vì Render gói miễn ph�
 
 **Vì sao không dùng TTL index của MongoDB**, dù cách đó không tốn dòng code nào: TTL xoá thẳng dưới tầng database nên code của app không chạy, ảnh trên Cloudinary bị bỏ lại vĩnh viễn và không còn tin nào trỏ tới để biết đường dọn. Đổi vài chục dòng code lấy một đống rác không bao giờ dọn được thì không đáng.
 
-> Đổi `CLEANUP_AFTER_DAYS` thì nhớ sửa luôn hai chuỗi dịch `detail.resolvedExpiry` trong `front-end-react/src/i18n.js` và dòng nói về 30 ngày trong `SYSTEM_INSTRUCTION` của `chatController.js`, không thì giao diện nói một đằng hệ thống làm một nẻo.
+> Đổi `CLEANUP_AFTER_DAYS` thì nhớ sửa luôn hai chuỗi dịch `detail.resolvedExpiry` trong `front-end-react/src/i18n.ts` và dòng nói về 30 ngày trong `SYSTEM_INSTRUCTION` của `chatController.js`, không thì giao diện nói một đằng hệ thống làm một nẻo.
 
 ### Hàng chờ báo cáo
 
@@ -802,13 +802,13 @@ Front-end giữ vài thứ trong `localStorage`. Không có gì được gửi l
 
 | Khoá | Nội dung | Module |
 |---|---|---|
-| `claim:<petId>` | mã xác nhận của tin đó | `src/claim.js` |
-| `nudge:ask:<petId>` | sớm nhất bao giờ được hỏi lại về tin đó (mốc ms) | `src/nudge.js` |
-| `nudge:scan` | sớm nhất bao giờ được dò lại toàn bộ (mốc ms) | `src/nudge.js` |
+| `claim:<petId>` | mã xác nhận của tin đó | `src/claim.ts` |
+| `nudge:ask:<petId>` | sớm nhất bao giờ được hỏi lại về tin đó (mốc ms) | `src/nudge.ts` |
+| `nudge:scan` | sớm nhất bao giờ được dò lại toàn bộ (mốc ms) | `src/nudge.ts` |
 | `map:me` | vị trí người dùng lần gần nhất, để bản đồ mở ra đúng chỗ | `components/PetMap.vue` |
-| `report:<petId>` | đã báo cáo tin này rồi | `src/report.js` |
-| `lang` | ngôn ngữ đang chọn | `src/i18n.js` |
-| `token`, `user` | phiên đăng nhập | `src/auth.js` |
+| `report:<petId>` | đã báo cáo tin này rồi | `src/report.ts` |
+| `lang` | ngôn ngữ đang chọn | `src/i18n.ts` |
+| `token`, `user` | phiên đăng nhập | `src/auth.ts` |
 
 `claim.list()` lọc theo tiền tố `claim:` nên không dính các khoá khác — lưu ý khi đặt tên khoá mới, đừng bắt đầu bằng `claim:`.
 

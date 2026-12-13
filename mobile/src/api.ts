@@ -101,6 +101,21 @@ export const errorStatus = (err: unknown): number | undefined =>
   axios.isAxiosError(err) ? err.response?.status : undefined;
 
 /*
+ * Mã lỗi máy đọc được, nếu máy chủ có gửi.
+ *
+ * Khác `message` ở chỗ: `message` là câu cho NGƯỜI đọc và luôn bằng một
+ * thứ tiếng (tiếng Việt), còn `code` là thứ app tra ra câu dịch của mình.
+ * Hiện thẳng `message` thì người để giao diện tiếng Anh vẫn nhận tiếng Việt.
+ */
+export const errorCode = (err: unknown): string => {
+  if (!axios.isAxiosError(err)) return '';
+  const data: unknown = err.response?.data;
+  if (!data || typeof data !== 'object') return '';
+  const { code } = data as { code?: unknown };
+  return typeof code === 'string' ? code : '';
+};
+
+/*
  * Phản hồi này có dựng được phiên đăng nhập không?
  *
  * Từ back-end PR #104, đăng ký thành công KHÔNG còn chắc chắn trả token: máy

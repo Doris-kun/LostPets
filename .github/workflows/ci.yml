@@ -71,6 +71,12 @@ jobs:
               echo "::group::build $dir"
               npm ci --prefix "$dir"
               npm run test --prefix "$dir" --if-present
+              # Kiểm kiểu phải chạy RIÊNG. Cả `npm test` (Jest qua Babel) lẫn
+              # `npm run build` (Vite) đều chỉ bóc phần khai kiểu đi rồi chạy,
+              # không kiểm gì — nên thiếu bước này thì một tệp sai kiểu vẫn qua
+              # được CI xanh mướt. --if-present để thư mục nào chưa có TypeScript
+              # thì bỏ qua, không làm đỏ.
+              npm run typecheck --prefix "$dir" --if-present
               npm run build --prefix "$dir"
               echo "::endgroup::"
               built=1

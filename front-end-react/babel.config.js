@@ -27,5 +27,13 @@ export default {
         runtime: 'automatic',
       },
     ],
+    /*
+     * preset-typescript CHỈ XOÁ phần khai kiểu, không kiểm gì cả.
+     *
+     * Babel biên dịch từng tệp riêng lẻ nên không biết gì về các tệp khác —
+     * nó không thể kiểm kiểu. Việc kiểm là của `npx tsc --noEmit`, chạy riêng.
+     * Nghĩa là test XANH không có nghĩa kiểu đúng: phải chạy cả hai.
+     */
+    ['@babel/preset-typescript'],
   ],
 };

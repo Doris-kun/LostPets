@@ -251,6 +251,12 @@ const vi = {
   'claim.askText': 'Bài này đăng từ máy khác nên máy bạn không giữ mã. Nhập mã bạn đã chép lại để tiếp tục.',
   'claim.placeholder': 'Ví dụ A3F9C2D81B',
   'claim.submit': 'Xác nhận',
+  // Hai mã lỗi 403 còn lại của back-end. Trước đây mọi 403 đều ra chung
+  // một câu "Mã không đúng" — người gặp tin không có mã sẽ gõ lại mãi
+  // một việc không bao giờ qua được.
+  'claim.err.ownedByOther': 'Tin này thuộc về tài khoản khác.',
+  'claim.err.noCode':
+    'Tin này không có mã xác nhận nên không sửa được. Hãy liên hệ để được hỗ trợ.',
   'claim.wrong': 'Mã không đúng. Kiểm tra lại từng ký tự.',
   'claim.loggedIn': 'Bài đã gắn với tài khoản của bạn, sửa hoặc xoá ở máy nào cũng được.',
 
@@ -693,6 +699,9 @@ const en: Record<WordKey, string> = {
   'claim.askText': 'This post was created on another device, so yours does not hold the code. Type the code you saved to continue.',
   'claim.placeholder': 'e.g. A3F9C2D81B',
   'claim.submit': 'Confirm',
+  'claim.err.ownedByOther': 'This notice belongs to another account.',
+  'claim.err.noCode':
+    'This notice has no claim code, so it cannot be edited. Please get in touch for help.',
   'claim.wrong': 'Wrong code. Check each character.',
   'claim.loggedIn': 'This post is tied to your account, so you can edit or delete it from any device.',
 
